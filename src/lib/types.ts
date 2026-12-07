@@ -121,3 +121,14 @@ export type Resolution =
   | { type: 'wallet'; address: string }
   | { type: 'choices'; query: string; listed: Choice[]; unlisted: Choice[] }
   | { type: 'explain'; code: ExplainCode; detail?: string; solanaVersions?: Choice[]; retryAfterSec?: number };
+
+/** One pool from a CoinGecko pool list, keyed by its base token. */
+export type PoolRow = {
+  address: string;
+  name: string;
+  symbol: string;
+  listed: boolean;
+  reserveUsd: number | null;
+  change24h: number | null;
+  createdAt: number | null;
+};

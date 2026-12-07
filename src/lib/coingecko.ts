@@ -1,7 +1,7 @@
 import 'server-only';
 import { BusyError, circuit, getOrFetch, type Cached } from '@/lib/cache';
 import { getConfig } from '@/lib/config';
-import type { CoinListEntry, PoolSearchHit, SearchCoin, TokenData, TokenInfo, Tri } from '@/lib/types';
+import type { CoinListEntry, PoolRow, PoolSearchHit, SearchCoin, TokenData, TokenInfo, Tri } from '@/lib/types';
 
 const NOT_FOUND_TTL = 120;
 const NET = '/onchain/networks/solana';
@@ -144,6 +144,32 @@ export function searchPools(q: string): Promise<Cached<PoolSearchHit[] | null>> 
       }),
     ),
   );
+}
+
+type PoolList = { data?: { attributes: Attrs; relationships: Attrs }[]; included?: { id: string; attributes: Attrs }[] };
+
+function poolRows({ data = [], included = [] }: PoolList): PoolRow[] {
+  return data.flatMap((p) => {
+    const t = included.find((i) => i.id === p.relationships?.base_token?.data?.id)?.attributes;
+    if (!t?.address) return [];
+    return [{
+      address: t.address,
+      name: t.name ?? '',
+      symbol: t.symbol ?? '',
+      listed: !!t.coingecko_coin_id,
+      reserveUsd: num(p.attributes.reserve_in_usd),
+      change24h: num(p.attributes.price_change_percentage?.h24),
+      createdAt: p.attributes.pool_created_at ? Date.parse(p.attributes.pool_created_at) : null,
+    }];
+  });
+}
+
+export function trendingPools(): Promise<Cached<PoolRow[] | null>> {
+  return cgGet<PoolList>(`${NET}/trending_pools`, { include: 'base_token', duration: '24h' }, 300).then((c) => map(c, poolRows));
+}
+
+export function newPools(): Promise<Cached<PoolRow[] | null>> {
+  return cgGet<PoolList>(`${NET}/new_pools`, { include: 'base_token' }, 300).then((c) => map(c, poolRows));
 }
 
 function analystOnly() {

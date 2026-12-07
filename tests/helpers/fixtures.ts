@@ -28,6 +28,8 @@ function coingecko(url: URL): Response {
   if (p === '/coins/bitcoin/market_chart') return json(fixture('cg-btc-daily'));
   if (p === '/simple/price') return json(fixture('cg-fx'));
   if (p === '/coins/list') return json(fixture('cg-coins-list'));
+  if (p === '/onchain/networks/solana/trending_pools') return json(fixture('cg-trending-pools'));
+  if (p === '/onchain/networks/solana/new_pools') return json(fixture('cg-new-pools'));
   if (/^\/onchain\/wallets\/[^/]+\/balances$/.test(p)) return url.searchParams.get('page') === '1' ? json(fixture('cg-wallet-balances')) : json({ data: { attributes: { balances: [] } } });
   if (/^\/onchain\/wallets\/[^/]+\/pnl$/.test(p)) return json(fixture('cg-wallet-pnl'));
   const q = (url.searchParams.get('query') ?? '').toLowerCase().replace(/\s+/g, '-');
