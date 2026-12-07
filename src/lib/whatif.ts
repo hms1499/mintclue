@@ -1,0 +1,46 @@
+export type VsBtc = { actualDays: number; tokenPct: number; btcPct: number };
+
+const DAY_SEC = 86_400;
+
+/** tokenCandles: pool OHLCV `[unixSec, o, h, l, c, v]`; btcPrices: `[unixMs, usd]`. */
+export function vsBtc(tokenCandles: [number, number, ...number[]][], btcPrices: [number, number][], days: 1 | 7 | 30): VsBtc | null {
+  const candles = [...tokenCandles].sort((a, b) => a[0] - b[0]);
+  if (candles.length < 2 || btcPrices.length === 0) return null;
+  const last = candles[candles.length - 1];
+  const first = candles.find((c) => c[0] >= last[0] - days * DAY_SEC)!;
+  if (first === last) return null;
+  const close = (c: [number, number, ...number[]]) => c[4] as number;
+  const btcAt = (sec: number) =>
+    btcPrices.reduce((best, p) => (Math.abs(p[0] - sec * 1000) < Math.abs(best[0] - sec * 1000) ? p : best))[1];
+  const pct = (from: number, to: number) => ((to - from) / from) * 100;
+  return {
+    actualDays: Math.round((last[0] - first[0]) / DAY_SEC),
+    tokenPct: pct(close(first), close(last)),
+    btcPct: pct(btcAt(first[0]), btcAt(last[0])),
+  };
+}
+
+/** prices: BTC priced in each currency → units of each currency per 1 USD. */
+export function fxFromBtc(prices: Record<string, number>): Record<string, number> {
+  return Object.fromEntries(Object.entries(prices).map(([cur, p]) => [cur, p / prices.usd]));
+}
+
+/** About 100 USD in the given currency, rounded to one significant digit. */
+export function niceAmount(fxRate: number): number {
+  const x = 100 * fxRate;
+  const m = 10 ** Math.floor(Math.log10(x));
+  return Math.round(x / m) * m;
+}
+
+const EURO = ['AT', 'BE', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK'];
+const BY_REGION: Record<string, string> = {
+  GB: 'gbp', JP: 'jpy', IN: 'inr', ID: 'idr', VN: 'vnd', PH: 'php', NG: 'ngn', BR: 'brl', TR: 'try',
+  KR: 'krw', AU: 'aud', CA: 'cad', SG: 'sgd', MY: 'myr', TH: 'thb',
+  ...Object.fromEntries(EURO.map((r) => [r, 'eur'])),
+};
+const BY_LANGUAGE: Record<string, string> = { vi: 'vnd', ja: 'jpy', ko: 'krw', th: 'thb', id: 'idr', tr: 'try', ms: 'myr' };
+
+export function currencyForLocale(locale: string): string {
+  const [lang, region] = locale.split(/[-_]/);
+  return BY_REGION[region?.toUpperCase()] ?? BY_LANGUAGE[lang?.toLowerCase()] ?? 'usd';
+}
