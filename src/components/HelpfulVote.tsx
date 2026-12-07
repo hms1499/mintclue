@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 export function HelpfulVote({ mint }: { mint: string }) {
   const [sent, setSent] = useState(false);
-  if (sent) return <p role="status" style={{ margin: 0, fontWeight: 600, fontSize: 14 }}>Thanks, noted.</p>;
+  if (sent) return <p role="status" style={{ margin: 0, fontWeight: 500, fontSize: 14 }}>Thanks, noted.</p>;
   const vote = (helpful: boolean) => {
     setSent(true);
     fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mint, helpful }) }).catch(() => {});

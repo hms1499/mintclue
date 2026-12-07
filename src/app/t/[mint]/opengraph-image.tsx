@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { isAddress } from '@solana/kit';
 import { ImageResponse } from 'next/og';
 import { buildTokenReport } from '@/lib/report';
@@ -10,10 +12,14 @@ export const contentType = 'image/png';
 export const revalidate = 300;
 
 const LEVEL = {
-  ok: { word: 'OK', color: '#4BD49C', tint: '#0F2E27' },
-  caution: { word: 'Caution', color: '#F0B64A', tint: '#30260F' },
-  warning: { word: 'Warning', color: '#FF7D6E', tint: '#3A1B1C' },
+  ok: { word: 'OK', color: '#24734A', tint: '#E3F1E8' },
+  caution: { word: 'Caution', color: '#8A5A00', tint: '#F8EDD5' },
+  warning: { word: 'Warning', color: '#B4261E', tint: '#F9E3E0' },
 } as const;
+
+// Self-hosted (OFL) so the share image speaks in the site's own faces.
+const font = (f: string) => readFile(join(process.cwd(), 'assets/fonts', f));
+const fonts = Promise.all([font('geist-latin-400-normal.woff'), font('geist-latin-500-normal.woff'), font('geist-mono-latin-500-normal.woff')]);
 
 async function data(mint: string) {
   if (!isAddress(mint)) return null;
@@ -25,33 +31,69 @@ async function data(mint: string) {
   }
 }
 
+/** The verdict shapes from the site's icon set, drawn at share-image size. */
+function Shape({ level, color }: { level: keyof typeof LEVEL; color: string }) {
+  const stroke = { stroke: color, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  return (
+    <svg width="30" height="30" viewBox="0 0 20 20">
+      {level === 'ok' && <><circle cx="10" cy="10" r="8.25" {...stroke} /><path d="M6.5 10.2l2.3 2.3 4.7-4.9" {...stroke} /></>}
+      {level === 'caution' && <><path d="M10 1.8l8.2 8.2-8.2 8.2L1.8 10z" {...stroke} /><path d="M10 6v4.8" {...stroke} /><circle cx="10" cy="13.6" r="1.05" fill={color} /></>}
+      {level === 'warning' && <><path d="M10 2.2l8.3 14.6H1.7z" {...stroke} /><path d="M10 7.4v4.4" {...stroke} /><circle cx="10" cy="14.3" r="1.05" fill={color} /></>}
+    </svg>
+  );
+}
+
+/** The brand mark: two overlapping squares. */
+function Mark() {
+  return (
+    <div style={{ display: 'flex', position: 'relative', width: 34, height: 34 }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 22, height: 22, border: '3px solid #1F1D2B' }} />
+      <div style={{ position: 'absolute', left: 11, top: 11, width: 22, height: 22, border: '3px solid #5A3FD0' }} />
+    </div>
+  );
+}
+
 export default async function Image({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
-  const r = await data(mint);
+  const [r, [regular, medium, mono]] = await Promise.all([data(mint), fonts]);
   const v = r?.verdict ? LEVEL[r.verdict.level] : null;
   const week = r?.vsBtc?.[7];
-  const symbol = r?.facts.symbol || `${mint.slice(0, 4)}…${mint.slice(-4)}`;
+  const short = `${mint.slice(0, 4)}…${mint.slice(-4)}`;
+  const symbol = r?.facts.symbol || short;
+  // Lead with the name; a copied ticker must not be the headline of its own share card.
+  const title = (r?.facts.name || symbol).slice(0, 34);
+  const official = r?.facts.sameNameAs?.mint && r.facts.sameNameAs.mint !== mint ? r.facts.sameNameAs : null;
+  const reason = official ? `Uses the ticker ${symbol}, but is not the listed ${official.name}` : (r?.verdict?.reasons[0]?.text ?? 'None of our checks found a problem');
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 64, background: '#0C1420', color: '#E6EDF7', fontFamily: 'sans-serif' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, fontWeight: 700 }}><div style={{ display: 'flex', width: 26, height: 26, borderRadius: 13, border: '3px solid #A890FF', alignItems: 'center', justifyContent: 'center' }}><div style={{ width: 10, height: 10, borderRadius: 5, background: '#A890FF' }} /></div>Second Look</div>
-        <div style={{ display: 'flex', flexDirection: 'column', background: '#121C2A', border: '1px solid #243245', borderTop: `6px solid ${v?.color ?? '#A890FF'}`, borderRadius: 16, padding: 48, gap: 20 }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 56, background: '#F7F6F2', color: '#1F1D2B', fontFamily: 'Geist' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 34, fontWeight: 500 }}><Mark />Second Look</div>
+        <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', border: '2px dashed #CFCCC2', padding: '40px 44px', gap: 22 }}>
+          <div style={{ position: 'absolute', left: -7, top: -7, width: 12, height: 12, background: '#F7F6F2', border: '2px solid #A8A498' }} />
+          <div style={{ position: 'absolute', right: -7, top: -7, width: 12, height: 12, background: '#F7F6F2', border: '2px solid #A8A498' }} />
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 20 }}>
-            <span style={{ fontSize: 72, fontWeight: 700 }}>{symbol}</span>
-            {r?.facts.name && <span style={{ fontSize: 36, color: '#97A5BA' }}>{r.facts.name.slice(0, 40)}</span>}
+            <span style={{ fontSize: 72, fontWeight: 500, letterSpacing: -2.5, lineHeight: 1.05 }}>{title}</span>
+            {title !== symbol && <span style={{ fontFamily: 'Geist Mono', fontSize: 28, color: '#6A6876' }}>{symbol.slice(0, 16)}</span>}
           </div>
-          {v && r?.verdict && (
+          {v && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-              <span style={{ display: 'flex', fontSize: 34, fontWeight: 700, color: v.color, background: v.tint, padding: '6px 22px', borderRadius: 999 }}>{v.word}</span>
-              <span style={{ fontSize: 32 }}>{r.verdict.reasons[0]?.text ?? 'None of our checks found a problem.'}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 32, fontWeight: 500, color: v.color, background: v.tint, padding: '6px 20px 6px 14px' }}><Shape level={r!.verdict!.level} color={v.color} />{v.word}</span>
+              <span style={{ fontSize: 30, maxWidth: 820 }}>{reason}</span>
             </div>
           )}
-          {week && <div style={{ display: 'flex', fontSize: 30, color: '#97A5BA' }}>7 days: token {pct(week.tokenPct)} · Bitcoin {pct(week.btcPct)}</div>}
+          {week && <div style={{ display: 'flex', fontSize: 26, color: '#6A6876' }}>7 days: this token {pct(week.tokenPct)} · Bitcoin {pct(week.btcPct)}</div>}
         </div>
-        <div style={{ display: 'flex', fontSize: 24, color: '#97A5BA' }}>Data provided by CoinGecko</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'Geist Mono', fontSize: 20, color: '#6A6876' }}><span>Data provided by CoinGecko</span><span>{short}</span></div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: 'Geist', data: regular, style: 'normal', weight: 400 },
+        { name: 'Geist', data: medium, style: 'normal', weight: 500 },
+        { name: 'Geist Mono', data: mono, style: 'normal', weight: 500 },
+      ],
+    },
   );
 }

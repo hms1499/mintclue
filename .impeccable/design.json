@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T14:13:11+00:00",
+  "title": "Design System: Second Look",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Drafting Paper",
+        "canonical": "#F7F6F2",
+        "oklch": "oklch(97.3% 0.005 95)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252523",
+          "#43423F",
+          "#62615E",
+          "#83827F",
+          "#A6A5A2",
+          "#CAC9C7",
+          "#EFEEED"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Blueprint Ink",
+        "canonical": "#1F1D2B",
+        "oklch": "oklch(24.0% 0.027 291)",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#25242C",
+          "#42404D",
+          "#615F70",
+          "#828092",
+          "#A5A3B2",
+          "#C9C8D2",
+          "#EEEEF4"
+        ]
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Ink Hover",
+        "canonical": "#33304A",
+        "oklch": "oklch(32.4% 0.046 289)",
+        "tonalRamp": [
+          "#0B0A11",
+          "#242331",
+          "#413F55",
+          "#605D7A",
+          "#817E9D",
+          "#A4A2BC",
+          "#C8C7D9",
+          "#EEEDF8"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Graphite Note",
+        "canonical": "#6A6876",
+        "oklch": "oklch(52.4% 0.022 292)",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#25242B",
+          "#42404B",
+          "#615F6D",
+          "#82808F",
+          "#A5A3B0",
+          "#C9C8D1",
+          "#EEEEF3"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E4E2DA",
+        "oklch": "oklch(91.2% 0.011 95)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#262522",
+          "#43423D",
+          "#63615A",
+          "#84827B",
+          "#A7A59F",
+          "#CAC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#CFCCC2",
+        "oklch": "oklch(84.5% 0.014 93)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262521",
+          "#44423B",
+          "#646158",
+          "#858279",
+          "#A7A59D",
+          "#CBC9C3",
+          "#EFEEEB"
+        ]
+      },
+      "tick": {
+        "role": "neutral",
+        "displayName": "Tick Grey",
+        "canonical": "#A8A498",
+        "oklch": "oklch(71.9% 0.018 92)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#272520",
+          "#454239",
+          "#656156",
+          "#868277",
+          "#A8A59B",
+          "#CBC9C2",
+          "#F0EEEA"
+        ]
+      },
+      "violet": {
+        "role": "primary",
+        "displayName": "Drafting Violet",
+        "canonical": "#5A3FD0",
+        "oklch": "oklch(49.0% 0.210 284)",
+        "tonalRamp": [
+          "#0A0525",
+          "#22145B",
+          "#3E2698",
+          "#5B40D1",
+          "#7966F9",
+          "#9A92FF",
+          "#C0BFFF",
+          "#E8E9FF"
+        ]
+      },
+      "violet-deep": {
+        "role": "primary",
+        "displayName": "Pressed Violet",
+        "canonical": "#3F2A9E",
+        "oklch": "oklch(39.1% 0.176 283)",
+        "tonalRamp": [
+          "#090621",
+          "#211A53",
+          "#3B308A",
+          "#584BC0",
+          "#776EE7",
+          "#9997FC",
+          "#BFC1FF",
+          "#E8EBFF"
+        ]
+      },
+      "ok": {
+        "role": "verdict",
+        "displayName": "OK Green",
+        "canonical": "#24734A",
+        "oklch": "oklch(49.6% 0.101 157)",
+        "tonalRamp": [
+          "#010F06",
+          "#062D19",
+          "#0E4F2F",
+          "#237249",
+          "#499469",
+          "#79B590",
+          "#ACD5BA",
+          "#DEF5E6"
+        ]
+      },
+      "ok-tint": {
+        "role": "verdict",
+        "displayName": "OK Tint",
+        "canonical": "#E3F1E8",
+        "oklch": "oklch(94.5% 0.019 158)",
+        "tonalRamp": [
+          "#090C0A",
+          "#212723",
+          "#3B453F",
+          "#59655D",
+          "#79867E",
+          "#9DA8A1",
+          "#C4CBC6",
+          "#EBF0ED"
+        ]
+      },
+      "caution": {
+        "role": "verdict",
+        "displayName": "Caution Amber",
+        "canonical": "#8A5A00",
+        "oklch": "oklch(50.8% 0.108 73)",
+        "tonalRamp": [
+          "#130900",
+          "#361F00",
+          "#5E3900",
+          "#855600",
+          "#A9772E",
+          "#C79D65",
+          "#E2C49E",
+          "#FDECD6"
+        ]
+      },
+      "caution-tint": {
+        "role": "verdict",
+        "displayName": "Caution Tint",
+        "canonical": "#F8EDD5",
+        "oklch": "oklch(94.8% 0.034 86)",
+        "tonalRamp": [
+          "#0D0B07",
+          "#29251A",
+          "#484131",
+          "#6A604B",
+          "#8B816C",
+          "#ADA492",
+          "#CFC9BB",
+          "#F1EEE7"
+        ]
+      },
+      "warning": {
+        "role": "verdict",
+        "displayName": "Warning Red",
+        "canonical": "#B4261E",
+        "oklch": "oklch(50.3% 0.179 29)",
+        "tonalRamp": [
+          "#1D0101",
+          "#4B0503",
+          "#7E0B08",
+          "#B0221A",
+          "#D94B3E",
+          "#F37E6F",
+          "#FFB0A4",
+          "#FFE1D9"
+        ]
+      },
+      "warning-tint": {
+        "role": "verdict",
+        "displayName": "Warning Tint",
+        "canonical": "#F9E3E0",
+        "oklch": "oklch(93.3% 0.025 27)",
+        "tonalRamp": [
+          "#0E0A09",
+          "#2C2321",
+          "#4C3E3C",
+          "#6F5C5A",
+          "#917D7A",
+          "#B1A19E",
+          "#D2C6C4",
+          "#F4EDEC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home headline; second clause inline in graphite."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Token name in the result frame, ticker beside it in muted mono."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page headings; muted 0.6em block subline under them."
+      },
+      "headline-section": {
+        "displayName": "Section Headline",
+        "purpose": "Home section headings."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Stat cell values, tabular."
+      },
+      "summary": {
+        "displayName": "Summary",
+        "purpose": "The one-sentence finding."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default reading text."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Labels, sources, caveats, footer."
+      },
+      "mono-address": {
+        "displayName": "Mono Address",
+        "purpose": "Full addresses in the comparison."
+      },
+      "og-display": {
+        "displayName": "Share Name",
+        "purpose": "Token name on the 1200x630 share image."
+      },
+      "headline-subline": {
+        "displayName": "Headline Subline",
+        "purpose": "Muted second clause under a page heading (wallet, not-found)."
+      },
+      "mono-source": {
+        "displayName": "Mono Source",
+        "purpose": "Figure labels, source lines and the keyboard hint."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All transitions and the underline draw."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Background and border colour changes on buttons, rows and list links."
+      },
+      {
+        "name": "mark-draw",
+        "value": "700ms, 200ms delay",
+        "purpose": "Underline draw-in on the differing characters of the pasted address; off under reduced motion."
+      },
+      {
+        "name": "chevron-turn",
+        "value": "160ms",
+        "purpose": "Disclosure chevron rotation on open."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "980px"
+      },
+      {
+        "name": "mobile",
+        "value": "860px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled action, used once per region (search, vote).",
+      "html": "<button class=\"ds-btn-primary\">Check</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-sans); display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 3px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 160ms var(--ease-out); } .ds-btn-primary:hover { background: #33304A; } .ds-btn-primary:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "White secondary action on a strong hairline.",
+      "html": "<button class=\"ds-btn-quiet\">Open Bonk</button>",
+      "css": ".ds-btn-quiet { font-family: var(--font-sans); display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--card); color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; transition: border-color 160ms var(--ease-out); } .ds-btn-quiet:hover { border-color: var(--ink); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "The paste box: white, strong hairline, embedded primary button, violet focus outline.",
+      "html": "<form class=\"ds-search\"><input placeholder=\"Paste a token address, ticker or link\" aria-label=\"Token\"><kbd>/</kbd><button class=\"ds-search-btn\">Check</button></form>",
+      "css": ".ds-search { font-family: var(--font-sans); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 3px 3px 14px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 3px; } .ds-search:focus-within { outline: 2px solid var(--violet); outline-offset: 2px; } .ds-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); } .ds-search input::placeholder { color: var(--ink-muted); } .ds-search kbd { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--ink-muted); border: 1px solid var(--line); padding: 0 6px; } .ds-search-btn { min-height: 36px; padding: 0 18px; border: 0; border-radius: 3px; background: var(--ink); color: var(--paper); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; } .ds-search-btn:hover { background: #33304A; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "description": "Light bar on paper with the two-square mark, muted nav links and the search.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 20 20\" width=\"22\" height=\"22\" fill=\"none\" stroke-width=\"1.5\"><rect x=\"2\" y=\"2\" width=\"11\" height=\"11\" stroke=\"#1F1D2B\"/><rect x=\"7\" y=\"7\" width=\"11\" height=\"11\" stroke=\"#5A3FD0\"/></svg>Second Look</a><nav class=\"ds-nav\"><a href=\"#\">How it works</a><a href=\"#\">Questions</a></nav></header>",
+      "css": ".ds-topbar { font-family: var(--font-sans); display: flex; align-items: center; gap: 12px 32px; min-height: 64px; padding: 10px 24px; background: var(--paper); border-bottom: 1px solid var(--line); } .ds-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; } .ds-nav { display: flex; gap: 22px; font-size: 15px; } .ds-nav a { color: var(--ink-muted); text-decoration: none; } .ds-nav a:hover { color: var(--ink); } .ds-nav a:focus-visible, .ds-brand:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Small white example or address chip on a hairline.",
+      "html": "<a class=\"ds-chip\" href=\"#\">BONK</a> <a class=\"ds-chip ds-chip-address\" href=\"#\">DezX…B263</a>",
+      "css": ".ds-chip { font-family: var(--font-sans); display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: 3px; color: var(--ink); font-size: 14px; line-height: 20px; text-decoration: none; } .ds-chip:hover { border-color: var(--line-strong); } .ds-chip:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; } .ds-chip-address { font-family: var(--font-mono); font-weight: 500; }"
+    },
+    {
+      "name": "Verdict Tags",
+      "kind": "chip",
+      "refersTo": "verdict-warning",
+      "description": "Square tag: icon shape, word, verdict colour on its tint.",
+      "html": "<span class=\"ds-verdict ds-ok\"><svg viewBox=\"0 0 20 20\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"10\" cy=\"10\" r=\"8\"/><path d=\"M6 10l3 3 5-6\"/></svg>OK</span> <span class=\"ds-verdict ds-caution\"><svg viewBox=\"0 0 20 20\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10 2l8 15H2z\"/><path d=\"M10 8v4M10 14.5v.5\"/></svg>Caution</span> <span class=\"ds-verdict ds-warning\"><svg viewBox=\"0 0 20 20\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"14\" height=\"14\"/><path d=\"M10 6v5M10 13.5v.5\"/></svg>Warning</span>",
+      "css": ".ds-verdict { font-family: var(--font-sans); display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 0 10px; font-size: 16px; font-weight: 500; } .ds-ok { background: var(--ok-tint); color: var(--ok); } .ds-caution { background: var(--caution-tint); color: var(--caution); } .ds-warning { background: var(--warning-tint); color: var(--warning); }"
+    },
+    {
+      "name": "Frame",
+      "kind": "card",
+      "refersTo": "note-frame",
+      "description": "Dashed blueprint frame with square corner ticks around the thing being examined.",
+      "html": "<section class=\"ds-frame\"><h2 class=\"ds-frame-title\">Bonk <span>BONK</span></h2><p class=\"ds-frame-summary\">Uses the ticker BONK, but is not the listed Bonk.</p></section>",
+      "css": ".ds-frame { font-family: var(--font-sans); position: relative; display: grid; gap: 22px; padding: 36px 40px; border: 1px dashed var(--line-strong); background: var(--paper); color: var(--ink); } .ds-frame::before, .ds-frame::after { content: \"\"; position: absolute; top: -4px; width: 7px; height: 7px; background: var(--paper); border: 1px solid var(--tick); } .ds-frame::before { left: -4px; } .ds-frame::after { right: -4px; } .ds-frame-title { margin: 0; font-size: 44px; line-height: 48px; font-weight: 500; letter-spacing: -0.035em; } .ds-frame-title span { margin-left: 12px; font-family: var(--font-mono); font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-muted); } .ds-frame-summary { margin: 0; font-size: 21px; line-height: 31px; max-width: 46ch; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White card on a hairline with a head, rows divided by hairlines.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h3>Good to know</h3></div><ul class=\"ds-rows\"><li><span>Creator can mint more</span><b>No</b></li><li><span>Creator can freeze accounts</span><b>No</b></li></ul></section>",
+      "css": ".ds-panel { font-family: var(--font-sans); background: var(--card); border: 1px solid var(--line); color: var(--ink); } .ds-panel-head { padding: 16px 20px 10px; } .ds-panel-head h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; } .ds-rows { list-style: none; margin: 0; padding: 4px 20px 18px; } .ds-rows li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 22px; } .ds-rows li:first-child { border-top: 0; padding-top: 0; } .ds-rows b { font-weight: 500; color: var(--ok); }"
+    },
+    {
+      "name": "Stat Strip",
+      "kind": "custom",
+      "refersTo": "stat-cell",
+      "description": "Figures in hairline cells; mono label and source under each value.",
+      "html": "<dl class=\"ds-stats\"><div class=\"ds-stat\"><dd>$1.2M</dd><dt>Liquidity</dt><small>GeckoTerminal</small></div><div class=\"ds-stat\"><dd>3 days</dd><dt>Age</dt><small>Solana RPC</small></div></dl>",
+      "css": ".ds-stats { font-family: var(--font-sans); margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); } .ds-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--card); } .ds-stat dd { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); } .ds-stat dt { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--ink-muted); } .ds-stat small { font-size: 13px; line-height: 18px; color: var(--ink-muted); }"
+    },
+    {
+      "name": "Address Comparison",
+      "kind": "custom",
+      "refersTo": "address-line-pasted",
+      "description": "Signature: listed address over the pasted one, each on a 1 px ruled baseline, the pasted line on the warning tint, differing characters underlined.",
+      "html": "<section class=\"ds-addr\"><div class=\"ds-addr-label\">Listed on CoinGecko: Bonk</div><div class=\"ds-addr-line\">DezX<u>AZ8z7PnrnRJjz3wXBoRgixCa6xjnB7Yaa</u>B263</div><div class=\"ds-addr-label\">You opened</div><div class=\"ds-addr-line ds-pasted\">DezX<u>q4Lk2mVbT9cWwYh7RpPdN3sFeJuXoAa1</u>B263</div></section>",
+      "css": ".ds-addr { font-family: var(--font-sans); display: grid; gap: 12px; padding: 22px 24px; background: var(--card); border: 1px solid var(--line); color: var(--ink); } .ds-addr-label { font-size: 13px; line-height: 18px; color: var(--ink-muted); } .ds-addr-line { font-family: var(--font-mono); font-size: 16px; line-height: 24px; word-break: break-all; padding: 10px 12px 8px; border-bottom: 1px solid var(--line-strong); margin: 6px 0 0; } .ds-addr-line u { font-weight: 500; text-decoration: underline 2px; text-underline-offset: 4px; text-decoration-color: var(--ink-muted); } .ds-pasted { background: var(--warning-tint); border-bottom-color: var(--warning); } .ds-pasted u { color: var(--warning); text-decoration-color: var(--warning); animation: ds-mark 700ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both; } @keyframes ds-mark { from { text-decoration-color: transparent; } to { text-decoration-color: var(--warning); } } @media (prefers-reduced-motion: reduce) { .ds-pasted u { animation: none; } }"
+    },
+    {
+      "name": "Disclosure",
+      "kind": "custom",
+      "description": "Details row with the one drawn chevron that turns on open.",
+      "html": "<details class=\"ds-details\"><summary>How the verdict is decided</summary><p>Fixed rules, the same for every token.</p></details>",
+      "css": ".ds-details { font-family: var(--font-sans); background: var(--card); color: var(--ink); } .ds-details summary { list-style: none; display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 14px 20px; font-size: 15px; font-weight: 500; border-top: 1px solid var(--line); } .ds-details summary::-webkit-details-marker { display: none; } .ds-details summary::before { content: \"\"; flex: none; width: 7px; height: 7px; margin: 0 2px 3px; border-right: 1.5px solid var(--ink-muted); border-bottom: 1.5px solid var(--ink-muted); transform: rotate(-45deg); transition: transform 160ms var(--ease-out); } .ds-details[open] > summary::before { transform: rotate(45deg); margin-bottom: 5px; } .ds-details summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; } .ds-details p { margin: 0; padding: 0 20px 14px; font-size: 15px; line-height: 22px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Blueprint",
+    "overview": "Second Look reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame with small square corner ticks around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.\n\nDensity is moderate: one dominant reading frame on the left, a column of narrow fact cards on the right, generous paper between them. Type is Geist at two weights, so hierarchy comes from size and from the ink/muted pair, not from boldness. Colour carries meaning only: violet points (links, focus, selection), and the three verdict colours appear only on their own tints, always with a word and a shape.",
+    "keyCharacteristics": [
+      "Paper ground (#F7F6F2) with white hairline cards; no shadows anywhere.",
+      "Dashed frame with 7 px square corner ticks marks the primary reading surface.",
+      "Cells divided by 1 px hairlines (a 1 px gap over the line colour), never by floating boxes.",
+      "Geist 400/500 for everything read; Geist Mono for addresses, tickers, figure labels and source lines.",
+      "Square corners on surfaces, 3 px on controls, circles only for token logos.",
+      "Two-tone headings: the second clause or the ticker sits in muted ink beside or under the first.",
+      "Addresses sit on a 1 px ruled baseline, the pasted one on the warning tint."
+    ],
+    "rules": [
+      {
+        "name": "The Pointer Rule",
+        "body": "Violet points; it never fills, never encodes data, never marks a verdict. If it is not a link, focus, selection, caret or the brand mark, it is not violet.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word and Shape Rule",
+        "body": "A verdict is always a word, an icon shape and a colour on its tint. Colour alone never carries a verdict.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral Data Rule",
+        "body": "Charts and the holder bar use ink, graphite, tick grey and hairline only. Price movement is never painted red or green.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Geist 400 and 500 only. Hierarchy comes from size and the ink/muted pair.",
+        "section": "typography"
+      },
+      {
+        "name": "The Read-It-Exactly Rule",
+        "body": "Anything a person compares character by character (addresses, tickers) is set in Geist Mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Provenance Line Rule",
+        "body": "Where a figure came from is set small in Geist Mono (12/18 px, graphite): the label under each stat value and the source line under each block. Prose, steps and links stay in Geist.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "Nothing floats. Separate surfaces with a hairline or a change between paper and white, never with a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline Grid Rule",
+        "body": "Groups of cells (stats, same-name list, steps) are drawn as a grid with a 1 px gap over the hairline colour, so the dividers are the ground showing through.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** keep violet (#5A3FD0) to links, focus, selection, caret and the brand mark.",
+      "**Do** show every verdict as word plus icon plus colour on its tint.",
+      "**Do** set addresses and tickers in Geist Mono, and put a 12 px mono source line under every figure.",
+      "**Do** carry hierarchy with two-tone headings: the second clause in graphite, inline on the hero, as a 0.6em block under page headings.",
+      "**Do** divide grouped cells with 1 px hairlines over #E4E2DA.",
+      "**Do** keep surfaces square and controls at 3 px; round only token logos.",
+      "**Do** use the dashed, corner-ticked frame for the one thing a page is examining."
+    ],
+    "donts": [
+      "**Don't** add shadows; depth is paper, white and hairline.",
+      "**Don't** colour price movement or holder data red or green.",
+      "**Don't** use weights other than 400 and 500.",
+      "**Don't** use a dark trader-dashboard ground or a score dial.",
+      "**Don't** put small uppercase labels above headings; the two-tone title and size carry hierarchy."
+    ]
+  }
+}

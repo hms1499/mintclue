@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { Attribution } from '@/components/Attribution';
 import { ChoiceList } from '@/components/ChoiceList';
 import { Examples } from '@/components/Examples';
 import { Notice } from '@/components/Notice';
@@ -76,7 +75,6 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
           </>
         )}
         {(e || r.type === 'choices') && <Examples label="Or try" />}
-        <Attribution />
       </main>
     </Shell>
   );

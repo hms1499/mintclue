@@ -1,0 +1,456 @@
+---
+name: Second Look
+description: A second opinion on a Solana token, drawn like a blueprint.
+colors:
+  paper: "#F7F6F2"
+  card: "#FFFFFF"
+  ink: "#1F1D2B"
+  ink-hover: "#33304A"
+  ink-muted: "#6A6876"
+  line: "#E4E2DA"
+  line-strong: "#CFCCC2"
+  tick: "#A8A498"
+  violet: "#5A3FD0"
+  violet-deep: "#3F2A9E"
+  ok: "#24734A"
+  ok-tint: "#E3F1E8"
+  caution: "#8A5A00"
+  caution-tint: "#F8EDD5"
+  warning: "#B4261E"
+  warning-tint: "#F9E3E0"
+typography:
+  display:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "60px"
+    fontWeight: 500
+    lineHeight: "64px"
+    letterSpacing: "-0.035em"
+  display-mobile:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "40px"
+    fontWeight: 500
+    lineHeight: "44px"
+    letterSpacing: "-0.035em"
+  title:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "44px"
+    fontWeight: 500
+    lineHeight: "48px"
+    letterSpacing: "-0.035em"
+  title-mobile:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "34px"
+    fontWeight: 500
+    lineHeight: "38px"
+    letterSpacing: "-0.035em"
+  headline:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "36px"
+    fontWeight: 500
+    lineHeight: "42px"
+    letterSpacing: "-0.03em"
+  headline-subline:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.6em"
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: "-0.015em"
+  headline-section:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "34px"
+    fontWeight: 500
+    lineHeight: "40px"
+    letterSpacing: "-0.03em"
+  headline-section-mobile:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "28px"
+    fontWeight: 500
+    lineHeight: "34px"
+    letterSpacing: "-0.03em"
+  figure-lg:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 500
+    lineHeight: "28px"
+    fontFeature: "tnum"
+  figure:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 500
+    lineHeight: "28px"
+    fontFeature: "tnum"
+  title-frame:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 500
+    lineHeight: "28px"
+    letterSpacing: "-0.015em"
+  summary:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "21px"
+    fontWeight: 400
+    lineHeight: "31px"
+  summary-mobile:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: "28px"
+  title-section:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 500
+    lineHeight: "26px"
+    letterSpacing: "-0.01em"
+  lede:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: "29px"
+  title-panel:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 500
+    lineHeight: "24px"
+    letterSpacing: "-0.01em"
+  body-lg:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 500
+    lineHeight: "24px"
+  body:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: "24px"
+  body-sm:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: "22px"
+  label:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "20px"
+  caption:
+    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: "18px"
+  mono-address:
+    fontFamily: "Geist Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: "24px"
+  mono-label:
+    fontFamily: "Geist Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "14px"
+    fontWeight: 500
+    lineHeight: "20px"
+  mono-source:
+    fontFamily: "Geist Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "18px"
+  og-display:
+    fontFamily: "Geist"
+    fontSize: "72px"
+    fontWeight: 500
+    lineHeight: 1.05
+    letterSpacing: "-2.5px"
+  og-brand:
+    fontFamily: "Geist"
+    fontSize: "34px"
+    fontWeight: 500
+  og-verdict:
+    fontFamily: "Geist"
+    fontSize: "32px"
+    fontWeight: 500
+  og-finding:
+    fontFamily: "Geist"
+    fontSize: "30px"
+    fontWeight: 400
+  og-ticker:
+    fontFamily: "Geist Mono"
+    fontSize: "28px"
+    fontWeight: 500
+  og-figure:
+    fontFamily: "Geist"
+    fontSize: "26px"
+    fontWeight: 400
+  og-source:
+    fontFamily: "Geist Mono"
+    fontSize: "20px"
+    fontWeight: 500
+rounded:
+  none: "0px"
+  control: "3px"
+  logo: "50%"
+spacing:
+  hairline: "1px"
+  2xs: "4px"
+  xs: "8px"
+  sm: "12px"
+  md: "16px"
+  lg: "20px"
+  xl: "24px"
+  2xl: "28px"
+  3xl: "36px"
+  4xl: "56px"
+  section: "64px"
+  hero: "72px"
+components:
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.control}"
+    padding: "0 18px"
+    height: "44px"
+  button-primary-hover:
+    backgroundColor: "{colors.ink-hover}"
+    textColor: "{colors.paper}"
+  button-quiet:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.control}"
+    padding: "0 18px"
+    height: "44px"
+  search-field:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    padding: "3px 3px 3px 14px"
+    height: "44px"
+  search-field-lg:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "6px 6px 6px 18px"
+    height: "60px"
+  chip:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: "0 10px"
+    height: "32px"
+  search-field-lg-mobile:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    padding: "6px 6px 6px 14px"
+    height: "60px"
+  verdict-ok:
+    backgroundColor: "{colors.ok-tint}"
+    textColor: "{colors.ok}"
+    rounded: "{rounded.none}"
+    padding: "0 14px 0 10px"
+    height: "34px"
+  verdict-caution:
+    backgroundColor: "{colors.caution-tint}"
+    textColor: "{colors.caution}"
+    rounded: "{rounded.none}"
+    padding: "0 14px 0 10px"
+    height: "34px"
+  verdict-warning:
+    backgroundColor: "{colors.warning-tint}"
+    textColor: "{colors.warning}"
+    rounded: "{rounded.none}"
+    padding: "0 14px 0 10px"
+    height: "34px"
+  note-frame:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "36px 40px"
+  panel:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "16px 20px"
+  stat-cell:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.figure}"
+    rounded: "{rounded.none}"
+    padding: "14px 16px"
+  address-line:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.mono-address}"
+    rounded: "{rounded.none}"
+    padding: "10px 12px 8px"
+  address-line-pasted:
+    backgroundColor: "{colors.warning-tint}"
+    textColor: "{colors.ink}"
+    typography: "{typography.mono-address}"
+    rounded: "{rounded.none}"
+    padding: "10px 12px 8px"
+  token-logo:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.logo}"
+    size: "56px"
+---
+
+# Design System: Second Look
+
+## Overview
+
+**Creative North Star: "The Blueprint"**
+
+Second Look reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame with small square corner ticks around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.
+
+Density is moderate: one dominant reading frame on the left, a column of narrow fact cards on the right, generous paper between them. Type is Geist at two weights, so hierarchy comes from size and from the ink/muted pair, not from boldness. Colour carries meaning only: violet points (links, focus, selection), and the three verdict colours appear only on their own tints, always with a word and a shape.
+
+**Key Characteristics:**
+- Paper ground (#F7F6F2) with white hairline cards; no shadows anywhere.
+- Dashed frame with 7 px square corner ticks marks the primary reading surface.
+- Cells divided by 1 px hairlines (a 1 px gap over the line colour), never by floating boxes.
+- Geist 400/500 for everything read; Geist Mono for addresses, tickers, figure labels and source lines.
+- Square corners on surfaces, 3 px on controls, circles only for token logos.
+- Two-tone headings: the second clause or the ticker sits in muted ink beside or under the first.
+- Addresses sit on a 1 px ruled baseline, the pasted one on the warning tint.
+
+## Colors
+
+A warm off-white paper with a cool near-black ink, one violet pointer, and three verdict colours that never appear without their tint.
+
+### Primary
+- **Drafting Violet** (#5A3FD0): Links, the 2 px focus ring, text selection, the caret, and the second square of the brand mark. Nothing else.
+- **Pressed Violet** (#3F2A9E): Link hover.
+
+### Neutral
+- **Drafting Paper** (#F7F6F2): Page ground, top bar, the dashed frame's interior, step cells, row hover, and the theme colour.
+- **Sheet White** (#FFFFFF): Cards, panels, stat cells, inputs, chips.
+- **Blueprint Ink** (#1F1D2B): All primary text, the primary button, the token line in the chart, the largest holder segment.
+- **Ink Hover** (#33304A): Primary button hover only.
+- **Graphite Note** (#6A6876): Secondary text, labels, captions, tickers beside names, the second holder segment.
+- **Hairline** (#E4E2DA): Card borders, row dividers, the 1 px cell grid, smaller holder segments.
+- **Strong Hairline** (#CFCCC2): Dashed frame borders, input and quiet-button borders, the listed address's ruled baseline, link underline at rest.
+- **Tick Grey** (#A8A498): Frame corner ticks, the dashed Bitcoin line in the chart, the third holder segment.
+
+### Verdict
+- **OK Green** (#24734A) on **OK Tint** (#E3F1E8).
+- **Caution Amber** (#8A5A00) on **Caution Tint** (#F8EDD5).
+- **Warning Red** (#B4261E) on **Warning Tint** (#F9E3E0). The warning tint grounds the pasted address in the comparison, and the warning red draws its baseline.
+
+### Named Rules
+**The Pointer Rule.** Violet points; it never fills, never encodes data, never marks a verdict. If it is not a link, focus, selection, caret or the brand mark, it is not violet.
+
+**The Word and Shape Rule.** A verdict is always a word, an icon shape and a colour on its tint. Colour alone never carries a verdict.
+
+**The Neutral Data Rule.** Charts and the holder bar use ink, graphite, tick grey and hairline only. Price movement is never painted red or green.
+
+## Typography
+
+**Display and Body Font:** Geist (with ui-sans-serif, system-ui)
+**Mono Font:** Geist Mono (with ui-monospace, SF Mono, Menlo)
+
+**Character:** A neutral, slightly technical grotesque at only two weights, paired with its own mono for anything that must be read character by character and for the small print that says where a number came from. Large sizes tighten (-0.035em); body stays at normal tracking.
+
+### Hierarchy
+- **Display** (500, 60/64 px, -0.035em; 40/44 px under 860 px): Home headline, max 15ch. Its second clause runs inline in graphite.
+- **Title** (500, 44/48 px, -0.035em; 34/38 px under 860 px): The token name in the result frame, with its ticker beside it in 16 px muted mono.
+- **Headline** (500, 36/42 px, -0.03em): Page headings (wallet, not-found). A muted subline drops under it as its own block at 0.6em, line-height 1.4, -0.015em, 6 px above. Section headings 34/40 px (28/34 px mobile).
+- **Figure** (500, 22/28 px, tabular): Stat cell values; 24 px for inline live counts.
+- **Summary** (400, 21/31 px; 19/28 px mobile, max 46ch): The one-sentence finding.
+- **Section and panel titles** (500, 22/28, 20/26 and 18/24 px, -0.01 to -0.015em): Frame title, address comparison title, card heads.
+- **Lede** (400, 19/29 px, muted, max 52ch).
+- **Body** (400, 16/24 px): Default. 15/22 px inside cards and rows; 17 px medium for FAQ questions and the vote prompt.
+- **Label** (400, 14/20 px) and **Caption** (400, 13/18 px, muted): Chips, legends, step bodies, caveats, footer. Step numbers are sans 15/20 px medium, muted and tabular; the outbound "check it elsewhere" links are sans 15 px.
+- **Mono** (Geist Mono 400/500): Addresses at 16/24 px (15 px mobile); tickers at 16 px beside a title; address chips and the same-name list at 14-15 px medium; figure labels, source lines and the keyboard hint at 12/18 px muted.
+
+### Share image
+The Open Graph card (1200 x 630) uses self-hosted Geist 400/500 and Geist Mono 500: name 72 px (-2.5px, 1.05), brand 34 px, verdict 32 px, finding 30 px, ticker 28 px mono, seven-day line 26 px, source line 20 px mono. Same palette, same dashed frame (2 px, with 12 px ticks). The verdict tag carries the site's verdict shape at 30 px (1.6 stroke) before the word, padded 6px 20px 6px 14px.
+
+### Named Rules
+**The Two Weights Rule.** Geist 400 and 500 only. Hierarchy comes from size and the ink/muted pair.
+
+**The Read-It-Exactly Rule.** Anything a person compares character by character (addresses, tickers) is set in Geist Mono.
+
+**The Provenance Line Rule.** Where a figure came from is set small in Geist Mono (12/18 px, graphite): the label under each stat value and the source line under each block. Prose, steps and links stay in Geist.
+
+## Layout
+
+Content sits in a 1280 px container with 24 px gutters (16 px under 860 px); the top bar and footer align to the same 1232 px measure. The result is a two-column grid, a flexible left frame and a 380 px right column of cards, 28 px apart, stacking under 980 px. General pages use a 12-column grid with 20 px gaps (spans 5, 7, 12), collapsing to one column under 860 px. Narrow pages cap at 800 px, the FAQ at 880 px.
+
+Rhythm: 36 px top padding on result pages, 64 px around home sections (48 px mobile), 72 px above the hero and 48 px below it (40/32 px mobile). Under 860 px the large search tightens to a 14 px left inset, a 16 px input and an 18 px-padded button. Inside cards, 16-20 px padding and 11-12 px row padding. Stat strips use `repeat(auto-fit, minmax(150px, 1fr))`, two columns on mobile. All touch targets are at least 44 px tall.
+
+## Elevation & Depth
+
+Flat. There are no shadows. Depth is tonal: paper ground, white cards on a 1 px hairline, tints for meaning. The dashed frame and its corner ticks mark what is being examined, not height.
+
+### Named Rules
+**The Flat Sheet Rule.** Nothing floats. Separate surfaces with a hairline or a change between paper and white, never with a shadow.
+
+## Shapes
+
+Surfaces are square (0 px): the frame, cards, stat cells, verdict tags, address lines, notices. Controls (buttons, search field, chips) take a 3 px radius. Token logos are the only circles (50%). The brand mark is two overlapping outlined squares, ink and violet.
+
+Addresses are ruled, not boxed: a 1 px baseline under the line (strong hairline when listed, warning red when pasted). Disclosures use one drawn chevron, two 1.5 px graphite strokes on a 7 px square, rotated from pointing right to pointing down when open.
+
+The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on its top corners, filled with paper and outlined in tick grey, sitting 4 px outside the border.
+
+### Named Rules
+**The Hairline Grid Rule.** Groups of cells (stats, same-name list, steps) are drawn as a grid with a 1 px gap over the hairline colour, so the dividers are the ground showing through.
+
+## Components
+
+### Buttons
+- **Shape:** Gently squared (3 px), 44 px tall, 0 18px padding, 15 px medium.
+- **Primary:** Ink fill, paper text. Hover to #33304A.
+- **Quiet:** White, ink text, strong-hairline border. Hover darkens the border to ink.
+- **Link button:** No box; 14 px ink text with a strong-hairline underline that turns ink on hover.
+- **Transitions:** background and border colour, 160 ms, `cubic-bezier(0.16, 1, 0.3, 1)`.
+
+### Chips
+- **Style:** White, 1 px hairline, 3 px radius, 32 px tall, 14 px text. Address chips are mono medium. Hover strengthens the border.
+
+### Verdict tag
+- Square tag, 34 px tall (28 px in lists), icon (19 px) plus word, 16 px medium, verdict colour on its tint.
+
+### Cards / Containers
+- **Panel:** White, 1 px hairline, square. Head 16px 20px 10px with an 18 px title and an optional caveat; body 4px 20px 18px; foot above a hairline.
+- **Frame:** Dashed strong hairline, corner ticks, paper interior. The result note pads 36px 40px (24px 18px mobile); the home same-name list pads 28 px (20px 18px mobile) with a 22 px title.
+- **Notice:** White on hairline, or the caution/warning tint with no border, with a 20 px icon.
+
+### Inputs / Fields
+- **Search:** White, strong hairline, 3 px radius, 44 px (60 px large on home, 18 px input; 16 px on phones), embedded primary button. Focus draws a 2 px violet outline 2 px out. Error turns the border warning red and the hint below it red.
+
+### Navigation
+- Light top bar on paper, 64 px min, hairline below. Brand mark plus "Second Look" at 18 px medium; nav links 15 px muted, ink on hover; search fills the right. Under 860 px the search wraps to its own row.
+
+### Rows and lists
+- One fact per row, 11 px vertical padding, hairline between rows. Token list rows: 36 px logo, name and muted line, verdict at the end; hover to paper.
+
+### Disclosure
+- Every summary drops the native marker for the drawn chevron, 12 px before the text; it turns 90 degrees over 160 ms on open. Detail rows pad 14px 20px at 15 px medium above a hairline; FAQ questions are 17 px medium.
+
+### Address comparison (signature)
+- A white card (22px 24px, 16 px on phones) holding two ruled lines: the listed address on the white with a strong-hairline baseline, the pasted one on the warning tint with a warning-red baseline, both 16 px mono padded 10px 12px 8px. The differing characters are medium weight with a 2 px underline 4 px below; on the pasted line they turn warning red and the underline draws in over 700 ms after a 200 ms delay. Reduced motion shows it already drawn.
+
+### Holder bar and chart
+- Holder bar: 14 px tall, 2 px gaps, segments in ink, graphite, tick grey, then hairline. Chart: token in a 2 px ink line, Bitcoin in a 2 px tick-grey line dashed 5 4.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep violet (#5A3FD0) to links, focus, selection, caret and the brand mark.
+- **Do** show every verdict as word plus icon plus colour on its tint.
+- **Do** set addresses and tickers in Geist Mono, and put a 12 px mono source line under every figure.
+- **Do** carry hierarchy with two-tone headings: the second clause in graphite, inline on the hero, as a 0.6em block under page headings.
+- **Do** divide grouped cells with 1 px hairlines over #E4E2DA.
+- **Do** keep surfaces square and controls at 3 px; round only token logos.
+- **Do** use the dashed, corner-ticked frame for the one thing a page is examining.
+
+### Don't:
+- **Don't** add shadows; depth is paper, white and hairline.
+- **Don't** colour price movement or holder data red or green.
+- **Don't** use weights other than 400 and 500.
+- **Don't** use a dark trader-dashboard ground or a score dial.
+- **Don't** put small uppercase labels above headings; the two-tone title and size carry hierarchy.

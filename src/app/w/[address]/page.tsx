@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { isAddress } from '@solana/kit';
 import { notFound, redirect } from 'next/navigation';
-import { Attribution } from '@/components/Attribution';
 import { LISTED_CAVEAT, short } from '@/components/ChoiceList';
 import { CopyButton } from '@/components/CopyButton';
 import { Money } from '@/components/Money';
@@ -29,7 +28,7 @@ function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
           </small>
         </span>
         <span className="sl-item-end">
-          <span className="sl-num" style={{ fontWeight: 600 }}>{h.valueUsd !== null ? <Money usd={h.valueUsd} fx={null} /> : '—'}</span>
+          <span className="sl-num" style={{ fontWeight: 500 }}>{h.valueUsd !== null ? <Money usd={h.valueUsd} fx={null} /> : '—'}</span>
           {!h.spam && <VerdictBadge level={h.verdict.level} />}
         </span>
       </Link>
@@ -61,7 +60,7 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
   return (
     <Shell>
       <main className="sl-main" data-width="narrow">
-        <h1 className="sl-h1">What&apos;s in this wallet</h1>
+        <h1 className="sl-h1">What&apos;s in this wallet <span>Read-only. Nothing to connect.</span></h1>
         <div className="sl-chips">
           <CopyButton className="sl-chip sl-chip-address" text={address} label={short(address)} ariaLabel={`Copy address ${address}`} icon />
           <CopyButton className="sl-chip" label="Copy link" />
@@ -91,11 +90,10 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
                   </details>
                 )}
               </section>
-              <p className="sl-source">Values of unlisted tokens are self-reported. Tap a token for its full check.</p>
+              <p className="sl-caveat">Values of unlisted tokens are self-reported. Tap a token for its full check.</p>
             </>
           )
         )}
-        <Attribution />
       </main>
     </Shell>
   );

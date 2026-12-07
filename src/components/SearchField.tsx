@@ -1,10 +1,11 @@
 import { SlashFocus } from './SlashFocus';
 
-export function SearchField({ defaultValue = '', size, error }: { defaultValue?: string; size?: 'lg'; error?: string }) {
-  const label = size === 'lg' ? 'Paste a token address, ticker or link' : 'Paste an address, ticker or link';
+/** The one input of the product. `lg` is the home and error-page field; `bar` sits on the green top bar. */
+export function SearchField({ defaultValue = '', size, tone, error }: { defaultValue?: string; size?: 'lg'; tone?: 'bar'; error?: string }) {
+  const label = 'Paste an address, ticker or link';
   return (
     <div>
-      <form className="sl-search" role="search" action="/check" method="get" data-size={size} data-state={error ? 'error' : undefined}>
+      <form className="sl-search" role="search" action="/check" method="get" data-size={size} data-tone={tone} data-state={error ? 'error' : undefined}>
         <input
           name="q"
           aria-label={label}
