@@ -46,3 +46,5 @@ data/
 .playwright-mcp/
 .superpowers/
 .claude/settings.local.json
+.claude/skills/impeccable/
+.claude/agents/impeccable-*
