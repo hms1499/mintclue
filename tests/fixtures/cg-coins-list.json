@@ -1,0 +1,411 @@
+[
+ {
+  "id": "baby-trump-bsc",
+  "symbol": "babytrump",
+  "name": "Baby Trump (BSC)",
+  "platforms": {
+   "binance-smart-chain": "0xe66fd34c0f8726a5eb97f6d45c5a5df4d57d39fc"
+  }
+ },
+ {
+  "id": "billion-dollar-cat-runes",
+  "symbol": "billy",
+  "name": "Billy (Bitcoin)",
+  "platforms": {
+   "ordinals": "845764:84",
+   "solana": "BDCs2xEqzXyRpp9P6uPDnAvERpLKBfzHPEzbe3BfCxDY"
+  }
+ },
+ {
+  "id": "bitcoin",
+  "symbol": "btc",
+  "name": "Bitcoin",
+  "platforms": {}
+ },
+ {
+  "id": "bitcoin-2",
+  "symbol": "btc2",
+  "name": "Bitcoin 2",
+  "platforms": {}
+ },
+ {
+  "id": "bitcoin-5",
+  "symbol": "btc.ℏ",
+  "name": "Bitcoin.ℏ",
+  "platforms": {
+   "hedera-hashgraph": "0.0.4873177",
+   "polygon-pos": "0x79103b27fc21c81f7c6cb5caff78901b45a972d5",
+   "base": "0x22833bd616fae02c369c40523c77f00ddeca5761",
+   "avalanche": "0x30c74769ea97c6454e2a4d4e9d2da947c64ca1e0",
+   "arbitrum-one": "0xed6c7a7b116876a4bf225cbf044681f070684fa5",
+   "binance-smart-chain": "0x58b4591a3fd16041f28686098431b1374c3bb789",
+   "ethereum": "0x1f7fd18926a9646f4ff62952706dfcaed7b544bb"
+  }
+ },
+ {
+  "id": "bitcoinbam",
+  "symbol": "btcbam",
+  "name": "BitcoinBam",
+  "platforms": {
+   "binance-smart-chain": "0xcf0990170a60da34ffcffa14ead4a3de27d0f4ce"
+  }
+ },
+ {
+  "id": "bitcoin-bull-2",
+  "symbol": "btcbull",
+  "name": "Bitcoin Bull",
+  "platforms": {
+   "ethereum": "0xc3f822e94c321dd3ee53ca46b78098ea79b7ec8d"
+  }
+ },
+ {
+  "id": "bitcoin-cash",
+  "symbol": "bch",
+  "name": "Bitcoin Cash",
+  "platforms": {}
+ },
+ {
+  "id": "bitcoin-cash-sv",
+  "symbol": "bsv",
+  "name": "Bitcoin SV",
+  "platforms": {}
+ },
+ {
+  "id": "bitcoin-dollar",
+  "symbol": "btcd",
+  "name": "Bitcoin Dollar",
+  "platforms": {
+   "ethereum": "0xc6694e05b750015f54ac646544a4a9d33cbe4086"
+  }
+ },
+ {
+  "id": "bitcoin-on-base",
+  "symbol": "btcb",
+  "name": "Bitcoin on Base",
+  "platforms": {
+   "base": "0x0c41f1fc9022feb69af6dc666abfe73c9ffda7ce"
+  }
+ },
+ {
+  "id": "bitcoin-pro",
+  "symbol": "btcp",
+  "name": "Bitcoin Pro",
+  "platforms": {
+   "ethereum": "0x723cbfc05e2cfcc71d3d89e770d32801a5eef5ab"
+  }
+ },
+ {
+  "id": "bitcoin-usd-btcfi",
+  "symbol": "btcusd",
+  "name": "Bitcoin USD (BTCFi)",
+  "platforms": {
+   "bifrost-network": "0x6906ccda405926fc3f04240187dd4fad5df6d555",
+   "base": "0xe4b20925d9e9a62f1e492e15a81dc0de62804dd4"
+  }
+ },
+ {
+  "id": "bob-build-on-bitcoin",
+  "symbol": "bob",
+  "name": "BOB (Build on Bitcoin)",
+  "platforms": {
+   "ethereum": "0xc9746f73cc33a36c2cd55b8aefd732586946cedd",
+   "bob-network": "0xb0bd54846a92b214c04a63b26ad7dc5e19a60808",
+   "binance-smart-chain": "0x52b5fb4b0f6572b8c44d0251cc224513ac5eb7e7"
+  }
+ },
+ {
+  "id": "dog-go-to-the-moon-rune",
+  "symbol": "dog",
+  "name": "Dog (Bitcoin)",
+  "platforms": {
+   "ordinals": "840000:3",
+   "solana": "dog1viwbb2vWDpER5FrJ4YFG6gq6XuyFohUe9TXN65u",
+   "starknet": "0x040e81cfeb176bfdbc5047bbc55eb471cfab20a6b221f38d8fda134e1bfffca4"
+  }
+ },
+ {
+  "id": "elon-trump-fart",
+  "symbol": "etf500",
+  "name": "Elon Trump Fart",
+  "platforms": {
+   "solana": "CWX6t6pGJ1zsnuywnyd2ZMZJ7inB2sWuPdsteoT6pump"
+  }
+ },
+ {
+  "id": "fisttrumppump",
+  "symbol": "ftp",
+  "name": "Fisttrumppump",
+  "platforms": {
+   "ethereum": "0x91f322e0d0bd688acd511a789431a2b672a28013"
+  }
+ },
+ {
+  "id": "fractal-bitcoin",
+  "symbol": "fb",
+  "name": "Fractal Bitcoin",
+  "platforms": {}
+ },
+ {
+  "id": "game-of-bitcoin-rune",
+  "symbol": "games",
+  "name": "GAME•OF•BITCOIN",
+  "platforms": {
+   "ordinals": "840000:143"
+  }
+ },
+ {
+  "id": "harrypotterobamasonic10in",
+  "symbol": "bitcoin",
+  "name": "HarryPotterObamaSonic10Inu (ETH)",
+  "platforms": {
+   "ethereum": "0x72e4f9f808c49a2a61de9c5896298920dc4eeea9",
+   "solana": "CTgiaZUK12kCcB8sosn4Nt2NZtzLgtPqDwyQyr2syATC",
+   "berachain": "0x6b26f778bfae56cfb4bf9b62c678d9d40e725227",
+   "binance-smart-chain": "0xc4044d67585d421495fb0bf08c50b15683647003",
+   "base": "0x2a06a17cbc6d0032cac2c6696da90f29d39a1a29"
+  }
+ },
+ {
+  "id": "harrypotterobamasonic10inu",
+  "symbol": "bitcoin",
+  "name": "HarryPotterObamaSonic10Inu",
+  "platforms": {
+   "binance-smart-chain": "0x4c769928971548eb71a3392eaf66bedc8bef4b80"
+  }
+ },
+ {
+  "id": "harrypottertrumphomersimpson777inu",
+  "symbol": "ethereum",
+  "name": "HarryPotterTrumpHomerSimpson777Inu",
+  "platforms": {
+   "ethereum": "0x24249b5a869a445c9b0ce269a08d73c618df9d21"
+  }
+ },
+ {
+  "id": "ishares-bitcoin-trust-ondo-tokenized",
+  "symbol": "ibiton",
+  "name": "iShares Bitcoin Trust (Ondo Tokenized)",
+  "platforms": {
+   "ethereum": "0x122940c4c5f9ccfae7fa86455a42d3ec140855ce",
+   "binance-smart-chain": "0x68b07cef227cea1b2b6683921c8c825cd5c69ec7",
+   "solana": "6JLG8iUkAuqiBhL3j2ckDMDf5oWAa6awmyaWezKondo"
+  }
+ },
+ {
+  "id": "maga",
+  "symbol": "trump",
+  "name": "MAGA",
+  "platforms": {
+   "ethereum": "0x6aa56e1d98b3805921c170eb4b3fe7d4fda6d89b",
+   "base": "0x57f5fbd3de65dfc0bd3630f732969e5fb97e6d37",
+   "binance-smart-chain": "0x4ea98c1999575aaadfb38237dd015c5e773f75a2"
+  }
+ },
+ {
+  "id": "maga-trump",
+  "symbol": "magatrump",
+  "name": "MAGA Trump",
+  "platforms": {
+   "ethereum": "0x225e5b78f289c6d7d7757ad2b9d23b6ab31a5eea"
+  }
+ },
+ {
+  "id": "magic-internet-money-runes",
+  "symbol": "mim",
+  "name": "MAGIC•INTERNET•MONEY (Bitcoin)",
+  "platforms": {
+   "solana": "M1M6sdffCs3ozzhpRveweRCWdZhxth4mvVujPtYEC3h",
+   "ordinals": "840000:45"
+  }
+ },
+ {
+  "id": "official-baby-trump",
+  "symbol": "btrump",
+  "name": "OFFICIAL BABY TRUMP",
+  "platforms": {
+   "solana": "caer1UmwhRsfFk5huGYkXcFmiL2tj4cyT7YjVxUpump"
+  }
+ },
+ {
+  "id": "official-trump",
+  "symbol": "trump",
+  "name": "Official Trump",
+  "platforms": {
+   "solana": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+  }
+ },
+ {
+  "id": "pepe-trump",
+  "symbol": "ptrump",
+  "name": "Pepe Trump",
+  "platforms": {
+   "solana": "Gk2kRrwNMBU4Dn9JhC1Dks8G5X9nqi4ZE5jMvK6bdgEd"
+  }
+ },
+ {
+  "id": "perpetual-bitcoin",
+  "symbol": "pb",
+  "name": "Perpetual Bitcoin",
+  "platforms": {
+   "pulsechain": "0xb47fa3fda09e61a68a8089e1f4d0f44bd993e6b9"
+  }
+ },
+ {
+  "id": "qubitcoin-2",
+  "symbol": "qtc",
+  "name": "Qubitcoin",
+  "platforms": {}
+ },
+ {
+  "id": "rune-pups",
+  "symbol": "pups",
+  "name": "Pups (Bitcoin)",
+  "platforms": {
+   "ordinals": "840000:41",
+   "solana": "2oGLxYuNBJRcepT1mEV6KnETaLD7Bf6qq3CM6skasBfe"
+  }
+ },
+ {
+  "id": "sui-trump",
+  "symbol": "suitrump",
+  "name": "SUITRUMP",
+  "platforms": {
+   "sui": "0xdeb831e796f16f8257681c0d5d4108fa94333060300b2459133a96631bf470b8::suitrump::SUITRUMP"
+  }
+ },
+ {
+  "id": "super-trump",
+  "symbol": "strump",
+  "name": "Super Trump",
+  "platforms": {
+   "ethereum": "0x7039cd6d7966672f194e8139074c3d5c4e6dcf65"
+  }
+ },
+ {
+  "id": "the-bitcoin-bull",
+  "symbol": "tbb",
+  "name": "The Bitcoin Bull",
+  "platforms": {
+   "solana": "42cXQvAAr7hcPBPWAS4ocVtDyeJ4Fa6gRR2uG4gppump"
+  }
+ },
+ {
+  "id": "the-bitcoin-mascot",
+  "symbol": "bitty",
+  "name": "The Bitcoin Mascot",
+  "platforms": {
+   "solana": "dTzEP9JU2NRDPuWtM32gaVKip2fTHBqjheU1APBpump"
+  }
+ },
+ {
+  "id": "trump-47",
+  "symbol": "47",
+  "name": "TRUMP 47",
+  "platforms": {
+   "solana": "HdHqKPz3n52e6FCJREKY3MS56TagyvRxsxVYG7E4rF99"
+  }
+ },
+ {
+  "id": "trump-derangement-syndrome",
+  "symbol": "tds",
+  "name": "Trump Derangement Syndrome",
+  "platforms": {
+   "solana": "7KuFdcfzbc3LLoRHNRWfW1dhbPNzuCv41hyYbfSUpump"
+  }
+ },
+ {
+  "id": "trumpius-maximus",
+  "symbol": "trumpius",
+  "name": "Trumpius Maximus",
+  "platforms": {
+   "ethereum": "0x47000a7b27a75d44ffadfe9d0b97fa04d569b323"
+  }
+ },
+ {
+  "id": "trump-media-technology-group-cord-bstocks-tokenized-stock",
+  "symbol": "djtb",
+  "name": "Trump Media & Technology Group Corp (bStocks Tokenized Stock)",
+  "platforms": {
+   "binance-smart-chain": "0xf2ec508422174ee564de98187db9359d318afb6b"
+  }
+ },
+ {
+  "id": "trump-media-technology-group-corp-coinbase-tokenized-stock",
+  "symbol": "djtc",
+  "name": "Trump Media & Technology Group Corp. (Coinbase Tokenized Stock)",
+  "platforms": {
+   "base": "0xb200000000000000000000428e3a3eebbb20692b"
+  }
+ },
+ {
+  "id": "trump-media-technology-group-corp-common-stock-backpack-securities",
+  "symbol": "djt",
+  "name": "Trump Media & Technology Group Corp. Common Stock (Backpack Securities)",
+  "platforms": {
+   "solana": "DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF"
+  }
+ },
+ {
+  "id": "trump-media-technology-group-corp-robinhood-token",
+  "symbol": "djt",
+  "name": "Trump Media & Technology Group Corp. • Robinhood Token",
+  "platforms": {
+   "robinhood": "0x1d11f0496982706c5e14a514d4e79f2e6bde4516"
+  }
+ },
+ {
+  "id": "trump-oil-reserve",
+  "symbol": "oil",
+  "name": "Trump Oil Reserve",
+  "platforms": {
+   "solana": "ABmMqCr6ybUhSPoG2iT1JKaf9ix5dqJU4eqmaBBCUipJ"
+  }
+ },
+ {
+  "id": "trumpow",
+  "symbol": "trmp",
+  "name": "TrumPOW",
+  "platforms": {}
+ },
+ {
+  "id": "trump-s-golden-bull",
+  "symbol": "bull",
+  "name": "Trump's Golden Bull",
+  "platforms": {
+   "solana": "3nGc7DR6jE41W2iLfvPC3ctPEPzhqAMWuvZRKXNLpump"
+  }
+ },
+ {
+  "id": "trumpty-dumpty",
+  "symbol": "trumpty",
+  "name": "Trumpty Dumpty",
+  "platforms": {
+   "solana": "26uqr1EAd5o9czpp3CxWGRPBgzya2733WC7faQX4mqNA"
+  }
+ },
+ {
+  "id": "trump-wars",
+  "symbol": "trumpwars",
+  "name": "Trump Wars",
+  "platforms": {
+   "solana": "31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump"
+  }
+ },
+ {
+  "id": "voldemorttrumprobotnik-10neko",
+  "symbol": "ethereum",
+  "name": "VoldemortTrumpRobotnik-10Neko",
+  "platforms": {
+   "ethereum": "0xc32db1d3282e872d98f6437d3bcfa57801ca6d5c",
+   "solana": "2kj1MLqBPnhCTyjxT3MtJhcktJHxgR7s4EDu18khsvgj"
+  }
+ },
+ {
+  "id": "voldemorttrumpshadow10neko",
+  "symbol": "ethereum",
+  "name": "VoldemortTrumpShadow10Neko",
+  "platforms": {
+   "solana": "3q4QK2LamNkMXULquJzHLqitMHyBHJ2ga52WSQ1nhpos"
+  }
+ }
+]

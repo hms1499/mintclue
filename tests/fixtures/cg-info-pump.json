@@ -1,0 +1,59 @@
+{
+ "data": {
+  "id": "solana_J653dgomGJYqB1QNYvg47DhT4P1S1eEZwJK42Pqppump",
+  "type": "token",
+  "attributes": {
+   "address": "J653dgomGJYqB1QNYvg47DhT4P1S1eEZwJK42Pqppump",
+   "name": "CrazyAI",
+   "symbol": "CA",
+   "decimals": 6,
+   "image_url": "https://assets.geckoterminal.com/6xx1ug6qhcvpg7tmy5dae5a0g106",
+   "image": {
+    "thumb": "https://assets.geckoterminal.com/otpboi4chxfdtl0j4jvz7uhz1246",
+    "small": "https://assets.geckoterminal.com/roy8s6dhkqgp4nyyshv9vs6zz0aa",
+    "large": "https://assets.geckoterminal.com/6xx1ug6qhcvpg7tmy5dae5a0g106"
+   },
+   "banner_image_url": null,
+   "coingecko_coin_id": null,
+   "websites": [],
+   "discord_url": null,
+   "farcaster_url": null,
+   "zora_url": null,
+   "telegram_handle": null,
+   "twitter_handle": "KanekoaTheGreat/status/2129759246799810562",
+   "description": "Crazy Ai",
+   "gt_score": 20.77922077922078,
+   "gt_score_details": {
+    "pool": 28.571,
+    "transaction": 0,
+    "creation": 0,
+    "info": 40,
+    "holders": 31.25
+   },
+   "gt_verified": false,
+   "categories": [
+    "Pump Fun"
+   ],
+   "gt_category_ids": [
+    "pump-fun"
+   ],
+   "holders": {
+    "count": null,
+    "distribution_percentage": null,
+    "last_updated": null
+   },
+   "mint_authority": "no",
+   "freeze_authority": "no",
+   "is_honeypot": "unknown",
+   "is_nsfw": false,
+   "developer_address": "6oXQtEWS4cf5Z2QKfTvLRoKrffGWYwtYHPQoid7oGdsx",
+   "developer_holding_percentage": "0.0",
+   "launchpad_details": {
+    "graduation_percentage": 2.48,
+    "completed": false,
+    "completed_at": null,
+    "migrated_destination_pool_address": null
+   }
+  }
+ }
+}
