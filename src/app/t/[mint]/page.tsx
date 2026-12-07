@@ -34,7 +34,7 @@ export default async function TokenPage({ params }: PageProps<'/t/[mint]'>) {
   const { mint } = await params;
   const report = await load(mint);
   return (
-    <Shell level={report.verdict?.level}>
+    <Shell>
       <TokenResult report={report} />
     </Shell>
   );

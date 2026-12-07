@@ -19,17 +19,17 @@ export const metadata: Metadata = { title: 'Wallet — Second Look', robots: { i
 function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
   return (
     <li>
-      <Link className="tc-choice" href={`/t/${h.mint}`} style={{ gridTemplateColumns: '40px 1fr auto' }}>
-        <span className="tc-logo" aria-hidden>{(h.symbol || h.name || '?').charAt(0).toUpperCase()}</span>
+      <Link className="sl-item" href={`/t/${h.mint}`}>
+        <span className="sl-logo" aria-hidden>{(h.symbol || h.name || '?').charAt(0).toUpperCase()}</span>
         <span>
           <strong>{h.name || short(h.mint)}</strong>
           <small>
-            {h.symbol} · {h.listed ? 'Listed on CoinGecko' : 'Not listed'}
-            {pnl && h.unrealizedPnlUsd !== null && <> · unrealized <Money usd={h.unrealizedPnlUsd} fx={null} /></>}
+            {h.symbol}, {h.listed ? 'listed on CoinGecko' : 'not listed'}
+            {pnl && h.unrealizedPnlUsd !== null && <>, unrealized <Money usd={h.unrealizedPnlUsd} fx={null} /></>}
           </small>
         </span>
-        <span style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>
-          <span className="tc-num" style={{ fontWeight: 600 }}>{h.valueUsd !== null ? <Money usd={h.valueUsd} fx={null} /> : '—'}</span>
+        <span className="sl-item-end">
+          <span className="sl-num" style={{ fontWeight: 600 }}>{h.valueUsd !== null ? <Money usd={h.valueUsd} fx={null} /> : '—'}</span>
           {!h.spam && <VerdictBadge level={h.verdict.level} />}
         </span>
       </Link>
@@ -60,37 +60,40 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
 
   return (
     <Shell>
-      <main className="tc-narrow">
-        <h1>What&apos;s in this wallet</h1>
-        <div className="tc-chips">
-          <CopyButton className="tc-chip tc-chip-address" text={address} label={short(address)} ariaLabel={`Copy address ${address}`} icon />
-          <CopyButton className="tc-chip" label="Copy link" />
+      <main className="sl-main" data-width="narrow">
+        <h1 className="sl-h1">What&apos;s in this wallet</h1>
+        <div className="sl-chips">
+          <CopyButton className="sl-chip sl-chip-address" text={address} label={short(address)} ariaLabel={`Copy address ${address}`} icon />
+          <CopyButton className="sl-chip" label="Copy link" />
         </div>
         {busy > 0 && <Notice tone="busy" title={`Busy — try again in ${busy} seconds`}>Many people are checking right now.</Notice>}
         {report && 'unavailable' in report && <Notice title="Wallet scan is temporarily unavailable.">You can still check any token by pasting its address above.</Notice>}
         {report && !('unavailable' in report) && (
-          <>
-            {holdings.length === 0 ? (
-              <Notice title="No tokens found in this wallet." />
-            ) : (
-              <>
-                <div className="tc-fact">
-                  <h3>Total value</h3>
-                  <div className="tc-fact-figure"><Money usd={report.totalValueUsd} fx={null} /></div>
-                  <p className="tc-source">From CoinGecko{report.stale ? ', may be a few minutes old' : ''}. Values of unlisted tokens are self-reported.</p>
-                </div>
-                <p className="tc-muted" style={{ margin: 0 }}>Tap a token for its full check. Showing up to 200 holdings, largest first. {LISTED_CAVEAT}</p>
-                <ul className="tc-choices">{real.map((h) => <Row key={h.mint} h={h} pnl={pnl} />)}</ul>
+          holdings.length === 0 ? (
+            <Notice title="No tokens found in this wallet." />
+          ) : (
+            <>
+              <dl className="sl-stats">
+                <div className="sl-stat"><dt>Total value</dt><dd><Money usd={report.totalValueUsd} fx={null} /></dd><small>From CoinGecko{report.stale ? ', a few minutes old' : ''}</small></div>
+                <div className="sl-stat"><dt>Tokens shown</dt><dd>{holdings.length}</dd><small>Largest first, up to 200</small></div>
+                <div className="sl-stat"><dt>Unsolicited</dt><dd>{spam.length}</dd><small>{spam.length ? 'Folded below' : 'None found'}</small></div>
+              </dl>
+              <section className="sl-panel">
+                <div className="sl-panel-head"><h2>Holdings</h2><span className="sl-caveat">{LISTED_CAVEAT}</span></div>
+                <ul className="sl-list">{real.map((h) => <Row key={h.mint} h={h} pnl={pnl} />)}</ul>
                 {spam.length > 0 && (
-                  <details className="tc-details">
+                  <details className="sl-details">
                     <summary>Unsolicited tokens ({spam.length})</summary>
-                    <Notice tone="warning" title="Looks like unsolicited spam">Don&apos;t visit links in its name and don&apos;t try to sell it.</Notice>
-                    <ul className="tc-choices" style={{ marginTop: 8 }}>{spam.map((h) => <Row key={h.mint} h={h} pnl={false} />)}</ul>
+                    <div style={{ padding: '0 16px 12px' }}>
+                      <Notice tone="warning" title="Looks like unsolicited spam">Don&apos;t visit links in its name and don&apos;t try to sell it.</Notice>
+                    </div>
+                    <ul className="sl-list">{spam.map((h) => <Row key={h.mint} h={h} pnl={false} />)}</ul>
                   </details>
                 )}
-              </>
-            )}
-          </>
+              </section>
+              <p className="sl-source">Values of unlisted tokens are self-reported. Tap a token for its full check.</p>
+            </>
+          )
         )}
         <Attribution />
       </main>

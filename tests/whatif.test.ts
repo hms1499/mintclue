@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { currencyForLocale, fxFromBtc, niceAmount, periodsToShow, vsBtc } from '@/lib/whatif';
+import { currencyForLocale, fxFromBtc, niceAmount, pct, periodsToShow, vsBtc } from '@/lib/whatif';
 
 const DAY = 86_400;
 const NOW = 1_765_000_000; // unix seconds
@@ -67,5 +67,13 @@ describe('periodsToShow', () => {
   test('falls_back_to_longest_partial', () => {
     expect(periodsToShow({ 1: null, 7: r(3), 30: r(3) })).toEqual([30]);
     expect(periodsToShow({ 1: null, 7: null, 30: null })).toEqual([]);
+  });
+});
+
+describe('pct', () => {
+  test('formats_signed_percent', () => {
+    expect(pct(-69.04)).toBe('−69%');
+    expect(pct(2.04)).toBe('+2.0%');
+    expect(pct(-0.02)).toBe('0%');
   });
 });

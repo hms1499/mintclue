@@ -1,16 +1,14 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { Verdict } from '@/lib/types';
 import { SearchField } from './SearchField';
 
-/** Page frame: aura (neutral or verdict-coloured), brand, and the compact search field. */
-export function Shell({ children, level, query = '' }: { children: ReactNode; level?: Verdict['level']; query?: string }) {
+/** Page frame: brand and the global search in the top bar, then the page. */
+export function Shell({ children, query = '' }: { children: ReactNode; query?: string }) {
   return (
-    <div className="tc-aura tc-page" data-level={level}>
-      <span className="tc-aura-third" />
-      <header className="tc-topbar">
-        <Link className="tc-brand" href="/">Second Look</Link>
-        <SearchField compact defaultValue={query} />
+    <div className="sl-page">
+      <header className="sl-topbar">
+        <Link className="sl-brand" href="/">Second Look</Link>
+        <div className="sl-search-slot"><SearchField defaultValue={query} /></div>
       </header>
       {children}
     </div>

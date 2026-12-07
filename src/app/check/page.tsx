@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Attribution } from '@/components/Attribution';
 import { ChoiceList } from '@/components/ChoiceList';
 import { Examples } from '@/components/Examples';
 import { Notice } from '@/components/Notice';
 import { SearchField } from '@/components/SearchField';
+import { Shell } from '@/components/Shell';
 import { checkRate } from '@/lib/ratelimit';
 import { resolveQuery } from '@/lib/resolve';
 import type { Resolution } from '@/lib/types';
@@ -56,15 +56,13 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
 
   const e = r.type === 'explain' ? explain(r, q.trim()) : null;
   return (
-    <div className="tc-aura tc-page">
-      <span className="tc-aura-third" />
-      <main className="tc-narrow">
-        <Link className="tc-brand" href="/" style={{ fontWeight: 700, fontSize: 18, color: 'var(--ink)', textDecoration: 'none' }}>Second Look</Link>
-        <SearchField defaultValue={q} error={e?.inputError ? `${e.title} — ${e.body}` : undefined} />
+    <Shell query={q}>
+      <main className="sl-main" data-width="narrow">
+        {e?.inputError && <SearchField defaultValue={q} size="lg" error={`${e.title} — ${e.body}`} />}
         {r.type === 'choices' && (
           <>
-            <h1>Which one did you mean?</h1>
-            <p className="tc-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”. Pick the one you were sent — check the address matches.</p>
+            <h1 className="sl-h1">Which one did you mean?</h1>
+            <p className="sl-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”. Pick the one you were sent — check the address matches.</p>
             <ChoiceList query={r.query} listed={r.listed} unlisted={r.unlisted} />
           </>
         )}
@@ -80,6 +78,6 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
         {(e || r.type === 'choices') && <Examples label="Or try" />}
         <Attribution />
       </main>
-    </div>
+    </Shell>
   );
 }

@@ -6,11 +6,11 @@ const PUMP_LINK = 'https://pump.fun/coin/31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsX
 export function Examples({ label = 'Try' }: { label?: string }) {
   const q = (v: string) => `/check?q=${encodeURIComponent(v)}`;
   return (
-    <div className="tc-chips">
-      <span className="tc-muted" style={{ fontSize: 14 }}>{label}</span>
-      <Link className="tc-chip" href={q('$TRUMP')}>$TRUMP</Link>
-      <Link className="tc-chip" href={q(PUMP_LINK)}>pump.fun link</Link>
-      <Link className="tc-chip tc-chip-address" href={q(USDC)} aria-label={`USDC address ${USDC}`}>EPjF…Dt1v</Link>
+    <div className="sl-chips">
+      <span className="sl-muted" style={{ fontSize: 13 }}>{label}</span>
+      <Link className="sl-chip" href={q('$TRUMP')}>$TRUMP</Link>
+      <Link className="sl-chip" href={q(PUMP_LINK)}>pump.fun link</Link>
+      <Link className="sl-chip sl-chip-address" href={q(USDC)} aria-label={`USDC address ${USDC}`}>EPjF…Dt1v</Link>
     </div>
   );
 }

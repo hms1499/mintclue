@@ -7,13 +7,13 @@ export const LISTED_CAVEAT = 'Listed means CoinGecko tracks it — not that it i
 function Row({ c }: { c: Choice }) {
   return (
     <li>
-      <Link className="tc-choice" href={`/t/${c.mint}`} aria-label={`${c.name} (${c.symbol}), ${c.mint}`}>
-        <span className="tc-logo" aria-hidden>{(c.symbol || c.name || '?').charAt(0).toUpperCase()}</span>
+      <Link className="sl-item" href={`/t/${c.mint}`} aria-label={`${c.name} (${c.symbol}), ${c.mint}`}>
+        <span className="sl-logo" aria-hidden>{(c.symbol || c.name || '?').charAt(0).toUpperCase()}</span>
         <span>
           <strong>{c.name}</strong>
-          <small>{c.symbol}{c.rank ? ` · rank ${c.rank}` : ''}</small>
+          <small>{c.symbol}{c.rank ? `, rank ${c.rank}` : ''}</small>
         </span>
-        <span className="tc-chip tc-chip-address">{short(c.mint)}</span>
+        <span className="sl-item-end"><span className="sl-chip sl-chip-address">{short(c.mint)}</span></span>
       </Link>
     </li>
   );
@@ -21,22 +21,19 @@ function Row({ c }: { c: Choice }) {
 
 export function ChoiceList({ query, listed, unlisted }: { query: string; listed: Choice[]; unlisted: Choice[] }) {
   return (
-    <div>
+    <section className="sl-panel">
       {listed.length > 0 && (
         <>
-          <p className="tc-group-label">Listed on CoinGecko</p>
-          <p className="tc-caveat">{LISTED_CAVEAT}</p>
-          <ul className="tc-choices" style={{ marginTop: 8 }}>{listed.map((c) => <Row key={c.mint} c={c} />)}</ul>
+          <div className="sl-panel-head"><h2>Listed on CoinGecko</h2><span className="sl-caveat">{LISTED_CAVEAT}</span></div>
+          <ul className="sl-list">{listed.map((c) => <Row key={c.mint} c={c} />)}</ul>
         </>
       )}
       {unlisted.length > 0 && (
-        <details className="tc-details" style={{ marginTop: 16 }} open={listed.length === 0}>
-          <summary>
-            {unlisted.length} other {unlisted.length === 1 ? 'token' : 'tokens'} named {query} — not listed on CoinGecko
-          </summary>
-          <ul className="tc-choices">{unlisted.map((c) => <Row key={c.mint} c={c} />)}</ul>
+        <details className="sl-details" open={listed.length === 0}>
+          <summary>{unlisted.length} other {unlisted.length === 1 ? 'token' : 'tokens'} named {query} — not listed on CoinGecko</summary>
+          <ul className="sl-list">{unlisted.map((c) => <Row key={c.mint} c={c} />)}</ul>
         </details>
       )}
-    </div>
+    </section>
   );
 }

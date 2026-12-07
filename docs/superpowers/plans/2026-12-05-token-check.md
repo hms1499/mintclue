@@ -1,6 +1,6 @@
 # Token Check Implementation Plan
 
-> Product renamed **Second Look** on 2026-12-07 (repo `solana-second-look`). UI copy uses the new name; the design system keeps its name and `tc-` prefix.
+> Product renamed **Second Look** on 2026-12-07 (repo `solana-second-look`). The same day the UI was redesigned on the Second Look Design System (https://claude.ai/artifact/D8xug9LB3Nx3BR5zLUxQtK, class prefix `sl-`), which replaces the Token Check Design System named in Task 11 and Global Constraints.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

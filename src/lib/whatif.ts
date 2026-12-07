@@ -51,3 +51,10 @@ export function periodsToShow(data: Record<1 | 7 | 30, VsBtc | null>): (1 | 7 | 
   const full = all.filter((d) => data[d]!.actualDays >= d);
   return full.length ? full : all.slice(-1);
 }
+
+/** "+2.0%", "−69%", "0%": one decimal under 10, the same neutral form for gains and losses. */
+export function pct(n: number): string {
+  const a = Math.abs(n);
+  const text = a >= 10 ? a.toFixed(0) : a.toFixed(1);
+  return Number(text) === 0 ? '0%' : `${n > 0 ? '+' : '−'}${text}%`;
+}

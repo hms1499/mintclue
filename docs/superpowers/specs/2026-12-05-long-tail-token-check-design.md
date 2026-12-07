@@ -224,7 +224,7 @@ Redis (Upstash): rate limit, unmatched-query log, helpful-votes only
 - Simplified architecture (section 9) per the review, keeping concurrency protection via CDN + in-flight dedupe + circuit breaker.
 
 ## 12. Left to the builder
-- UI follows the Token Check Design System (https://claude.ai/artifact/PcPmzxonpWK8uroRdjm6d2): tokens, voice, verdict aura, components (SearchField, Chip, VerdictBadge, IdentityPanel, FactCard, BtcCompare, ChoiceList, Notice, HelpfulVote) and three reference screens.
+- UI follows the **Second Look Design System** (https://claude.ai/artifact/D8xug9LB3Nx3BR5zLUxQtK), adopted 2026-12-07 when the user asked for a full redesign inspired by on-chain explorers such as Arkham: dark desk tokens, IBM Plex, one UV-violet accent, the verdict-coloured case rail, a fact-built summary paragraph, a stat strip and evidence panels (components SearchField, Chip, VerdictMark, CaseHeader, StatStrip, Panel, Rows, BtcCompare, TokenList, Notice, HelpfulVote; screens Home, Token desktop, Token phone, Wallet). It replaces the earlier Token Check Design System (https://claude.ai/artifact/PcPmzxonpWK8uroRdjm6d2).
 - Fiat list and region guess (browser locale).
 - Load-test script, README content, demo video.
 

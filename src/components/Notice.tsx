@@ -6,7 +6,7 @@ const ICON = { info: InfoIcon, busy: ClockIcon, caution: CautionIcon, warning: W
 export function Notice({ tone = 'info', title, children }: { tone?: keyof typeof ICON; title: string; children?: ReactNode }) {
   const Icon = ICON[tone];
   return (
-    <div className="tc-notice" data-tone={tone === 'caution' || tone === 'warning' ? tone : undefined} role={tone === 'busy' ? 'status' : undefined}>
+    <div className="sl-notice" data-tone={tone === 'caution' || tone === 'warning' ? tone : undefined} role={tone === 'busy' ? 'status' : undefined}>
       <Icon />
       <div>
         <h4>{title}</h4>
