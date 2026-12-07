@@ -82,3 +82,9 @@ export type TokenData = {
 export type SearchCoin = { id: string; name: string; symbol: string; market_cap_rank: number | null };
 export type CoinListEntry = { id: string; symbol: string; name: string; platforms: Record<string, string | null> };
 export type PoolSearchHit = { pool: string; base: { address: string; name: string; symbol: string; coinId: string | null } | null };
+
+export type AccountKind =
+  | { kind: 'mint'; decimals: number; supply: string; mintAuthority: string | null; freezeAuthority: string | null; isNft: boolean; token2022: Token2022 | null }
+  | { kind: 'token_account'; mint: string }
+  | { kind: 'wallet' }
+  | { kind: 'other'; owner: string };
