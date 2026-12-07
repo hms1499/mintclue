@@ -1,0 +1,125 @@
+import { describe, expect, test } from 'vitest';
+import { evaluate } from '@/lib/rules';
+import type { TokenFacts } from '@/lib/types';
+
+const NOW = Date.UTC(2026, 11, 7);
+const DAY = 86_400_000;
+
+const base: TokenFacts = {
+  address: 'x', name: 'Token', symbol: 'TKN', coinId: null, gtVerified: false,
+  mintAuthority: 'no', freezeAuthority: 'no', isHoneypot: 'no', token2022: null,
+  top10Pct: 20, liquidityUsd: 50_000, priceUsd: 1, poolCreatedAt: NOW - 100 * DAY, topPool: 'p',
+  launchComplete: null, sameNameAs: null, hasMarketData: true, sources: {},
+};
+const facts = (o: Partial<TokenFacts>): TokenFacts => ({ ...base, ...o });
+const codes = (rs: { code: string }[]) => rs.map((r) => r.code);
+const t22 = { permanentDelegate: false, transferFeeBps: null, transferHook: false, defaultFrozen: false, nonTransferable: false };
+
+// Literal facts from the spec's required cases (section 7).
+const OFFICIAL_TRUMP = facts({ name: 'OFFICIAL TRUMP', symbol: 'TRUMP', coinId: 'official-trump', gtVerified: true, top10Pct: 92, liquidityUsd: 300_000_000, launchComplete: null });
+const USDC = facts({ name: 'USDC', symbol: 'USDC', coinId: 'usd-coin', mintAuthority: 'yes', freezeAuthority: 'yes', top10Pct: 60, liquidityUsd: 900_000_000 });
+const FRESH_PUMP = facts({ name: 'Moon Cat', symbol: 'MCAT', poolCreatedAt: NOW - 2 * 3_600_000, launchComplete: false, liquidityUsd: 6_000, top10Pct: 95 });
+const WBTC = facts({ name: 'Wrapped BTC (Wormhole)', symbol: 'BTC', coinId: 'wrapped-btc-wormhole', sameNameAs: { coinId: 'bitcoin', name: 'Bitcoin', rank: 1, mint: null } });
+const PYUSD = facts({ name: 'PayPal USD', symbol: 'PYUSD', coinId: 'paypal-usd', mintAuthority: 'yes', freezeAuthority: 'yes', token2022: { ...t22, permanentDelegate: true, transferHook: true, transferFeeBps: 0 } });
+
+describe('evaluate: required cases', () => {
+  test('official_trump_not_warning', () => {
+    const v = evaluate(OFFICIAL_TRUMP, NOW);
+    expect(v.level).not.toBe('warning');
+    expect(codes(v.notes)).toContain('listed_concentrated');
+  });
+
+  test('usdc_ok', () => {
+    const v = evaluate(USDC, NOW);
+    expect(v.level).toBe('ok');
+    expect(codes(v.notes)).toContain('freeze_authority');
+    expect(codes(v.reasons)).not.toContain('mint_authority');
+  });
+
+  test('fresh_pump_warning', () => {
+    const v = evaluate(FRESH_PUMP, NOW);
+    expect(v.level).toBe('warning');
+    expect(codes(v.reasons)).toContain('hard_to_sell');
+  });
+
+  test('wbtc_listed_shared_symbol_not_warning', () => {
+    const v = evaluate(WBTC, NOW);
+    expect(v.level).not.toBe('warning');
+    const note = v.notes.find((n) => n.code === 'same_name');
+    expect(note?.severity).toBe('info');
+  });
+
+  test('pyusd_not_warning', () => {
+    const v = evaluate(PYUSD, NOW);
+    expect(v.level).not.toBe('warning');
+    expect(codes(v.notes)).toEqual(expect.arrayContaining(['permanent_delegate', 'transfer_hook']));
+    expect(codes(v.reasons)).not.toContain('transfer_fee'); // 0 bps
+  });
+});
+
+describe('evaluate: review focus', () => {
+  test('unlisted_huge_reserve_is_not_ok', () => {
+    const v = evaluate(facts({ name: 'Bitcoin', symbol: 'BTC', liquidityUsd: 1.6e9 }), NOW);
+    expect(v.level).not.toBe('ok');
+    expect(codes(v.reasons)).toContain('unverified_pool_size');
+  });
+
+  test('unlisted_same_name_warns', () => {
+    const v = evaluate(facts({ symbol: 'TRUMP', sameNameAs: { coinId: 'official-trump', name: 'Official Trump', rank: 50, mint: 'm' } }), NOW);
+    const r = v.reasons.find((x) => x.code === 'same_name');
+    expect(r?.severity).toBe('warning');
+    expect(r?.text).toContain('Official Trump');
+  });
+
+  test('launch_phase_hides_concentration', () => {
+    const v = evaluate(facts({ launchComplete: false, top10Pct: 95, poolCreatedAt: NOW - DAY }), NOW);
+    expect(codes([...v.reasons, ...v.notes])).not.toContain('young_concentrated');
+    expect(codes(v.reasons)).toContain('launch_phase');
+  });
+
+  test('young_concentrated_after_launch', () => {
+    const v = evaluate(facts({ launchComplete: true, top10Pct: 80, poolCreatedAt: NOW - 3 * DAY }), NOW);
+    expect(codes(v.reasons)).toContain('young_concentrated');
+    const old = evaluate(facts({ launchComplete: true, top10Pct: 80, poolCreatedAt: NOW - 8 * DAY }), NOW);
+    expect(codes(old.reasons)).not.toContain('young_concentrated');
+  });
+
+  test('unlisted_permanent_delegate_warns', () => {
+    const v = evaluate(facts({ token2022: { ...t22, permanentDelegate: true } }), NOW);
+    expect(v.level).toBe('warning');
+    expect(v.reasons.find((r) => r.code === 'permanent_delegate')?.severity).toBe('warning');
+  });
+
+  test('transfer_fee_shows_percent', () => {
+    const v = evaluate(facts({ coinId: 'c', token2022: { ...t22, transferFeeBps: 250 } }), NOW);
+    expect(v.reasons.find((r) => r.code === 'transfer_fee')?.text).toContain('2.5%');
+  });
+
+  test('no_market_warns_unlisted', () => {
+    const v = evaluate(facts({ hasMarketData: false, liquidityUsd: null, top10Pct: null, poolCreatedAt: null }), NOW);
+    expect(v.reasons[0].code).toBe('no_market');
+  });
+
+  test('unknown_never_triggers', () => {
+    const v = evaluate(
+      facts({ coinId: 'c', mintAuthority: 'unknown', freezeAuthority: 'unknown', isHoneypot: 'unknown', top10Pct: null, liquidityUsd: null, poolCreatedAt: null }),
+      NOW,
+    );
+    expect(v).toEqual({ level: 'ok', reasons: [], notes: [] });
+  });
+
+  test('max_three_reasons_warnings_first', () => {
+    const v = evaluate(
+      facts({ mintAuthority: 'yes', freezeAuthority: 'yes', isHoneypot: 'yes', launchComplete: false, liquidityUsd: 100, token2022: { ...t22, transferHook: true } }),
+      NOW,
+    );
+    expect(v.reasons).toHaveLength(3);
+    expect(v.reasons.every((r) => r.severity === 'warning')).toBe(true);
+    expect(v.level).toBe('warning');
+  });
+
+  test('caution_level_when_no_warnings', () => {
+    const v = evaluate(facts({ coinId: 'c', launchComplete: false }), NOW);
+    expect(v.level).toBe('caution');
+  });
+});
