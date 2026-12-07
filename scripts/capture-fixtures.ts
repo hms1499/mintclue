@@ -63,11 +63,12 @@ async function main() {
   }
 
   const searched = new Set<string>();
-  for (const q of ['trump', 'bitcoin']) {
-    const s = await cg(`/search?query=${q}`);
+  for (const q of ['trump', 'bitcoin', 'wrapped bitcoin']) {
+    const s = await cg(`/search?query=${encodeURIComponent(q)}`);
     s.coins.forEach((c: any) => searched.add(c.id));
-    save(`cg-search-${q}`, s);
-    save(`cg-pools-${q}`, await cg(`/onchain/search/pools?query=${q}&network=solana&include=base_token`));
+    const file = q.replace(/\s+/g, '-');
+    save(`cg-search-${file}`, s);
+    if (q !== 'wrapped bitcoin') save(`cg-pools-${file}`, await cg(`/onchain/search/pools?query=${encodeURIComponent(q)}&network=solana&include=base_token`));
   }
   // The full list is several MB; keep only coins the recorded searches return.
   const list = await cg('/coins/list?include_platform=true');

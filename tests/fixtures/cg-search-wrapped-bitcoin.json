@@ -1,0 +1,108 @@
+{
+ "coins": [
+  {
+   "id": "wrapped-bitcoin",
+   "name": "Wrapped Bitcoin",
+   "api_symbol": "wrapped-bitcoin",
+   "symbol": "WBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/7598/thumb/WBTCLOGO.png",
+   "large": "https://coin-images.coingecko.com/coins/images/7598/large/WBTCLOGO.png"
+  },
+  {
+   "id": "unagii-wrapped-bitcoin",
+   "name": "Unagii Wrapped Bitcoin",
+   "api_symbol": "unagii-wrapped-bitcoin",
+   "symbol": "UWBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/14625/thumb/uBTC.png",
+   "large": "https://coin-images.coingecko.com/coins/images/14625/large/uBTC.png"
+  },
+  {
+   "id": "lorenzo-wrapped-bitcoin",
+   "name": "Lorenzo Wrapped Bitcoin",
+   "api_symbol": "lorenzo-wrapped-bitcoin",
+   "symbol": "ENZOBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/54447/thumb/enzo_btc.png",
+   "large": "https://coin-images.coingecko.com/coins/images/54447/large/enzo_btc.png"
+  },
+  {
+   "id": "wrapped-bitcoin-sollet",
+   "name": "Wrapped Bitcoin (Sollet)",
+   "api_symbol": "wrapped-bitcoin-sollet",
+   "symbol": "SOBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/24917/thumb/opengraph.png",
+   "large": "https://coin-images.coingecko.com/coins/images/24917/large/opengraph.png"
+  },
+  {
+   "id": "wrapped-bitcoin-pulsechain",
+   "name": "Wrapped Bitcoin (PulseChain)",
+   "api_symbol": "wrapped-bitcoin-pulsechain",
+   "symbol": "WBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/37477/thumb/1000010831.png",
+   "large": "https://coin-images.coingecko.com/coins/images/37477/large/1000010831.png"
+  },
+  {
+   "id": "bridged-wrapped-bitcoin-scroll",
+   "name": "Bridged Wrapped Bitcoin (Scroll)",
+   "api_symbol": "bridged-wrapped-bitcoin-scroll",
+   "symbol": "WBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/32614/thumb/wrapped_bitcoin_wbtc.png",
+   "large": "https://coin-images.coingecko.com/coins/images/32614/large/wrapped_bitcoin_wbtc.png"
+  },
+  {
+   "id": "bridged-wrapped-bitcoin-hashport",
+   "name": "Bridged Wrapped Bitcoin (Hashport)",
+   "api_symbol": "bridged-wrapped-bitcoin-hashport",
+   "symbol": "WBTC[HTS]",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/32318/thumb/wbtc.png",
+   "large": "https://coin-images.coingecko.com/coins/images/32318/large/wbtc.png"
+  },
+  {
+   "id": "bridged-wrapped-bitcoin-starkgate",
+   "name": "Bridged Wrapped Bitcoin (StarkGate)",
+   "api_symbol": "bridged-wrapped-bitcoin-starkgate",
+   "symbol": "WBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/32207/thumb/WBTCLOGO.png",
+   "large": "https://coin-images.coingecko.com/coins/images/32207/large/WBTCLOGO.png"
+  },
+  {
+   "id": "bridged-wrapped-bitcoin-worldchain",
+   "name": "Bridged Wrapped Bitcoin (Worldchain)",
+   "api_symbol": "bridged-wrapped-bitcoin-worldchain",
+   "symbol": "WBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/51159/thumb/wbtc_28.png",
+   "large": "https://coin-images.coingecko.com/coins/images/51159/large/wbtc_28.png"
+  },
+  {
+   "id": "bridged-wrapped-bitcoin-bob-network",
+   "name": "Bridged Wrapped Bitcoin (BOB Network)",
+   "api_symbol": "bridged-wrapped-bitcoin-bob-network",
+   "symbol": "WBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/51140/thumb/wbtc.png",
+   "large": "https://coin-images.coingecko.com/coins/images/51140/large/wbtc.png"
+  },
+  {
+   "id": "bitsafe-bridged-wrapped-bitcoin-canton",
+   "name": "Bitsafe Bridged Wrapped Bitcoin (Canton)",
+   "api_symbol": "bitsafe-bridged-wrapped-bitcoin-canton",
+   "symbol": "CBTC",
+   "market_cap_rank": null,
+   "thumb": "https://coin-images.coingecko.com/coins/images/102173532/thumb/cbtc.png",
+   "large": "https://coin-images.coingecko.com/coins/images/102173532/large/cbtc.png"
+  }
+ ],
+ "rwas": [],
+ "exchanges": [],
+ "icos": [],
+ "categories": [],
+ "nfts": []
+}

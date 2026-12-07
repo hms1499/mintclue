@@ -10,7 +10,7 @@ export const MINTS = {
 } as const;
 export const WALLET = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';
 export const TOKEN_ACCOUNT_ADDR = 'TokenAccount1111111111111111111111111111111';
-export const POOL_ADDR = 'Pool111111111111111111111111111111111111111';
+export const POOL_ADDR = 'Pair111111111111111111111111111111111111111';
 
 export const fixture = (name: string) => JSON.parse(readFileSync(`tests/fixtures/${name}.json`, 'utf8'));
 const nameOf = (mint: string) => Object.entries(MINTS).find(([, m]) => m === mint)?.[0];
@@ -28,7 +28,7 @@ function coingecko(url: URL): Response {
   if (p === '/coins/bitcoin/market_chart') return json(fixture('cg-btc-daily'));
   if (p === '/simple/price') return json(fixture('cg-fx'));
   if (p === '/coins/list') return json(fixture('cg-coins-list'));
-  const q = (url.searchParams.get('query') ?? '').toLowerCase();
+  const q = (url.searchParams.get('query') ?? '').toLowerCase().replace(/\s+/g, '-');
   if (p === '/search') return existsSync(`tests/fixtures/cg-search-${q}.json`) ? json(fixture(`cg-search-${q}`)) : json({ coins: [] });
   if (p === '/onchain/search/pools') return existsSync(`tests/fixtures/cg-pools-${q}.json`) ? json(fixture(`cg-pools-${q}`)) : json({ data: [] });
   throw new Error(`no fixture for ${url}`);

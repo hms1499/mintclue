@@ -88,3 +88,15 @@ export type AccountKind =
   | { kind: 'token_account'; mint: string }
   | { kind: 'wallet' }
   | { kind: 'other'; owner: string };
+
+export type Choice = { mint: string; name: string; symbol: string; listed: boolean; coinId: string | null; rank: number | null };
+
+export type ExplainCode =
+  | 'empty' | 'too_long' | 'invalid_chars' | 'tx_signature' | 'evm_address' | 'btc_address' | 'tron_address'
+  | 'unknown_link' | 'nft' | 'no_match' | 'non_solana_coin' | 'busy';
+
+export type Resolution =
+  | { type: 'token'; mint: string }
+  | { type: 'wallet'; address: string }
+  | { type: 'choices'; query: string; listed: Choice[]; unlisted: Choice[] }
+  | { type: 'explain'; code: ExplainCode; detail?: string; solanaVersions?: Choice[]; retryAfterSec?: number };

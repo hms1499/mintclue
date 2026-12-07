@@ -407,5 +407,114 @@
   "platforms": {
    "solana": "3q4QK2LamNkMXULquJzHLqitMHyBHJ2ga52WSQ1nhpos"
   }
+ },
+ {
+  "id": "bitsafe-bridged-wrapped-bitcoin-canton",
+  "symbol": "cbtc",
+  "name": "Bitsafe Bridged Wrapped Bitcoin (Canton)",
+  "platforms": {
+   "canton-network": "cbtc"
+  }
+ },
+ {
+  "id": "bridged-wrapped-bitcoin-bob-network",
+  "symbol": "wbtc",
+  "name": "Bridged Wrapped Bitcoin (BOB Network)",
+  "platforms": {
+   "bob-network": "0x03c7054bcb39f7b2e5b2c7acb37583e32d70cfa3"
+  }
+ },
+ {
+  "id": "bridged-wrapped-bitcoin-hashport",
+  "symbol": "wbtc[hts]",
+  "name": "Bridged Wrapped Bitcoin (Hashport)",
+  "platforms": {
+   "hedera-hashgraph": "0x0000000000000000000000000000000000101afb"
+  }
+ },
+ {
+  "id": "bridged-wrapped-bitcoin-scroll",
+  "symbol": "wbtc",
+  "name": "Bridged Wrapped Bitcoin (Scroll)",
+  "platforms": {
+   "scroll": "0x3c1bca5a656e69edcd0d4e36bebb3fcdaca60cf1"
+  }
+ },
+ {
+  "id": "bridged-wrapped-bitcoin-starkgate",
+  "symbol": "wbtc",
+  "name": "Bridged Wrapped Bitcoin (StarkGate)",
+  "platforms": {
+   "starknet": "0x03fe2b97c1fd336e750087d68b9b867997fd64a2661ff3ca5a7c771641e8e7ac"
+  }
+ },
+ {
+  "id": "bridged-wrapped-bitcoin-worldchain",
+  "symbol": "wbtc",
+  "name": "Bridged Wrapped Bitcoin (Worldchain)",
+  "platforms": {
+   "world-chain": "0x03c7054bcb39f7b2e5b2c7acb37583e32d70cfa3"
+  }
+ },
+ {
+  "id": "lorenzo-wrapped-bitcoin",
+  "symbol": "enzobtc",
+  "name": "Lorenzo Wrapped Bitcoin",
+  "platforms": {
+   "hemi": "0x6a9a65b84843f5fd4ac9a0471c4fc11afffbce4a",
+   "binance-smart-chain": "0x6a9a65b84843f5fd4ac9a0471c4fc11afffbce4a",
+   "sui": "0x8f2b5eb696ed88b71fea398d330bccfa52f6e2a5a8e1ac6180fcb25c6de42ebc::coin::COIN"
+  }
+ },
+ {
+  "id": "unagii-wrapped-bitcoin",
+  "symbol": "uwbtc",
+  "name": "Unagii Wrapped Bitcoin",
+  "platforms": {
+   "ethereum": "0x3af5ba94c29a8407785f5f6d90ef5d69a8eb2436"
+  }
+ },
+ {
+  "id": "wrapped-bitcoin",
+  "symbol": "wbtc",
+  "name": "Wrapped Bitcoin",
+  "platforms": {
+   "ethereum": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+   "optimistic-ethereum": "0x68f180fcce6836688e9084f035309e29bf0a2095",
+   "sei-v2": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "monad": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "hedera-hashgraph": "0xd7d4d91d64a6061fa00a94e2b3a2d2a5fb677849",
+   "avalanche": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "bob-network": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "sonic": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "solana": "5XZw2LKTyrfvfiskJ78AMpackRjPcyCif1WhUsPDuVqQ",
+   "berachain": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "binance-smart-chain": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "osmosis": "factory/osmo1z0qrq605sjgcqpylfl4aa6s90x738j7m58wyatt0tdzflg2ha26q67k743/wbtc",
+   "soneium": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "unichain": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "base": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "aptos": "0x68844a0d7f2587e726ad0579f3d640865bb4162c08a4589eeda3f9689ec52a3d",
+   "sui": "0x0041f9f9344cac094454cd574e333c4fdb132d7bcc9379bcd4aab485b2a63942::wbtc::WBTC",
+   "swellchain": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+   "telos": "0x7627b27594bc71e6ab0fce755ae8931eb1e12dac",
+   "tron": "TYhWwKpw43ENFWBTGpzLHn3882f2au7SMi"
+  }
+ },
+ {
+  "id": "wrapped-bitcoin-pulsechain",
+  "symbol": "wbtc",
+  "name": "Wrapped Bitcoin (PulseChain)",
+  "platforms": {
+   "pulsechain": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  }
+ },
+ {
+  "id": "wrapped-bitcoin-sollet",
+  "symbol": "sobtc",
+  "name": "Wrapped Bitcoin (Sollet)",
+  "platforms": {
+   "solana": "9n4nbM75f5Ui33ZbPYXn59EwSgE8CGsHtAeTH5YFeJ9E"
+  }
  }
 ]
