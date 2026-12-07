@@ -53,6 +53,19 @@ export type ReasonCode =
 export type Reason = { code: ReasonCode; severity: 'warning' | 'caution' | 'info'; text: string; source?: SourceRef };
 export type Verdict = { level: 'ok' | 'caution' | 'warning'; reasons: Reason[]; notes: Reason[] };
 
+export type Distribution = { top10: number; next10: number | null; next20: number | null; rest: number | null };
+
+/** What the result page shows about who the token is, beyond the facts the rules use. */
+export type TokenProfile = {
+  imageUrl: string | null;
+  description: string | null;
+  website: string | null;
+  twitter: string | null;
+  holdersCount: number | null;
+  distribution: Distribution | null;
+  priceChange24h: number | null;
+};
+
 /** Normalized `/onchain/networks/solana/tokens/{mint}/info`. */
 export type TokenInfo = {
   name: string;
@@ -64,6 +77,12 @@ export type TokenInfo = {
   isHoneypot: Tri;
   top10Pct: number | null;
   launchComplete: boolean | null;
+  imageUrl: string | null;
+  description: string | null;
+  website: string | null;
+  twitter: string | null;
+  holdersCount: number | null;
+  distribution: Distribution | null;
 };
 
 export type PoolSummary = { address: string; createdAt: number | null; reserveUsd: number | null };
@@ -77,6 +96,8 @@ export type TokenData = {
   liquidityUsd: number | null;
   launchComplete: boolean | null;
   pools: PoolSummary[];
+  /** 24h price move of the top pool, percent */
+  priceChange24h: number | null;
 };
 
 export type SearchCoin = { id: string; name: string; symbol: string; market_cap_rank: number | null };

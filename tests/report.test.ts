@@ -82,3 +82,39 @@ describe('buildTokenReport', () => {
     expect(pyusd.facts.mintAuthority).toBe('yes'); // Token Info null → RPC fallback
   });
 });
+
+describe('profile and series', () => {
+  test('profile_from_trump_info', async () => {
+    serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.profile?.imageUrl).toMatch(/^https:\/\/coin-images\.coingecko\.com/);
+    expect(r.profile?.holdersCount).toBe(694148);
+    expect(r.profile?.distribution).toEqual({ top10: 88.0693, next10: 2.7467, next20: 2.779, rest: 6.405 });
+    expect(r.profile?.website).toBe('https://gettrumpmemes.com');
+    expect(r.profile?.twitter).toBe('realDonaldTrump');
+    expect(r.profile?.description).toMatch(/^TRUMP is a politics-themed/);
+    expect(r.profile?.description?.length).toBeLessThanOrEqual(160);
+  });
+
+  test('profile_handles_missing_fields', async () => {
+    serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.pump);
+    expect(r.profile?.distribution).toBeNull();
+    expect(r.profile?.holdersCount).toBeNull();
+  });
+
+  test('price_change_24h', async () => {
+    serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.profile?.priceChange24h).toBeCloseTo(-1.36, 2);
+  });
+
+  test('report_has_profile_and_series', async () => {
+    serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.series?.token[0]).toBe(100);
+    expect(r.series?.btc[0]).toBe(100);
+    expect(r.series?.token.length).toBe(r.series?.btc.length);
+    expect(r.series?.days).toBeLessThanOrEqual(30);
+  });
+});

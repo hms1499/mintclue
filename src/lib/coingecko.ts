@@ -52,8 +52,25 @@ export function tokenInfo(mint: string): Promise<Cached<TokenInfo | null>> {
       isHoneypot: tri(a.is_honeypot),
       top10Pct: num(a.holders?.distribution_percentage?.top_10),
       launchComplete: typeof a.launchpad_details?.completed === 'boolean' ? a.launchpad_details.completed : null,
+      imageUrl: typeof a.image_url === 'string' && a.image_url.startsWith('https://') && !a.image_url.includes('missing') ? a.image_url : null,
+      description: firstSentence(a.description),
+      website: Array.isArray(a.websites) && typeof a.websites[0] === 'string' ? a.websites[0] : null,
+      twitter: typeof a.twitter_handle === 'string' && a.twitter_handle ? a.twitter_handle.replace(/^@/, '') : null,
+      holdersCount: num(a.holders?.count),
+      distribution: distribution(a.holders?.distribution_percentage),
     })),
   );
+}
+
+function firstSentence(text: unknown): string | null {
+  if (typeof text !== 'string' || !text.trim()) return null;
+  const s = text.trim().split(/(?<=\.)\s/)[0];
+  return s.length <= 160 ? s : `${s.slice(0, 157).trimEnd()}…`;
+}
+
+function distribution(d: Attrs | null | undefined) {
+  const top10 = num(d?.top_10);
+  return top10 === null ? null : { top10, next10: num(d?.['11_20']), next20: num(d?.['21_40']), rest: num(d?.rest) };
 }
 
 export function tokenData(mint: string): Promise<Cached<TokenData | null>> {
@@ -76,6 +93,7 @@ export function tokenData(mint: string): Promise<Cached<TokenData | null>> {
           createdAt: p.attributes.pool_created_at ? Date.parse(p.attributes.pool_created_at) : null,
           reserveUsd: num(p.attributes.reserve_in_usd),
         })),
+      priceChange24h: num(included.find((i) => i.type === 'pool')?.attributes.price_change_percentage?.h24),
     })),
   );
 }

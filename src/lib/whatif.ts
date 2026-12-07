@@ -58,3 +58,24 @@ export function pct(n: number): string {
   const text = a >= 10 ? a.toFixed(0) : a.toFixed(1);
   return Number(text) === 0 ? '0%' : `${n > 0 ? '+' : '−'}${text}%`;
 }
+
+/** Token and Bitcoin rebased to 100 at the first candle, over the last `maxDays` of daily candles. */
+export function rebasedSeries(
+  tokenCandles: [number, number, ...number[]][],
+  btcPrices: [number, number][],
+  maxDays = 30,
+): { days: number; token: number[]; btc: number[] } | null {
+  const sorted = [...tokenCandles].sort((a, b) => a[0] - b[0]);
+  const last = sorted[sorted.length - 1];
+  const kept = last ? sorted.filter((c) => c[0] >= last[0] - maxDays * DAY_SEC) : [];
+  if (kept.length < 2 || btcPrices.length === 0) return null;
+  const btcAt = (sec: number) => btcPrices.reduce((best, p) => (Math.abs(p[0] - sec * 1000) < Math.abs(best[0] - sec * 1000) ? p : best))[1];
+  const round = (x: number) => Math.round(x * 100) / 100;
+  const t0 = kept[0][4] as number;
+  const b0 = btcAt(kept[0][0]);
+  return {
+    days: Math.round((last[0] - kept[0][0]) / DAY_SEC),
+    token: kept.map((c) => round(((c[4] as number) / t0) * 100)),
+    btc: kept.map((c) => round((btcAt(c[0]) / b0) * 100)),
+  };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { currencyForLocale, fxFromBtc, niceAmount, pct, periodsToShow, vsBtc } from '@/lib/whatif';
+import { currencyForLocale, fxFromBtc, niceAmount, pct, periodsToShow, rebasedSeries, vsBtc } from '@/lib/whatif';
 
 const DAY = 86_400;
 const NOW = 1_765_000_000; // unix seconds
@@ -75,5 +75,22 @@ describe('pct', () => {
     expect(pct(-69.04)).toBe('−69%');
     expect(pct(2.04)).toBe('+2.0%');
     expect(pct(-0.02)).toBe('0%');
+  });
+});
+
+describe('rebasedSeries', () => {
+  const DAY2 = 86_400;
+  const NOW2 = 1_765_000_000;
+  const c = (t: number, close: number): [number, number, number, number, number, number] => [t, close, close, close, close, 0];
+  test('rebased_series_starts_at_100', () => {
+    const s = rebasedSeries([c(NOW2, 0.5), c(NOW2 - 2 * DAY2, 1), c(NOW2 - DAY2, 0.8)], [[(NOW2 - 2 * DAY2) * 1000, 50], [(NOW2 - DAY2) * 1000, 55], [NOW2 * 1000, 60]]);
+    expect(s).toEqual({ days: 2, token: [100, 80, 50], btc: [100, 110, 120] });
+  });
+  test('rebased_series_drops_older_than_max_days', () => {
+    const s = rebasedSeries([c(NOW2 - 40 * DAY2, 9), c(NOW2 - DAY2, 1), c(NOW2, 2)], [[NOW2 * 1000, 10]], 30);
+    expect(s?.token).toEqual([100, 200]);
+  });
+  test('rebased_series_short_is_null', () => {
+    expect(rebasedSeries([c(NOW2, 1)], [[NOW2 * 1000, 10]])).toBeNull();
   });
 });

@@ -3,8 +3,8 @@ import type { Cached } from '@/lib/cache';
 import { btcDailyUsd, coinsList, fxRates, poolOhlcvDay, searchCoins, tokenData, tokenInfo } from '@/lib/coingecko';
 import { evaluate } from '@/lib/rules';
 import { classifyAccount } from '@/lib/solana';
-import type { AccountKind, SourceRef, TokenData, TokenFacts, TokenInfo, Tri, Verdict } from '@/lib/types';
-import { fxFromBtc, vsBtc as compare, type VsBtc } from '@/lib/whatif';
+import type { AccountKind, SourceRef, TokenData, TokenFacts, TokenInfo, TokenProfile, Tri, Verdict } from '@/lib/types';
+import { fxFromBtc, rebasedSeries, vsBtc as compare, type VsBtc } from '@/lib/whatif';
 
 export type TokenReport = {
   facts: TokenFacts;
@@ -15,6 +15,8 @@ export type TokenReport = {
   partial: boolean;
   /** epoch ms when the report was assembled; ages are measured from it */
   generatedAt: number;
+  profile: TokenProfile | null;
+  series: ReturnType<typeof rebasedSeries>;
 };
 
 const NET = '/onchain/networks/solana';
@@ -84,6 +86,19 @@ export async function buildTokenReport(mint: string): Promise<TokenReport> {
     stale: pieces.some((p) => p?.stale),
     partial,
     generatedAt: now,
+    profile:
+      info || data
+        ? {
+            imageUrl: info?.imageUrl ?? null,
+            description: info?.description ?? null,
+            website: info?.website ?? null,
+            twitter: info?.twitter ?? null,
+            holdersCount: info?.holdersCount ?? null,
+            distribution: info?.distribution ?? null,
+            priceChange24h: data?.priceChange24h ?? null,
+          }
+        : null,
+    series: btcCmp?.series ?? null,
   };
 }
 
@@ -108,6 +123,6 @@ async function btcComparison(pool: string, mint: string) {
     7: compare(candles.value, btc.value, 7),
     30: compare(candles.value, btc.value, 30),
   };
-  return { value, cached: [candles, btc] };
+  return { value, series: rebasedSeries(candles.value, btc.value), cached: [candles, btc] };
 }
 
