@@ -20,7 +20,8 @@ function remember(key: string, e: Entry) {
   if (entries.size > MAX_ENTRIES) entries.delete(entries.keys().next().value!);
 }
 
-export function getOrFetch<T>(key: string, ttlSec: number, fetcher: () => Promise<T>): Promise<Cached<T>> {
+/** `ttlSec` may depend on the fetched value (e.g. short TTL for a not-found result). */
+export function getOrFetch<T>(key: string, ttlSec: number | ((value: T) => number), fetcher: () => Promise<T>): Promise<Cached<T>> {
   const now = Date.now();
   const hit = entries.get(key);
   if (hit && now >= hit.keepUntil) entries.delete(key);
@@ -35,7 +36,8 @@ export function getOrFetch<T>(key: string, ttlSec: number, fetcher: () => Promis
   const p = fetcher()
     .then((value) => {
       const t = Date.now();
-      remember(key, { value, fetchedAt: t, freshUntil: t + ttlSec * 1000, keepUntil: t + (ttlSec + KEEP_STALE_SEC) * 1000 });
+      const ttl = typeof ttlSec === 'function' ? ttlSec(value) : ttlSec;
+      remember(key, { value, fetchedAt: t, freshUntil: t + ttl * 1000, keepUntil: t + (ttl + KEEP_STALE_SEC) * 1000 });
       return { value, fetchedAt: t, stale: false };
     })
     .catch((err) => {

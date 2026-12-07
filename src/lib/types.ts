@@ -52,3 +52,33 @@ export type ReasonCode =
 
 export type Reason = { code: ReasonCode; severity: 'warning' | 'caution' | 'info'; text: string; source?: SourceRef };
 export type Verdict = { level: 'ok' | 'caution' | 'warning'; reasons: Reason[]; notes: Reason[] };
+
+/** Normalized `/onchain/networks/solana/tokens/{mint}/info`. */
+export type TokenInfo = {
+  name: string;
+  symbol: string;
+  coinId: string | null;
+  gtVerified: boolean;
+  mintAuthority: Tri;
+  freezeAuthority: Tri;
+  isHoneypot: Tri;
+  top10Pct: number | null;
+  launchComplete: boolean | null;
+};
+
+export type PoolSummary = { address: string; createdAt: number | null; reserveUsd: number | null };
+
+/** Normalized `/onchain/networks/solana/tokens/{mint}?include=top_pools`. */
+export type TokenData = {
+  name: string;
+  symbol: string;
+  coinId: string | null;
+  priceUsd: number | null;
+  liquidityUsd: number | null;
+  launchComplete: boolean | null;
+  pools: PoolSummary[];
+};
+
+export type SearchCoin = { id: string; name: string; symbol: string; market_cap_rank: number | null };
+export type CoinListEntry = { id: string; symbol: string; name: string; platforms: Record<string, string | null> };
+export type PoolSearchHit = { pool: string; base: { address: string; name: string; symbol: string; coinId: string | null } | null };

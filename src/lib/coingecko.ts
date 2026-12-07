@@ -1,0 +1,144 @@
+import 'server-only';
+import { BusyError, circuit, getOrFetch, type Cached } from '@/lib/cache';
+import { getConfig } from '@/lib/config';
+import type { CoinListEntry, PoolSearchHit, SearchCoin, TokenData, TokenInfo, Tri } from '@/lib/types';
+
+const NOT_FOUND_TTL = 120;
+const NET = '/onchain/networks/solana';
+export const CURRENCIES = 'usd,eur,gbp,jpy,inr,idr,vnd,php,ngn,brl,try,krw,aud,cad,sgd,myr,thb';
+const WALLET_PER_PAGE = '100'; // documented max for wallet token balances
+
+/** Cached GET; 404 → null. Cache key is path + sorted query, never the API key. */
+export async function cgGet<T>(path: string, query: Record<string, string>, ttlSec: number): Promise<Cached<T | null>> {
+  const qs = new URLSearchParams(Object.entries(query).sort(([a], [b]) => a.localeCompare(b))).toString();
+  const key = `cg:${path}?${qs}`;
+  return getOrFetch<T | null>(key, (v) => (v === null ? NOT_FOUND_TTL : ttlSec), async () => {
+    circuit.check();
+    const cfg = getConfig();
+    const res = await fetch(`${cfg.cgBaseUrl}${path}${qs ? `?${qs}` : ''}`, {
+      headers: { [cfg.cgKeyHeader]: cfg.cgKey, accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (res.status === 404) return null;
+    if (res.status === 429) {
+      circuit.trip();
+      throw new BusyError(30);
+    }
+    if (!res.ok) throw new Error(`coingecko ${res.status} ${path}`);
+    return (await res.json()) as T;
+  });
+}
+
+const map = <A, B>(c: Cached<A | null>, f: (a: A) => B): Cached<B | null> => ({ ...c, value: c.value === null ? null : f(c.value) });
+
+export const num = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === '') return null;
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+export const tri = (v: unknown): Tri => (v === true || v === 'yes' ? 'yes' : v === false || v === 'no' ? 'no' : 'unknown');
+
+type Attrs = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export function tokenInfo(mint: string): Promise<Cached<TokenInfo | null>> {
+  return cgGet<{ data: { attributes: Attrs } }>(`${NET}/tokens/${mint}/info`, {}, 900).then((c) =>
+    map(c, ({ data: { attributes: a } }) => ({
+      name: a.name ?? '',
+      symbol: a.symbol ?? '',
+      coinId: a.coingecko_coin_id ?? null,
+      gtVerified: a.gt_verified === true,
+      mintAuthority: tri(a.mint_authority),
+      freezeAuthority: tri(a.freeze_authority),
+      isHoneypot: tri(a.is_honeypot),
+      top10Pct: num(a.holders?.distribution_percentage?.top_10),
+      launchComplete: typeof a.launchpad_details?.completed === 'boolean' ? a.launchpad_details.completed : null,
+    })),
+  );
+}
+
+export function tokenData(mint: string): Promise<Cached<TokenData | null>> {
+  return cgGet<{ data: { attributes: Attrs }; included?: { type: string; attributes: Attrs }[] }>(
+    `${NET}/tokens/${mint}`,
+    { include: 'top_pools' },
+    60,
+  ).then((c) =>
+    map(c, ({ data: { attributes: a }, included = [] }) => ({
+      name: a.name ?? '',
+      symbol: a.symbol ?? '',
+      coinId: a.coingecko_coin_id ?? null,
+      priceUsd: num(a.price_usd),
+      liquidityUsd: num(a.total_reserve_in_usd),
+      launchComplete: typeof a.launchpad_details?.completed === 'boolean' ? a.launchpad_details.completed : null,
+      pools: included
+        .filter((i) => i.type === 'pool')
+        .map((p) => ({
+          address: p.attributes.address,
+          createdAt: p.attributes.pool_created_at ? Date.parse(p.attributes.pool_created_at) : null,
+          reserveUsd: num(p.attributes.reserve_in_usd),
+        })),
+    })),
+  );
+}
+
+export type Candle = [number, number, number, number, number, number];
+
+export function poolOhlcvDay(pool: string, mint: string): Promise<Cached<Candle[] | null>> {
+  return cgGet<{ data: { attributes: { ohlcv_list: Candle[] } } }>(
+    `${NET}/pools/${pool}/ohlcv/day`,
+    { limit: '31', currency: 'usd', token: mint },
+    3600,
+  ).then((c) => map(c, (r) => r.data.attributes.ohlcv_list));
+}
+
+export function btcDailyUsd(): Promise<Cached<[number, number][] | null>> {
+  return cgGet<{ prices: [number, number][] }>('/coins/bitcoin/market_chart', { vs_currency: 'usd', days: '30', interval: 'daily' }, 3600).then(
+    (c) => map(c, (r) => r.prices),
+  );
+}
+
+export function fxRates(): Promise<Cached<Record<string, number> | null>> {
+  return cgGet<{ bitcoin: Record<string, number> }>('/simple/price', { ids: 'bitcoin', vs_currencies: CURRENCIES }, 300).then((c) =>
+    map(c, (r) => r.bitcoin),
+  );
+}
+
+export function coinsList(): Promise<Cached<CoinListEntry[] | null>> {
+  return cgGet<CoinListEntry[]>('/coins/list', { include_platform: 'true' }, 86400);
+}
+
+export function searchCoins(q: string): Promise<Cached<SearchCoin[] | null>> {
+  return cgGet<{ coins: SearchCoin[] }>('/search', { query: q }, 300).then((c) => map(c, (r) => r.coins ?? []));
+}
+
+export function searchPools(q: string): Promise<Cached<PoolSearchHit[] | null>> {
+  return cgGet<{ data: { attributes: Attrs; relationships: Attrs }[]; included?: { id: string; attributes: Attrs }[] }>(
+    '/onchain/search/pools',
+    { query: q, network: 'solana', include: 'base_token' },
+    300,
+  ).then((c) =>
+    map(c, ({ data = [], included = [] }) =>
+      data.map((p) => {
+        const t = included.find((i) => i.id === p.relationships?.base_token?.data?.id);
+        return {
+          pool: p.attributes.address,
+          base: t ? { address: t.attributes.address, name: t.attributes.name, symbol: t.attributes.symbol, coinId: t.attributes.coingecko_coin_id ?? null } : null,
+        };
+      }),
+    ),
+  );
+}
+
+function analystOnly() {
+  if (getConfig().cgPlan !== 'analyst') throw new Error('analyst_only');
+}
+
+export async function walletBalances(addr: string, page: number) {
+  analystOnly();
+  return cgGet<{ data: { attributes: Attrs }[] }>(`/onchain/wallets/${addr}/balances`, { networks: 'solana', per_page: WALLET_PER_PAGE, page: String(page) }, 300);
+}
+
+export async function walletPnl(addr: string) {
+  analystOnly();
+  return cgGet<{ data: { attributes: Attrs }[] }>(`/onchain/wallets/${addr}/pnl`, { networks: 'solana' }, 300);
+}
