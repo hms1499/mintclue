@@ -41,7 +41,7 @@ function explain(r: Explain, q: string): { title: string; body: string; tone?: '
     case 'non_solana_coin':
       return { title: `${r.detail} is not a Solana token`, body: r.solanaVersions?.length ? 'These versions of it trade on Solana and are listed on CoinGecko:' : 'We found no version of it listed on Solana.' };
     case 'busy':
-      return { title: `Busy — try again in ${r.retryAfterSec ?? 30} seconds`, body: 'Many people are checking tokens right now.', tone: 'busy' };
+      return { title: `Busy. Try again in ${r.retryAfterSec ?? 30} seconds`, body: 'Many people are checking tokens right now.', tone: 'busy' };
   }
 }
 
@@ -58,11 +58,11 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
   return (
     <Shell query={q}>
       <main className="sl-main" data-width="narrow">
-        {e?.inputError && <SearchField defaultValue={q} size="lg" error={`${e.title} — ${e.body}`} />}
+        {e?.inputError && <SearchField defaultValue={q} size="lg" error={`${e.title}. ${e.body}`} />}
         {r.type === 'choices' && (
           <>
             <h1 className="sl-h1">Which one did you mean?</h1>
-            <p className="sl-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”. Pick the one you were sent — check the address matches.</p>
+            <p className="sl-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”. Pick the one you were sent and check that the address matches.</p>
             <ChoiceList query={r.query} listed={r.listed} unlisted={r.unlisted} />
           </>
         )}

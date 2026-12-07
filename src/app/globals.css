@@ -200,3 +200,31 @@ a.sl-item:hover { background: var(--raised); }
 /* App additions (same tokens): the search sits in a wrapper that also holds its hint. */
 .sl-search-slot { flex: 1; max-width: 560px; }
 @media (max-width: 860px) { .sl-search-slot { flex-basis: 100%; max-width: none; } }
+
+/* Result page additions (Second Look DS, 2026-12-07 redesign) */
+.sl-case-split { display: flex; flex-wrap: wrap; gap: 20px 32px; }
+.sl-case-id { flex: 1 1 560px; min-width: 0; display: flex; gap: var(--space-4); align-items: flex-start; }
+.sl-case-price { flex: 0 1 240px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-size: 14px; }
+.sl-case-price strong { font-size: 28px; line-height: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sl-case-price .sl-btn { margin-top: var(--space-3); }
+img.sl-logo { object-fit: cover; padding: 0; }
+.sl-address-check { display: grid; gap: 10px; padding: 20px 24px; border-radius: var(--radius-lg); background: var(--warning-tint); }
+.sl-address-check h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+.sl-address-check p { margin: 0; font-size: 14px; line-height: 20px; max-width: 70ch; }
+.sl-address-label { font-size: 13px; }
+.sl-address-full { font-family: var(--font-mono); font-size: 14px; line-height: 22px; word-break: break-all; background: var(--canvas); border-radius: var(--radius-md); padding: 10px 12px; }
+.sl-address-diff { color: var(--warning); text-decoration: underline; text-underline-offset: 3px; }
+.sl-holders { display: grid; gap: var(--space-3); }
+.sl-holders-bar { display: flex; gap: 2px; height: 12px; border-radius: 2px; overflow: hidden; }
+.sl-holders-bar i { display: block; height: 100%; background: var(--line); }
+.sl-holders-bar i:nth-child(1) { background: var(--ink); }
+.sl-holders-bar i:nth-child(2) { background: var(--ink-muted); }
+.sl-holders-bar i:nth-child(3) { background: var(--line-control); }
+.sl-holders-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--ink-muted); }
+.sl-holders-legend span:first-child { color: var(--ink); font-weight: 600; }
+.sl-holders-why { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--raised); font-size: 14px; line-height: 20px; }
+.sl-chart { display: grid; gap: 10px; }
+.sl-chart p { margin: 0; }
+.sl-chart-token { fill: none; stroke: var(--ink); stroke-width: 2; }
+.sl-chart-btc { fill: none; stroke: var(--ink-muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.sl-chart-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; font-weight: 600; }

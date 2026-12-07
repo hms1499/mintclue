@@ -7,7 +7,7 @@ export const HARD_TO_SELL_USD = 10_000;
 
 type Severity = Reason['severity'];
 const RANK: Record<Severity, number> = { warning: 0, caution: 1, info: 2 };
-const LAUNCH_PHASE = 'Still in its launch phase — it trades differently until it graduates';
+const LAUNCH_PHASE = 'Still in its launch phase, so it trades differently until it graduates';
 
 /** Deterministic verdict from spec section 7. `now` and `poolCreatedAt` are epoch ms. */
 export function evaluate(f: TokenFacts, now: number): Verdict {
@@ -27,9 +27,9 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   if (f.isHoneypot === 'yes') row('honeypot', 'info', ['warning', 'Flagged as a token you may not be able to sell'], ['warning', 'Flagged as a token you may not be able to sell']);
   if (t?.nonTransferable) row('non_transferable', 'rpc', ['warning', "You can't sell or send this token"], ['warning', "You can't sell or send this token"]);
   if (t?.defaultFrozen) row('default_frozen', 'rpc', ['warning', 'New holders start with frozen tokens'], ['info', 'New holders start with frozen tokens until the issuer allows them']);
-  if (t?.permanentDelegate) row('permanent_delegate', 'rpc', ['warning', 'The creator can take tokens from your wallet'], ['info', 'The issuer can move tokens — used by regulated stablecoins']);
+  if (t?.permanentDelegate) row('permanent_delegate', 'rpc', ['warning', 'The creator can take tokens from your wallet'], ['info', 'The issuer can move tokens, as regulated stablecoins do']);
   if (f.mintAuthority === 'yes') row('mint_authority', 'rpc', ['warning', 'The creator can still print more'], null);
-  if (f.freezeAuthority === 'yes') row('freeze_authority', 'rpc', ['warning', 'Your tokens can be frozen'], ['info', 'The issuer can freeze tokens — common for regulated stablecoins']);
+  if (f.freezeAuthority === 'yes') row('freeze_authority', 'rpc', ['warning', 'Your tokens can be frozen'], ['info', 'The issuer can freeze tokens, which is common for regulated stablecoins']);
   if (t?.transferFeeBps) {
     const text = `Every transfer costs ${t.transferFeeBps / 100}%`;
     row('transfer_fee', 'rpc', ['caution', text], ['caution', text]);
@@ -39,7 +39,7 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
     const n = `${f.sameNameAs.name} (rank ${f.sameNameAs.rank})`;
     row('same_name', 'search', ['warning', `Same name as ${n}, but this is a different token`], ['info', `Shares a symbol with ${n}; this is a different listed token`]);
   }
-  if (!f.hasMarketData) row('no_market', 'data', ['warning', 'Nothing trades this yet — you may not be able to sell'], null);
+  if (!f.hasMarketData) row('no_market', 'data', ['warning', 'Nothing trades this yet, so you may not be able to sell'], null);
   if (afterLaunch && f.top10Pct !== null && f.top10Pct > CONCENTRATED_TOP10_PCT) {
     const share = `${Math.round(f.top10Pct)}%`;
     if (poolAgeDays !== null && poolAgeDays < YOUNG_POOL_DAYS) row('young_concentrated', 'info', ['warning', `New, and 10 wallets hold ${share} of it`], null);

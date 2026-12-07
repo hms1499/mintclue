@@ -66,7 +66,7 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
           <CopyButton className="sl-chip sl-chip-address" text={address} label={short(address)} ariaLabel={`Copy address ${address}`} icon />
           <CopyButton className="sl-chip" label="Copy link" />
         </div>
-        {busy > 0 && <Notice tone="busy" title={`Busy — try again in ${busy} seconds`}>Many people are checking right now.</Notice>}
+        {busy > 0 && <Notice tone="busy" title={`Busy. Try again in ${busy} seconds`}>Many people are checking right now.</Notice>}
         {report && 'unavailable' in report && <Notice title="Wallet scan is temporarily unavailable.">You can still check any token by pasting its address above.</Notice>}
         {report && !('unavailable' in report) && (
           holdings.length === 0 ? (

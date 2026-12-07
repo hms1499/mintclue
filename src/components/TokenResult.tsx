@@ -1,18 +1,20 @@
 import Link from 'next/link';
+import { formatUsd } from '@/lib/format';
 import type { TokenReport } from '@/lib/report';
-import { HARD_TO_SELL_USD } from '@/lib/rules';
 import { summarize } from '@/lib/summary';
 import type { Reason, Tri } from '@/lib/types';
-import { pct, periodsToShow } from '@/lib/whatif';
+import { pct } from '@/lib/whatif';
+import { AddressCheck } from './AddressCheck';
 import { Attribution } from './Attribution';
-import { BtcCompare } from './BtcCompare';
 import { LISTED_CAVEAT, short } from './ChoiceList';
 import { CopyButton } from './CopyButton';
 import { CurrencyPicker } from './CurrencyPicker';
 import { HelpfulVote } from './HelpfulVote';
+import { HolderBar } from './HolderBar';
 import { SEVERITY_ICON } from './icons';
 import { Money } from './Money';
 import { Notice } from './Notice';
+import { PriceChart } from './PriceChart';
 import { SourceNote } from './SourceNote';
 import { VerdictBadge } from './VerdictBadge';
 
@@ -22,10 +24,8 @@ function ReasonItem({ r, sameNameMint }: { r: Reason; sameNameMint: string | nul
     <li className="sl-reason" data-sev={r.severity}>
       <Icon />
       <span>
-        {r.text}
-        {r.code === 'same_name' && sameNameMint && (
-          <> — <Link href={`/t/${sameNameMint}`}>see the listed one</Link></>
-        )}
+        {r.text}.
+        {r.code === 'same_name' && sameNameMint && <> <Link href={`/t/${sameNameMint}`}>See the listed one</Link>.</>}
       </span>
     </li>
   );
@@ -56,74 +56,93 @@ function age(ms: number): string {
 }
 
 const tri = (b: boolean): Tri => (b ? 'yes' : 'no');
+const utc = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)} UTC`;
 
-function Stat({ label, children, note }: { label: string; children: React.ReactNode; note: string }) {
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="sl-stat">
       <dt>{label}</dt>
       <dd>{children}</dd>
-      <small>{note}</small>
     </div>
   );
 }
 
 export function TokenResult({ report }: { report: TokenReport }) {
-  const { facts: f, verdict, fx, generatedAt: now } = report;
+  const { facts: f, verdict, fx, profile, series, generatedAt: now } = report;
   const listed = f.coinId !== null;
   const flagged = new Set([...(verdict?.reasons ?? []), ...(verdict?.notes ?? [])].filter((r) => r.severity !== 'info').map((r) => r.code));
   const t = f.token2022;
   const launchPhase = f.launchComplete === false;
   const symbol = f.symbol || short(f.address);
-  const vsBtc = report.vsBtc && periodsToShow(report.vsBtc).length ? report.vsBtc : null;
-  const week = vsBtc ? vsBtc[periodsToShow(vsBtc).includes(7) ? 7 : periodsToShow(vsBtc).slice(-1)[0]] : null;
   const fetched = Object.values(f.sources).map((s) => s!.fetchedAt);
-  const staleMin = report.stale && fetched.length ? Math.max(1, Math.round((now - Math.min(...fetched)) / 60_000)) : 0;
-  const notes = verdict?.notes ?? [];
+  const updated = fetched.length ? Math.min(...fetched) : now;
+  const official = f.sameNameAs?.mint && f.sameNameAs.mint !== f.address ? f.sameNameAs : null;
+  const distribution = profile?.distribution ?? (f.top10Pct !== null ? { top10: f.top10Pct, next10: null, next20: null, rest: null } : null);
+  const showHolders = !launchPhase && !!distribution;
+  // The holder panel already explains concentration for listed tokens; don't repeat it below.
+  const notes = (verdict?.notes ?? []).filter((n) => !(showHolders && n.code === 'listed_concentrated'));
+  const verifyHref = listed ? `https://www.coingecko.com/en/coins/${f.coinId}` : `https://www.geckoterminal.com/solana/tokens/${f.address}`;
 
   return (
     <main className="sl-main">
-      <section className="sl-case" data-level={verdict?.level} aria-label="Token">
-        <div className="sl-logo" aria-hidden>{symbol.charAt(0).toUpperCase()}</div>
-        <div className="sl-case-body">
-          <h1 className="sl-title">{symbol}{f.name && f.name !== symbol && <span>{f.name}</span>}</h1>
-          <div className="sl-chips">
-            <CopyButton className="sl-chip sl-chip-address" text={f.address} label={short(f.address)} ariaLabel={`Copy address ${f.address}`} icon />
-            <span className="sl-chip">{listed ? 'Listed on CoinGecko' : 'Not listed on CoinGecko'}</span>
-            {t && <span className="sl-chip">Token-2022</span>}
-          </div>
-          {listed && <p className="sl-caveat">{LISTED_CAVEAT}</p>}
-          {verdict ? (
-            <div className="sl-case-actions"><VerdictBadge level={verdict.level} /></div>
+      <section className="sl-case sl-case-split" data-level={verdict?.level} aria-label="Token">
+        <div className="sl-case-id">
+          {profile?.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- token images come from CoinGecko's CDN as-is
+            <img className="sl-logo" src={profile.imageUrl} alt="" width={56} height={56} loading="lazy" />
           ) : (
-            <Notice tone="caution" title="Market data loading — retry in 30 s">No verdict from incomplete data.</Notice>
+            <div className="sl-logo" aria-hidden>{symbol.charAt(0).toUpperCase()}</div>
           )}
-          <p className="sl-summary">{summarize(f, now, report.partial)}</p>
-          {verdict && verdict.reasons.length > 0 && (
-            <ul className="sl-reasons">{verdict.reasons.map((r) => <ReasonItem key={r.code} r={r} sameNameMint={f.sameNameAs?.mint ?? null} />)}</ul>
-          )}
-          <div className="sl-case-actions">
-            <CopyButton className="sl-btn sl-btn-quiet" label="Copy link to this result" />
-            {report.stale && <span className="sl-source">Data as of {staleMin} min ago.</span>}
+          <div className="sl-case-body">
+            <h1 className="sl-title">{symbol}{f.name && f.name !== symbol && <span>{f.name}</span>}</h1>
+            {profile?.description && <p className="sl-muted" style={{ margin: 0 }}>{profile.description}</p>}
+            <div className="sl-chips">
+              <CopyButton className="sl-chip sl-chip-address" text={f.address} label={short(f.address)} ariaLabel={`Copy address ${f.address}`} icon />
+              <span className="sl-chip">{listed ? 'Listed on CoinGecko' : 'Not listed on CoinGecko'}</span>
+              {t && <span className="sl-chip">Token-2022</span>}
+              {profile?.website && <a className="sl-chip" href={profile.website} rel="noreferrer nofollow">{profile.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>}
+              {profile?.twitter && <a className="sl-chip" href={`https://x.com/${profile.twitter}`} rel="noreferrer nofollow">X</a>}
+              <a className="sl-chip" href={`https://solscan.io/token/${f.address}`} rel="noreferrer">View on Solscan</a>
+              <a className="sl-chip" href={verifyHref} rel="noreferrer">{listed ? 'View on CoinGecko' : 'View on GeckoTerminal'}</a>
+            </div>
+            {listed && <p className="sl-caveat">{LISTED_CAVEAT}</p>}
+            {verdict ? (
+              <div className="sl-case-actions"><VerdictBadge level={verdict.level} /></div>
+            ) : (
+              <Notice tone="caution" title="Market data loading, retry in 30 s">No verdict from incomplete data.</Notice>
+            )}
+            <p className="sl-summary">{summarize(f, now, report.partial)}</p>
+            {verdict && verdict.reasons.length > 0 && (
+              <ul className="sl-reasons">{verdict.reasons.map((r) => <ReasonItem key={r.code} r={r} sameNameMint={f.sameNameAs?.mint ?? null} />)}</ul>
+            )}
           </div>
+        </div>
+        <div className="sl-case-price">
+          <span className="sl-muted">Price</span>
+          <strong>{f.priceUsd !== null ? <Money usd={f.priceUsd} fx={fx} /> : '—'}</strong>
+          {profile?.priceChange24h != null && <span className="sl-muted">{pct(profile.priceChange24h)} in 24h</span>}
+          <span className="sl-source">Updated {utc(updated)}{report.stale ? ', may be a few minutes old' : ''}</span>
+          <CopyButton className="sl-btn sl-btn-quiet" label="Copy link to this result" />
         </div>
       </section>
 
-      <dl className="sl-stats">
-        <Stat label="Price" note="From CoinGecko">{f.priceUsd !== null ? <Money usd={f.priceUsd} fx={fx} /> : '—'}</Stat>
-        <Stat label="Pool size" note={listed ? 'Top pools' : 'Self-reported'}>{f.liquidityUsd !== null ? <Money usd={f.liquidityUsd} fx={fx} /> : '—'}</Stat>
-        <Stat label="Top 10 hold" note={launchPhase ? 'Hidden in launch phase' : f.top10Pct !== null ? 'May be incomplete' : 'Not available yet'}>
-          {!launchPhase && f.top10Pct !== null ? `${f.top10Pct.toFixed(0)}%` : '—'}
-        </Stat>
-        <Stat label="Trading for" note={listed ? 'Busiest pools' : 'Oldest busy pool'}>{f.poolCreatedAt !== null ? age(now - f.poolCreatedAt) : '—'}</Stat>
-        {week && (
-          <Stat label={`${week.actualDays === 1 ? '1 day' : `${week.actualDays} days`} vs Bitcoin`} note="Token / Bitcoin">
-            {pct(week.tokenPct)} / {pct(week.btcPct)}
-          </Stat>
-        )}
-      </dl>
+      {official && <AddressCheck address={f.address} officialMint={official.mint!} officialName={official.name} />}
+
+      <div>
+        <dl className="sl-stats">
+          <Stat label="Pool size">{f.liquidityUsd !== null ? formatUsd(f.liquidityUsd) : '—'}</Stat>
+          <Stat label="Holders">{profile?.holdersCount != null ? profile.holdersCount.toLocaleString('en-US') : '—'}</Stat>
+          <Stat label="Top 10 hold">{!launchPhase && f.top10Pct !== null ? `${Math.round(f.top10Pct)}%` : '—'}</Stat>
+          <Stat label="Trading for">{f.poolCreatedAt !== null ? age(now - f.poolCreatedAt) : '—'}</Stat>
+        </dl>
+        <SourceNote
+          sources={[f.sources.data, f.sources.info]}
+          extra={[!listed && 'Pool size is self-reported for unlisted tokens.', launchPhase && 'Holders are hidden in the launch phase, when the launchpad holds most of the supply.', listed && f.poolCreatedAt !== null && 'Trading time is measured from its busiest pools.'].filter(Boolean).join(' ') || undefined}
+        />
+      </div>
 
       <div className="sl-grid">
-        <section className={`sl-panel ${vsBtc ? 'sl-span-7' : 'sl-span-12'}`}>
+        <section className={`sl-panel ${series ? 'sl-span-7' : 'sl-span-12'}`}>
           <div className="sl-panel-head"><h2>What the creator can still do</h2></div>
           <div className="sl-panel-body">
             <ul className="sl-rows">
@@ -138,64 +157,31 @@ export function TokenResult({ report }: { report: TokenReport }) {
           </div>
         </section>
 
-        {vsBtc && (
-          <div className="sl-span-5">
-            <BtcCompare data={vsBtc} fx={fx} />
-          </div>
+        {series && (
+          <section className="sl-panel sl-span-5">
+            <div className="sl-panel-head"><h2>{series.days >= 28 ? 'Last 30 days' : `Last ${series.days === 1 ? 'day' : `${series.days} days`}`}, next to Bitcoin</h2></div>
+            <div className="sl-panel-body"><PriceChart series={series} symbol={symbol} fx={fx} /></div>
+          </section>
         )}
 
-        <section className="sl-panel sl-span-4">
-          <div className="sl-panel-head"><h2>Can you sell it easily</h2></div>
-          <div className="sl-panel-body">
-            {f.liquidityUsd !== null ? (
-              <>
-                <div className="sl-figure"><Money usd={f.liquidityUsd} fx={fx} /></div>
-                <p>
-                  {f.liquidityUsd < HARD_TO_SELL_USD
-                    ? 'Little money in its pools — selling even a few hundred dollars could move the price a lot.'
-                    : 'This much money sits in its trading pools, so small sales should go through.'}
-                </p>
-              </>
-            ) : (
-              <p>{f.hasMarketData ? 'Its pools report no size yet.' : 'Nothing trades this yet — you may not be able to sell it.'}</p>
-            )}
-            <SourceNote sources={[f.sources.data]} extra={listed ? undefined : 'Pool size is self-reported for unlisted tokens.'} />
-          </div>
-        </section>
+        {showHolders && distribution && (
+          <section className={`sl-panel ${notes.length ? 'sl-span-7' : 'sl-span-12'}`}>
+            <div className="sl-panel-head"><h2>Who holds it</h2></div>
+            <div className="sl-panel-body">
+              <HolderBar distribution={distribution} holdersCount={profile?.holdersCount ?? null} listed={listed} />
+              <SourceNote sources={[f.sources.info]} extra="Holder data may be incomplete." />
+            </div>
+          </section>
+        )}
 
-        <section className="sl-panel sl-span-4">
-          <div className="sl-panel-head"><h2>Who holds most of it</h2></div>
-          <div className="sl-panel-body">
-            {launchPhase ? (
-              <p className="sl-muted">Not shown while the token is in its launch phase: the launchpad holds most of the supply until then.</p>
-            ) : f.top10Pct !== null ? (
-              <>
-                <div className="sl-figure">{f.top10Pct.toFixed(0)}%</div>
-                <div className="sl-bar" aria-hidden><i style={{ width: `${Math.min(f.top10Pct, 100)}%` }} /></div>
-                <p>The 10 largest wallets hold {f.top10Pct.toFixed(0)}% of it.{listed && f.top10Pct > 50 ? ' For listed tokens these are often team or treasury wallets.' : ''}</p>
-                <SourceNote sources={[f.sources.info]} extra="Holder data may be incomplete." />
-              </>
-            ) : (
-              <p className="sl-muted">Holder data isn&apos;t available for this token yet.</p>
-            )}
-          </div>
-        </section>
-
-        <section className="sl-panel sl-span-4">
-          <div className="sl-panel-head"><h2>Good to know</h2></div>
-          <div className="sl-panel-body">
-            {notes.length > 0 ? (
+        {notes.length > 0 && (
+          <section className={`sl-panel ${showHolders ? 'sl-span-5' : 'sl-span-12'}`}>
+            <div className="sl-panel-head"><h2>Good to know</h2></div>
+            <div className="sl-panel-body">
               <ul className="sl-reasons">{notes.map((r) => <ReasonItem key={r.code} r={r} sameNameMint={f.sameNameAs?.mint ?? null} />)}</ul>
-            ) : (
-              <p className="sl-muted">Nothing more to add about this token.</p>
-            )}
-            {f.poolCreatedAt !== null && (
-              <p className="sl-source">
-                Trading for {age(now - f.poolCreatedAt).toLowerCase()}{listed ? ', measured from its busiest pools; the token itself may be older' : ''}.
-              </p>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        )}
 
         <div className="sl-panel sl-span-12">
           <div className="sl-footer">
