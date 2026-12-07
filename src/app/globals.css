@@ -163,7 +163,10 @@ button.tc-chip { font: inherit; font-size: 14px; cursor: pointer; }
 .tc-topbar { display: flex; gap: var(--space-4); align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 20px var(--space-8) 0; }
 .tc-topbar .tc-brand { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
 .tc-topbar .tc-search { width: min(420px, 100%); box-shadow: none; }
-.tc-narrow { max-width: 640px; margin: 0 auto; padding: var(--space-8) var(--space-4) var(--space-12); display: grid; gap: var(--space-4); }
+.tc-narrow { max-width: 640px; margin: 0 auto; padding: var(--space-8) var(--space-4) var(--space-12); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.tc-choice > span { min-width: 0; }
+.tc-choice strong, .tc-name, .tc-name span { overflow-wrap: anywhere; }
+.tc-result > *, .tc-grid > * { min-width: 0; }
 .tc-narrow h1 { margin: 0; font-size: 32px; line-height: 38px; letter-spacing: -0.01em; }
 .tc-reason a { color: var(--link); }
 .tc-footer { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }

@@ -44,3 +44,10 @@ export function currencyForLocale(locale: string): string {
   const [lang, region] = locale.split(/[-_]/);
   return BY_REGION[region?.toUpperCase()] ?? BY_LANGUAGE[lang?.toLowerCase()] ?? 'usd';
 }
+
+/** Periods whose price history is fully covered; if none, the longest partial one. */
+export function periodsToShow(data: Record<1 | 7 | 30, VsBtc | null>): (1 | 7 | 30)[] {
+  const all = ([1, 7, 30] as const).filter((d) => data[d]);
+  const full = all.filter((d) => data[d]!.actualDays >= d);
+  return full.length ? full : all.slice(-1);
+}

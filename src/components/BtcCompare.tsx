@@ -1,11 +1,15 @@
 'use client';
 import { useState } from 'react';
 import type { VsBtc } from '@/lib/whatif';
-import { niceAmount } from '@/lib/whatif';
+import { niceAmount, periodsToShow } from '@/lib/whatif';
 import { formatMoney, useCurrency } from './currency';
 
 type Period = 1 | 7 | 30;
-const pct = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n) >= 10 ? Math.abs(n).toFixed(0) : Math.abs(n).toFixed(1)}%`;
+const pct = (n: number) => {
+  const a = Math.abs(n);
+  const text = a >= 10 ? a.toFixed(0) : a.toFixed(1);
+  return Number(text) === 0 ? '0%' : `${n > 0 ? '+' : '−'}${text}%`;
+};
 
 // Bar from the centre line: half the track is ±100%, clipped.
 function Track({ value }: { value: number }) {
@@ -18,7 +22,7 @@ function Track({ value }: { value: number }) {
 }
 
 export function BtcCompare({ data, fx }: { data: Record<Period, VsBtc | null>; fx: Record<string, number> | null }) {
-  const periods = ([1, 7, 30] as Period[]).filter((d) => data[d]);
+  const periods = periodsToShow(data);
   const [period, setPeriod] = useState<Period>(periods.includes(7) ? 7 : periods[0]);
   const cur = useCurrency();
   const r = data[period];
@@ -49,7 +53,7 @@ export function BtcCompare({ data, fx }: { data: Record<Period, VsBtc | null>; f
         {money(startUsd)} put in {days} ago would now be {money(startUsd * (1 + r.tokenPct / 100))}. In Bitcoin: {money(startUsd * (1 + r.btcPct / 100))}.
       </p>
       <p className="tc-source">
-        {r.actualDays < period ? `Its price history only covers ${days}. ` : ''}Returns measured in USD. Past moves don&apos;t predict future ones.
+        From CoinGecko price history. {r.actualDays < period ? `Its price history only covers ${days}. ` : ''}Returns measured in USD. Past moves don&apos;t predict future ones.
       </p>
     </article>
   );

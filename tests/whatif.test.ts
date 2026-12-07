@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { currencyForLocale, fxFromBtc, niceAmount, vsBtc } from '@/lib/whatif';
+import { currencyForLocale, fxFromBtc, niceAmount, periodsToShow, vsBtc } from '@/lib/whatif';
 
 const DAY = 86_400;
 const NOW = 1_765_000_000; // unix seconds
@@ -55,5 +55,17 @@ describe('currency', () => {
     expect(currencyForLocale('en-GB')).toBe('gbp');
     expect(currencyForLocale('de-DE')).toBe('eur');
     expect(currencyForLocale('xx')).toBe('usd');
+  });
+});
+
+describe('periodsToShow', () => {
+  const r = (actualDays: number) => ({ actualDays, tokenPct: 0, btcPct: 0 });
+  test('only_fully_covered_periods', () => {
+    expect(periodsToShow({ 1: r(1), 7: r(7), 30: r(30) })).toEqual([1, 7, 30]);
+    expect(periodsToShow({ 1: r(1), 7: r(2), 30: r(2) })).toEqual([1]);
+  });
+  test('falls_back_to_longest_partial', () => {
+    expect(periodsToShow({ 1: null, 7: r(3), 30: r(3) })).toEqual([30]);
+    expect(periodsToShow({ 1: null, 7: null, 30: null })).toEqual([]);
   });
 });
