@@ -1,5 +1,12 @@
-import { HARD_TO_SELL_USD, YOUNG_POOL_DAYS } from '@/lib/rules';
+import { addressDiff } from '@/lib/address';
+import { YOUNG_POOL_DAYS } from '@/lib/rules';
 import type { TokenFacts } from '@/lib/types';
+
+const copiesEnds = (a: string, b: string | null) => {
+  if (!b) return false;
+  const d = addressDiff(a, b);
+  return !d.same && d.prefix >= 4 && d.suffix >= 4;
+};
 
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
@@ -16,7 +23,7 @@ export function summarize(f: TokenFacts, now: number, partial: boolean): string 
     : listed
       ? `This is ${name}, the token CoinGecko lists.`
       : f.sameNameAs
-        ? `${name} is not listed on CoinGecko and shares its name with ${f.sameNameAs.name}, a different listed token.`
+        ? `This is not the ${f.sameNameAs.name} that CoinGecko lists. ${copiesEnds(f.address, f.sameNameAs.mint) ? 'It copies the name and the first and last characters of its address.' : 'It only shares its name.'}`
         : `${name} is not listed on CoinGecko.`;
 
   const powers = [
@@ -34,7 +41,6 @@ export function summarize(f: TokenFacts, now: number, partial: boolean): string 
         !f.hasMarketData && 'Nothing trades it yet, so you may not be able to sell it.',
         f.launchComplete === false && 'It is still in its launch phase.',
         f.launchComplete !== false && young && 'It started trading in the last week.',
-        f.liquidityUsd !== null && f.liquidityUsd < HARD_TO_SELL_USD && 'Its pools hold little money, so selling even a little could move the price.',
       ].filter((s): s is string => !!s);
 
   const picked = new Set([...(powersYes ? [powersYes] : []), ...market, ...(powersNone ? [powersNone] : [])].slice(0, 2));

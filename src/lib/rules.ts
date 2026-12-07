@@ -1,3 +1,4 @@
+import { formatUsd } from '@/lib/format';
 import type { Reason, ReasonCode, TokenFacts, Verdict } from '@/lib/types';
 
 export const YOUNG_POOL_DAYS = 7;
@@ -35,17 +36,20 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   }
   if (t?.transferHook) row('transfer_hook', 'rpc', ['caution', 'Custom code runs on every transfer'], ['info', 'Custom code runs on every transfer']);
   if (f.sameNameAs) {
-    const n = f.sameNameAs.name;
+    const n = `${f.sameNameAs.name} (rank ${f.sameNameAs.rank})`;
     row('same_name', 'search', ['warning', `Same name as ${n}, but this is a different token`], ['info', `Shares a symbol with ${n}; this is a different listed token`]);
   }
   if (!f.hasMarketData) row('no_market', 'data', ['warning', 'Nothing trades this yet — you may not be able to sell'], null);
   if (afterLaunch && f.top10Pct !== null && f.top10Pct > CONCENTRATED_TOP10_PCT) {
-    if (poolAgeDays !== null && poolAgeDays < YOUNG_POOL_DAYS) row('young_concentrated', 'info', ['warning', 'New, and a few wallets hold most of it'], null);
-    row('listed_concentrated', 'info', null, ['info', 'Large holders may be team or treasury wallets']);
+    const share = `${Math.round(f.top10Pct)}%`;
+    if (poolAgeDays !== null && poolAgeDays < YOUNG_POOL_DAYS) row('young_concentrated', 'info', ['warning', `New, and 10 wallets hold ${share} of it`], null);
+    row('listed_concentrated', 'info', null, ['info', `10 wallets hold ${share}. For listed tokens these are usually team, treasury or exchange wallets`]);
   }
   if (f.liquidityUsd !== null) {
-    if (f.liquidityUsd < HARD_TO_SELL_USD) row('hard_to_sell', 'data', ['warning', 'It may be hard to sell'], ['caution', 'It may be hard to sell']);
-    else row('unverified_pool_size', 'data', ['caution', 'Pool size is self-reported for unlisted tokens'], null);
+    const pool = formatUsd(f.liquidityUsd);
+    const hard = `Its pools hold ${pool}, so it may be hard to sell`;
+    if (f.liquidityUsd < HARD_TO_SELL_USD) row('hard_to_sell', 'data', ['warning', hard], ['caution', hard]);
+    else row('unverified_pool_size', 'data', ['caution', `Pool size (${pool}) is self-reported for unlisted tokens`], null);
   }
   if (!listed) add('not_listed', 'caution', 'Not listed on CoinGecko', 'search');
   if (f.launchComplete === false) add('launch_phase', 'caution', LAUNCH_PHASE, 'info');

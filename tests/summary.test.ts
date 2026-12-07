@@ -30,9 +30,16 @@ describe('summarize', () => {
       NOW,
       false,
     );
-    expect(s).toBe(
-      'Moon Cat is not listed on CoinGecko and shares its name with Moon Cat Coin, a different listed token. It is still in its launch phase. Its pools hold little money, so selling even a little could move the price.',
+    expect(s).toBe('This is not the Moon Cat Coin that CoinGecko lists. It only shares its name. Its creator can no longer print more or freeze yours. It is still in its launch phase.');
+  });
+
+  test('summary_copied_address', () => {
+    const s = summarize(
+      f({ address: '6p6xAAAAAAAAGiPN', name: 'OFFICIAL TRUMP', sameNameAs: { coinId: 'official-trump', name: 'OFFICIAL TRUMP', rank: 133, mint: '6p6xBBBBBBBBGiPN' } }),
+      NOW,
+      false,
     );
+    expect(s.startsWith('This is not the OFFICIAL TRUMP that CoinGecko lists. It copies the name and the first and last characters of its address.')).toBe(true);
   });
 
   test('unlisted_creator_powers_and_young', () => {

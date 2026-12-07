@@ -57,6 +57,23 @@ describe('evaluate: required cases', () => {
   });
 });
 
+describe('evaluate: reasons carry numbers', () => {
+  test('hard_to_sell_has_amount', () => {
+    const v = evaluate(facts({ liquidityUsd: 4422 }), NOW);
+    expect(v.reasons.find((r) => r.code === 'hard_to_sell')?.text).toBe('Its pools hold $4,422, so it may be hard to sell');
+  });
+  test('concentration_has_percent', () => {
+    const v = evaluate(facts({ launchComplete: true, top10Pct: 95.2, poolCreatedAt: NOW - DAY }), NOW);
+    expect(v.reasons.find((r) => r.code === 'young_concentrated')?.text).toBe('New, and 10 wallets hold 95% of it');
+    const listed = evaluate(facts({ coinId: 'c', top10Pct: 88.07 }), NOW);
+    expect(listed.notes.find((r) => r.code === 'listed_concentrated')?.text).toBe('10 wallets hold 88%. For listed tokens these are usually team, treasury or exchange wallets');
+  });
+  test('same_name_has_rank', () => {
+    const v = evaluate(facts({ sameNameAs: { coinId: 'official-trump', name: 'Official Trump', rank: 133, mint: 'm' } }), NOW);
+    expect(v.reasons.find((r) => r.code === 'same_name')?.text).toBe('Same name as Official Trump (rank 133), but this is a different token');
+  });
+});
+
 describe('evaluate: review focus', () => {
   test('unlisted_huge_reserve_is_not_ok', () => {
     const v = evaluate(facts({ name: 'Bitcoin', symbol: 'BTC', liquidityUsd: 1.6e9 }), NOW);
