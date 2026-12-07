@@ -17,7 +17,6 @@ export async function cgGet<T>(path: string, query: Record<string, string>, ttlS
     const cfg = getConfig();
     const res = await fetch(`${cfg.cgBaseUrl}${path}${qs ? `?${qs}` : ''}`, {
       headers: { [cfg.cgKeyHeader]: cfg.cgKey, accept: 'application/json' },
-      cache: 'no-store',
     });
     if (res.status === 404) return null;
     if (res.status === 429) {

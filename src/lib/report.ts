@@ -13,6 +13,8 @@ export type TokenReport = {
   fx: Record<string, number> | null;
   stale: boolean;
   partial: boolean;
+  /** epoch ms when the report was assembled; ages are measured from it */
+  generatedAt: number;
 };
 
 const NET = '/onchain/networks/solana';
@@ -81,6 +83,7 @@ export async function buildTokenReport(mint: string): Promise<TokenReport> {
     fx: fxC?.value ? fxFromBtc(fxC.value) : null,
     stale: pieces.some((p) => p?.stale),
     partial,
+    generatedAt: now,
   };
 }
 
