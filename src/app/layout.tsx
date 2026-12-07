@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Token Check",
+  title: "Second Look",
   description: "Paste a token you were sent. See what it is, what its creator can still do, and how it did next to Bitcoin.",
 };
 

@@ -1,5 +1,7 @@
 # Token Check Implementation Plan
 
+> Product renamed **Second Look** on 2026-12-07 (repo `solana-second-look`). UI copy uses the new name; the design system keeps its name and `tc-` prefix.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship a web app where a crypto newcomer pastes anything they were sent (token address, ticker, link, wallet) and gets a plain-language, data-sourced answer: is it the listed token, what can its creator still do, and how did it do compared with holding Bitcoin.

@@ -1,7 +1,7 @@
 # Token Check — MVP Design (Long Tail hackathon, Consumer Apps track)
 
 - Date: 2026-12-05 (revised the same day after an independent senior review) · Submission deadline: 2026-12-15 · Results: 2026-12-22
-- Product name: not final ("Token Check" is a working name — Claude's call, change freely)
+- Product name: **Second Look** (chosen by the user on 2026-12-07; repo `solana-second-look`). "Token Check" was the working name and survives only in the design system's name and its `tc-` class prefix.
 - Track: Long Tail: Consumer Apps with Coingecko Data (Superteam Earn)
 - Status: approved by the user on 2026-12-05, revision approved the same day
 
