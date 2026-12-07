@@ -134,10 +134,10 @@ function analystOnly() {
 
 export async function walletBalances(addr: string, page: number) {
   analystOnly();
-  return cgGet<{ data: { attributes: Attrs }[] }>(`/onchain/wallets/${addr}/balances`, { networks: 'solana', per_page: WALLET_PER_PAGE, page: String(page) }, 300);
+  return cgGet<{ data: { attributes: Attrs } }>(`/onchain/wallets/${addr}/balances`, { networks: 'solana', per_page: WALLET_PER_PAGE, page: String(page) }, 300);
 }
 
 export async function walletPnl(addr: string) {
   analystOnly();
-  return cgGet<{ data: { attributes: Attrs }[] }>(`/onchain/wallets/${addr}/pnl`, { networks: 'solana' }, 300);
+  return cgGet<{ data: { attributes: Attrs } }>(`/onchain/wallets/${addr}/pnl`, { networks: 'solana' }, 300);
 }
