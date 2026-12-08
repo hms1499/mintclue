@@ -6,10 +6,10 @@ const NOW = Date.UTC(2026, 11, 7);
 const DAY = 86_400_000;
 
 const base: TokenFacts = {
-  address: 'x', name: 'Token', symbol: 'TKN', coinId: null, gtVerified: false,
+  address: 'x', name: 'Token', symbol: 'TKN', coinId: null, listingKnown: true, gtVerified: false,
   mintAuthority: 'no', freezeAuthority: 'no', isHoneypot: 'no', token2022: null,
-  top10Pct: 20, liquidityUsd: 50_000, priceUsd: 1, poolCreatedAt: NOW - 100 * DAY, topPool: 'p',
-  launchComplete: null, sameNameAs: null, hasMarketData: true, sources: {},
+  top10Pct: 20, liquidityUsd: 50_000, priceUsd: 1, poolCreatedAt: NOW - 100 * DAY,
+  launchComplete: null, sameNameAs: null, market: 'checked', sources: {},
 };
 const facts = (o: Partial<TokenFacts>): TokenFacts => ({ ...base, ...o });
 const codes = (rs: { code: string }[]) => rs.map((r) => r.code);
@@ -60,17 +60,17 @@ describe('evaluate: required cases', () => {
 describe('evaluate: reasons carry numbers', () => {
   test('hard_to_sell_has_amount', () => {
     const v = evaluate(facts({ liquidityUsd: 4422 }), NOW);
-    expect(v.reasons.find((r) => r.code === 'hard_to_sell')?.text).toBe('Its pools hold $4,422, so it may be hard to sell');
+    expect(v.reasons.find((r) => r.code === 'hard_to_sell')?.text).toBe('The reference pool holds $4,422, so it may be hard to sell');
   });
   test('concentration_has_percent', () => {
     const v = evaluate(facts({ launchComplete: true, top10Pct: 95.2, poolCreatedAt: NOW - DAY }), NOW);
-    expect(v.reasons.find((r) => r.code === 'young_concentrated')?.text).toBe('New, and 10 wallets hold 95% of it');
+    expect(v.reasons.find((r) => r.code === 'young_concentrated')?.text).toBe('The reference pool is recent. The top 10 holders have 95% of the token');
     const listed = evaluate(facts({ coinId: 'c', top10Pct: 88.07 }), NOW);
     expect(listed.notes.find((r) => r.code === 'listed_concentrated')?.text).toBe('10 wallets hold 88%. For listed tokens these are usually team, treasury or exchange wallets');
   });
   test('same_name_has_rank', () => {
     const v = evaluate(facts({ sameNameAs: { coinId: 'official-trump', name: 'Official Trump', rank: 133, mint: 'm' } }), NOW);
-    expect(v.reasons.find((r) => r.code === 'same_name')?.text).toBe('Same name as Official Trump (rank 133), but this is a different token');
+    expect(v.reasons.find((r) => r.code === 'same_name')?.text).toBe('Shares the ticker of Official Trump (rank 133) on CoinGecko');
   });
 });
 
@@ -113,7 +113,7 @@ describe('evaluate: review focus', () => {
   });
 
   test('no_market_warns_unlisted', () => {
-    const v = evaluate(facts({ hasMarketData: false, liquidityUsd: null, top10Pct: null, poolCreatedAt: null }), NOW);
+    const v = evaluate(facts({ market: 'missing', liquidityUsd: null, top10Pct: null, poolCreatedAt: null }), NOW);
     expect(v.reasons[0].code).toBe('no_market');
   });
 

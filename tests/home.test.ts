@@ -21,12 +21,12 @@ describe('home feed', () => {
     expect(rows.find((r) => r.symbol === 'QI')?.listed).toBe(true);
   });
 
-  test('new_token_stats_fixture', async () => {
+  test('counts_distinct_mints_in_the_new_pool_sample', async () => {
     serveFixtures();
     const { home, cg } = await load();
-    const s = home.newTokenStats((await cg.newPools()).value!);
-    expect(s.count).toBeGreaterThanOrEqual(30);
-    expect(s.minutes).toBe(2);
+    const [a] = (await cg.newPools()).value!;
+    expect(home.distinctTokens([a, { ...a, createdAt: a.createdAt! + 1000 }])).toBe(1);
+    expect(home.distinctTokens([])).toBe(0);
   });
 
   test('repeated_name_fixture', async () => {

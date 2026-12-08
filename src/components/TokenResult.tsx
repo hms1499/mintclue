@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { formatUsd } from '@/lib/format';
+import { formatUsd, shortText, tokenInitial } from '@/lib/format';
 import type { TokenReport } from '@/lib/report';
-import { summarize } from '@/lib/summary';
 import type { Reason, Tri } from '@/lib/types';
 import { pct } from '@/lib/whatif';
 import { AddressCheck } from './AddressCheck';
@@ -12,7 +11,6 @@ import { HelpfulVote } from './HelpfulVote';
 import { HolderBar } from './HolderBar';
 import { SEVERITY_ICON } from './icons';
 import { Money } from './Money';
-import { Notice } from './Notice';
 import { PriceChart } from './PriceChart';
 import { SourceNote } from './SourceNote';
 import { VerdictBadge } from './VerdictBadge';
@@ -22,10 +20,11 @@ function ReasonItem({ r, sameNameMint }: { r: Reason; sameNameMint: string | nul
   return (
     <li className="sl-reason" data-sev={r.severity}>
       <Icon />
-      <span>
+      <div>
         {r.text}.
         {r.code === 'same_name' && sameNameMint && <> <Link href={`/t/${sameNameMint}`}>See the listed one</Link>.</>}
-      </span>
+        <SourceNote sources={[r.source]} />
+      </div>
     </li>
   );
 }
@@ -44,18 +43,8 @@ function CapabilityRow({ label, value, flagged }: { label: string; value: Tri; f
   );
 }
 
-function age(ms: number): string {
-  const h = ms / 3_600_000;
-  if (h < 1) return 'Under an hour';
-  if (h < 48) return `${Math.floor(h)} ${Math.floor(h) === 1 ? 'hour' : 'hours'}`;
-  const d = h / 24;
-  if (d < 60) return `${Math.floor(d)} days`;
-  if (d < 730) return `${Math.floor(d / 30)} months`;
-  return `${Math.floor(d / 365)} years`;
-}
-
 const tri = (b: boolean): Tri => (b ? 'yes' : 'no');
-const utc = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)} UTC`;
+const poolDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -67,20 +56,27 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export function TokenResult({ report }: { report: TokenReport }) {
-  const { facts: f, verdict, fx, profile, series, generatedAt: now } = report;
+  const { facts: f, verdict, pool, finding, coverageNote, fx, profile, series } = report;
   const listed = f.coinId !== null;
-  const flagged = new Set([...(verdict?.reasons ?? []), ...(verdict?.notes ?? [])].filter((r) => r.severity !== 'info').map((r) => r.code));
+  const [first, ...otherReasons] = verdict?.reasons ?? [];
+  const flagged = new Set(verdict?.reasons.map((r) => r.code));
   const t = f.token2022;
   const launchPhase = f.launchComplete === false;
   const symbol = f.symbol || short(f.address);
-  const fetched = Object.values(f.sources).map((s) => s!.fetchedAt);
-  const updated = fetched.length ? Math.min(...fetched) : now;
-  const official = f.sameNameAs?.mint && f.sameNameAs.mint !== f.address ? f.sameNameAs : null;
+  const name = f.name || symbol;
+  const heading = shortText(name, 48);
+  const ticker = shortText(symbol, 24);
+  const longIdentity = heading !== name || ticker !== symbol;
+  const counterpart = f.sameNameAs;
+  const listedMint = counterpart?.mint;
   const distribution = profile?.distribution ?? (f.top10Pct !== null ? { top10: f.top10Pct, next10: null, next20: null, rest: null } : null);
   const showHolders = !launchPhase && !!distribution;
   // The holder panel already explains concentration for listed tokens; don't repeat it below.
   const notes = (verdict?.notes ?? []).filter((n) => !(showHolders && n.code === 'listed_concentrated'));
   const verifyHref = listed ? `https://www.coingecko.com/en/coins/${f.coinId}` : `https://www.geckoterminal.com/solana/tokens/${f.address}`;
+  const solscan = `https://solscan.io/token/${f.address}`;
+  const poolHref = pool ? `https://www.geckoterminal.com/solana/pools/${pool.address}` : null;
+  const controlSource = f.sources.rpc ?? (f.mintAuthority !== 'unknown' || f.freezeAuthority !== 'unknown' ? f.sources.info : undefined);
 
   return (
     <main className="sl-main">
@@ -91,57 +87,85 @@ export function TokenResult({ report }: { report: TokenReport }) {
               // eslint-disable-next-line @next/next/no-img-element -- token images come from CoinGecko's CDN as-is
               <img className="sl-logo" src={profile.imageUrl} alt="" width={56} height={56} />
             ) : (
-              <div className="sl-logo" aria-hidden>{symbol.charAt(0).toUpperCase()}</div>
+              <div className="sl-logo" aria-hidden>{tokenInitial(symbol)}</div>
             )}
             <div className="sl-case-body">
-              <h1 className="sl-title">{f.name && f.name !== symbol ? f.name : symbol}{f.name && f.name !== symbol && <span>{symbol}</span>}</h1>
+              <h1 className="sl-title" data-long={longIdentity || undefined}>{heading}{name !== symbol && <span> {ticker}</span>}</h1>
               {profile?.description && <p className="sl-desc">{profile.description}</p>}
             </div>
           </div>
 
-          <div className="sl-note-verdict">
-            {verdict ? <VerdictBadge level={verdict.level} /> : <Notice tone="caution" title="Market data loading, retry in 30 s">No verdict from incomplete data.</Notice>}
-            <span className="sl-source">Solana token · checked {utc(updated)}{report.stale ? ', may be a few minutes old' : ''}</span>
+          <div className="sl-note-finding">
+            <div className="sl-note-verdict"><VerdictBadge level={verdict?.level ?? 'incomplete'} /></div>
+            <p className="sl-summary">{finding}</p>
+            <SourceNote sources={first ? [first.source, first.code === 'young_concentrated' ? f.sources.data : undefined] : [f.sources.listing, controlSource]} />
+            {verdict?.level === 'ok' && <p className="sl-caveat">No warnings in the completed checks.</p>}
+            {coverageNote && <p className="sl-caveat">{coverageNote}</p>}
           </div>
-          <p className="sl-summary">{summarize(f, now, report.partial)}</p>
 
-          {official && <AddressCheck address={f.address} officialMint={official.mint!} officialName={official.name} />}
+          {counterpart && listedMint ? (
+            <AddressCheck address={f.address} listedMint={listedMint} listedName={counterpart.name} ticker={ticker} />
+          ) : <p className="sl-mint sl-mono">{f.address}</p>}
+
+          <div className="sl-note-actions">
+            <nav className="sl-links" aria-label="Verify this token">
+              <a href={solscan} rel="noreferrer">Verify mint on Solscan</a>
+              <a href="#issuer-controls">See issuer controls</a>
+              <a href={verifyHref} rel="noreferrer">{listed ? 'CoinGecko listing' : 'GeckoTerminal'}</a>
+            </nav>
+            <CopyButton className="sl-btn sl-btn-quiet" text={f.address} label="Copy address" ariaLabel={`Copy address ${f.address}`} icon />
+            <CopyButton className="sl-linkbtn" label="Copy report link" />
+          </div>
+
+          {longIdentity && <details className="sl-token-labels">
+            <summary>Full token name and ticker</summary>
+            <div>{name}</div>
+            {name !== symbol && <div className="sl-mono">{symbol}</div>}
+          </details>}
 
           <div>
             <dl className="sl-stats">
               <Stat label="Price">
                 {f.priceUsd !== null ? <Money usd={f.priceUsd} fx={fx} /> : '—'}
-                {profile?.priceChange24h != null && <small> {pct(profile.priceChange24h)} 24h</small>}
+                {profile?.priceChange24h != null && <small>{pct(profile.priceChange24h)} 24h in pool</small>}
               </Stat>
-              <Stat label="Pool size">{f.liquidityUsd !== null ? formatUsd(f.liquidityUsd) : '—'}</Stat>
+              <Stat label="Pool size">{f.liquidityUsd !== null ? formatUsd(f.liquidityUsd) : <small>Unavailable</small>}</Stat>
               <Stat label="Top 10 hold">{!launchPhase && f.top10Pct !== null ? `${Math.round(f.top10Pct)}%` : '—'}</Stat>
-              <Stat label="Trading for">{f.poolCreatedAt !== null ? age(now - f.poolCreatedAt) : '—'}</Stat>
+              <Stat label="Pool created">{f.poolCreatedAt !== null ? <small>{poolDate.format(f.poolCreatedAt)} UTC</small> : '—'}</Stat>
             </dl>
-            <SourceNote
-              sources={[f.sources.data, f.sources.info]}
-              extra={[!listed && 'Pool size is self-reported for unlisted tokens.', launchPhase && 'Holders are hidden in the launch phase, when the launchpad holds most of the supply.', listed && f.poolCreatedAt !== null && 'Trading time is measured from its busiest pools.'].filter(Boolean).join(' ') || undefined}
-            />
+            {pool && poolHref && <p className="sl-source">Reference pool · <a href={poolHref} rel="noreferrer">{pool.name || 'View pool on GeckoTerminal'}</a></p>}
+            <SourceNote sources={[f.sources.data, f.sources.info]} />
           </div>
 
-          <p className="sl-caveat">{listed ? `Listed on CoinGecko. ${LISTED_CAVEAT}` : 'Not listed on CoinGecko.'}{t ? ' Uses the Token-2022 program.' : ''}</p>
-          <div className="sl-note-actions">
-            <CopyButton className="sl-btn sl-btn-quiet" label="Copy link to this result" />
-            <CopyButton className="sl-linkbtn sl-mono" text={f.address} label={short(f.address)} ariaLabel={`Copy address ${f.address}`} icon />
-            <nav className="sl-links" aria-label="Check it elsewhere">
-              <a href={`https://solscan.io/token/${f.address}`} rel="noreferrer">Solscan</a>
-              <a href={verifyHref} rel="noreferrer">{listed ? 'CoinGecko' : 'GeckoTerminal'}</a>
-              {profile?.website && <a href={profile.website} rel="noreferrer nofollow">{profile.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>}
-              {profile?.twitter && <a href={`https://x.com/${profile.twitter}`} rel="noreferrer nofollow">X profile</a>}
-            </nav>
+          {listed && <p className="sl-caveat">{LISTED_CAVEAT}</p>}
+          {(profile?.website || profile?.twitter) && <nav className="sl-links" aria-label="Token profile links">
+            {profile.website && <a href={profile.website} rel="noreferrer nofollow">Token website</a>}
+            {profile.twitter && <a href={`https://x.com/${profile.twitter}`} rel="noreferrer nofollow">X profile</a>}
+          </nav>}
+        </section>
+
+        <section className="sl-panel sl-result-more" id="issuer-controls">
+          <div className="sl-panel-head"><h2>What the issuer can still do</h2>{t && <span className="sl-caveat">Token-2022</span>}</div>
+          <div className="sl-panel-body">
+            <ul className="sl-rows">
+              <CapabilityRow label="Print more tokens" value={f.mintAuthority} flagged={flagged.has('mint_authority')} />
+              <CapabilityRow label="Freeze your tokens" value={f.freezeAuthority} flagged={flagged.has('freeze_authority')} />
+              {t && <CapabilityRow label="Take tokens from your wallet" value={tri(t.permanentDelegate)} flagged={flagged.has('permanent_delegate')} />}
+              {t && <CapabilityRow label="Charge a fee on every transfer" value={tri(!!t.transferFeeBps)} flagged={flagged.has('transfer_fee')} />}
+              {t && <CapabilityRow label="Run custom code on transfers" value={tri(t.transferHook)} flagged={flagged.has('transfer_hook')} />}
+              {t && <CapabilityRow label="Block selling or sending" value={tri(t.nonTransferable)} flagged={flagged.has('non_transferable')} />}
+            </ul>
+            <SourceNote sources={[controlSource]} extra={!f.sources.rpc ? 'Solana controls unavailable.' : undefined} />
+            <a className="sl-linkbtn" href={solscan} rel="noreferrer">Open mint on Solscan</a>
           </div>
         </section>
 
         <aside className="sl-side" aria-label="Details">
-          {verdict && verdict.reasons.length > 0 && (
+          {otherReasons.length > 0 && (
             <section className="sl-panel">
               <div className="sl-panel-head"><h2>Why</h2></div>
               <div className="sl-panel-body">
-                <ul className="sl-reasons">{verdict.reasons.map((r) => <ReasonItem key={r.code} r={r} sameNameMint={f.sameNameAs?.mint ?? null} />)}</ul>
+                <ul className="sl-reasons">{otherReasons.map((r) => <ReasonItem key={r.code} r={r} sameNameMint={listedMint ?? null} />)}</ul>
               </div>
             </section>
           )}
@@ -155,41 +179,32 @@ export function TokenResult({ report }: { report: TokenReport }) {
             </section>
           )}
 
-          {showHolders && distribution && (
-            <section className="sl-panel">
-              <div className="sl-panel-head"><h2>Who holds it</h2></div>
-              <div className="sl-panel-body">
+          <section className="sl-panel">
+            <div className="sl-panel-head"><h2>Who holds it</h2></div>
+            <div className="sl-panel-body">
+              {showHolders && distribution ? (
                 <HolderBar distribution={distribution} holdersCount={profile?.holdersCount ?? null} listed={listed} />
-                <SourceNote sources={[f.sources.info]} extra="Holder data may be incomplete." />
-              </div>
-            </section>
-          )}
+              ) : (
+                <>
+                  {!launchPhase && profile?.holdersCount != null && <p className="sl-caveat">{profile.holdersCount.toLocaleString('en-US')} holders</p>}
+                  <p className="sl-caveat">{launchPhase ? 'Distribution is hidden during the launch phase, when the launchpad can hold most of the supply.' : report.holders === 'unavailable' ? 'Holder data unavailable.' : 'No holder distribution found on CoinGecko.'}</p>
+                </>
+              )}
+              {!launchPhase && <SourceNote sources={[f.sources.info]} extra={showHolders ? 'Holder data may be incomplete.' : undefined} />}
+            </div>
+          </section>
 
           {series && (
             <section className="sl-panel">
-              <div className="sl-panel-head"><h2>Next to Bitcoin</h2><span className="sl-caveat">{series.days >= 28 ? 'Last 30 days' : `Last ${series.days === 1 ? 'day' : `${series.days} days`}`}</span></div>
-              <div className="sl-panel-body"><PriceChart series={series} symbol={symbol} fx={fx} /></div>
+              <div className="sl-panel-head"><h2>Next to Bitcoin</h2><span className="sl-caveat">{series.days} {series.days === 1 ? 'day' : 'days'}</span></div>
+              <div className="sl-panel-body">
+                <PriceChart series={series} symbol={symbol} fx={fx} />
+                <SourceNote sources={report.seriesSources} extra={pool?.name ? `Reference pool ${pool.name}.` : undefined} />
+              </div>
             </section>
           )}
         </aside>
 
-      <div className="sl-result-more">
-        <section className="sl-panel">
-          <div className="sl-panel-head"><h2>What the creator can still do</h2></div>
-          <div className="sl-panel-body">
-            <ul className="sl-rows">
-              <CapabilityRow label="Print more tokens" value={f.mintAuthority} flagged={flagged.has('mint_authority')} />
-              <CapabilityRow label="Freeze your tokens" value={f.freezeAuthority} flagged={flagged.has('freeze_authority')} />
-              {t && <CapabilityRow label="Take tokens from your wallet" value={tri(t.permanentDelegate)} flagged={flagged.has('permanent_delegate')} />}
-              {t && <CapabilityRow label="Charge a fee on every transfer" value={tri(!!t.transferFeeBps)} flagged={flagged.has('transfer_fee')} />}
-              {t && <CapabilityRow label="Run custom code on transfers" value={tri(t.transferHook)} flagged={flagged.has('transfer_hook')} />}
-              {t && <CapabilityRow label="Block selling or sending" value={tri(t.nonTransferable)} flagged={flagged.has('non_transferable')} />}
-            </ul>
-            <SourceNote sources={[f.sources.rpc, f.sources.info]} />
-          </div>
-        </section>
-
-      </div>
       </div>
 
       <div className="sl-footer">

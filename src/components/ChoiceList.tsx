@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { tokenInitial } from '@/lib/format';
 import type { Choice } from '@/lib/types';
 
 export const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -8,7 +9,7 @@ function Row({ c }: { c: Choice }) {
   return (
     <li>
       <Link className="sl-item" href={`/t/${c.mint}`} aria-label={`${c.name} (${c.symbol}), ${c.mint}`}>
-        <span className="sl-logo" aria-hidden>{(c.symbol || c.name || '?').charAt(0).toUpperCase()}</span>
+        <span className="sl-logo" aria-hidden>{tokenInitial(c.symbol || c.name)}</span>
         <span>
           <strong>{c.name}</strong>
           <small>{c.symbol}{c.rank ? `, rank ${c.rank}` : ''}</small>

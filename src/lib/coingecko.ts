@@ -1,7 +1,7 @@
 import 'server-only';
 import { BusyError, circuit, getOrFetch, type Cached } from '@/lib/cache';
 import { getConfig } from '@/lib/config';
-import type { CoinListEntry, PoolRow, PoolSearchHit, SearchCoin, TokenData, TokenInfo, Tri } from '@/lib/types';
+import type { CoinListEntry, PoolRow, PoolSearchHit, PoolSummary, SearchCoin, TokenData, TokenInfo, Tri } from '@/lib/types';
 
 const NOT_FOUND_TTL = 120;
 const NET = '/onchain/networks/solana';
@@ -54,12 +54,18 @@ export function tokenInfo(mint: string): Promise<Cached<TokenInfo | null>> {
       launchComplete: typeof a.launchpad_details?.completed === 'boolean' ? a.launchpad_details.completed : null,
       imageUrl: typeof a.image_url === 'string' && a.image_url.startsWith('https://') && !a.image_url.includes('missing') ? a.image_url : null,
       description: firstSentence(a.description),
-      website: Array.isArray(a.websites) && typeof a.websites[0] === 'string' ? a.websites[0] : null,
+      website: Array.isArray(a.websites) ? website(a.websites[0]) : null,
       twitter: typeof a.twitter_handle === 'string' && a.twitter_handle ? a.twitter_handle.replace(/^@/, '') : null,
       holdersCount: num(a.holders?.count),
       distribution: distribution(a.holders?.distribution_percentage),
     })),
   );
+}
+
+function website(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const url = URL.parse(value);
+  return url && (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : null;
 }
 
 function firstSentence(text: unknown): string | null {
@@ -73,28 +79,47 @@ function distribution(d: Attrs | null | undefined) {
   return top10 === null ? null : { top10, next10: num(d?.['11_20']), next20: num(d?.['21_40']), rest: num(d?.rest) };
 }
 
+type IncludedPool = { id: string; type: string; attributes: Attrs; relationships?: Attrs };
+
+function referencePool(mint: string, refs: { id: string }[], included: IncludedPool[]): PoolSummary | null {
+  const tokenId = `solana_${mint}`;
+  for (const ref of refs) {
+    const pool = included.find((item) => item.id === ref.id && item.type === 'pool');
+    if (!pool) continue;
+    const { attributes: a, relationships: r } = pool;
+    if (r?.base_token?.data?.id !== tokenId && r?.quote_token?.data?.id !== tokenId) continue;
+    if (!a.address) continue;
+    const createdAt = Date.parse(a.pool_created_at);
+    return {
+      address: a.address,
+      name: a.name ?? a.pool_name ?? '',
+      createdAt: Number.isFinite(createdAt) ? createdAt : null,
+      reserveUsd: num(a.reserve_in_usd),
+      priceChange24h: num(a.price_change_percentage?.h24),
+    };
+  }
+  return null;
+}
+
 export function tokenData(mint: string): Promise<Cached<TokenData | null>> {
-  return cgGet<{ data: { attributes: Attrs }; included?: { type: string; attributes: Attrs }[] }>(
+  return cgGet<{ data: { attributes: Attrs; relationships?: Attrs }; included?: IncludedPool[] }>(
     `${NET}/tokens/${mint}`,
     { include: 'top_pools' },
     60,
   ).then((c) =>
-    map(c, ({ data: { attributes: a }, included = [] }) => ({
-      name: a.name ?? '',
-      symbol: a.symbol ?? '',
-      coinId: a.coingecko_coin_id ?? null,
-      priceUsd: num(a.price_usd),
-      liquidityUsd: num(a.total_reserve_in_usd),
-      launchComplete: typeof a.launchpad_details?.completed === 'boolean' ? a.launchpad_details.completed : null,
-      pools: included
-        .filter((i) => i.type === 'pool')
-        .map((p) => ({
-          address: p.attributes.address,
-          createdAt: p.attributes.pool_created_at ? Date.parse(p.attributes.pool_created_at) : null,
-          reserveUsd: num(p.attributes.reserve_in_usd),
-        })),
-      priceChange24h: num(included.find((i) => i.type === 'pool')?.attributes.price_change_percentage?.h24),
-    })),
+    map(c, ({ data: { attributes: a, relationships }, included = [] }) => {
+      const refs = relationships?.top_pools?.data;
+      const pool = Array.isArray(refs) ? referencePool(mint, refs, included) : null;
+      return {
+        name: a.name ?? '',
+        symbol: a.symbol ?? '',
+        coinId: a.coingecko_coin_id ?? null,
+        priceUsd: num(a.price_usd),
+        launchComplete: typeof a.launchpad_details?.completed === 'boolean' ? a.launchpad_details.completed : null,
+        pool,
+        market: pool ? 'checked' : Array.isArray(refs) && refs.length === 0 ? 'missing' : 'unavailable',
+      };
+    }),
   );
 }
 

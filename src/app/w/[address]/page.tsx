@@ -9,6 +9,7 @@ import { Notice } from '@/components/Notice';
 import { Shell } from '@/components/Shell';
 import { VerdictBadge } from '@/components/VerdictBadge';
 import { BusyError } from '@/lib/cache';
+import { tokenInitial } from '@/lib/format';
 import { classifyAccount } from '@/lib/solana';
 import { buildWalletReport, type Holding } from '@/lib/wallet';
 
@@ -19,7 +20,7 @@ function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
   return (
     <li>
       <Link className="sl-item" href={`/t/${h.mint}`}>
-        <span className="sl-logo" aria-hidden>{(h.symbol || h.name || '?').charAt(0).toUpperCase()}</span>
+        <span className="sl-logo" aria-hidden>{tokenInitial(h.symbol || h.name)}</span>
         <span>
           <strong>{h.name || short(h.mint)}</strong>
           <small>

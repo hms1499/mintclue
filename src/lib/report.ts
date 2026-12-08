@@ -2,8 +2,9 @@ import 'server-only';
 import type { Cached } from '@/lib/cache';
 import { btcDailyUsd, coinsList, fxRates, poolOhlcvDay, searchCoins, tokenData, tokenInfo } from '@/lib/coingecko';
 import { evaluate } from '@/lib/rules';
-import { classifyAccount } from '@/lib/solana';
-import type { AccountKind, SourceRef, TokenData, TokenFacts, TokenInfo, TokenProfile, Tri, Verdict } from '@/lib/types';
+import { readAccount } from '@/lib/solana';
+import { summarize } from '@/lib/summary';
+import type { CheckStatus, PoolSummary, SourceRef, TokenFacts, TokenProfile, Verdict } from '@/lib/types';
 import { fxFromBtc, rebasedSeries, vsBtc as compare, type VsBtc } from '@/lib/whatif';
 
 export type TokenReport = {
@@ -11,81 +12,105 @@ export type TokenReport = {
   verdict: Verdict | null;
   vsBtc: Record<1 | 7 | 30, VsBtc | null> | null;
   fx: Record<string, number> | null;
-  stale: boolean;
-  partial: boolean;
-  /** epoch ms when the report was assembled; ages are measured from it */
-  generatedAt: number;
+  pool: PoolSummary | null;
+  finding: string;
+  coverageNote: string;
+  holders: CheckStatus;
   profile: TokenProfile | null;
   series: ReturnType<typeof rebasedSeries>;
+  seriesSources: SourceRef[];
 };
 
 const NET = '/onchain/networks/solana';
 const ok = <T>(r: PromiseSettledResult<T>): T | null => (r.status === 'fulfilled' ? r.value : null);
-const src = (label: string, path: string, c: { fetchedAt: number }): SourceRef => ({ label, path, fetchedAt: c.fetchedAt });
+const src = (label: string, path: string, c: Cached<unknown>): SourceRef => ({ label, path, fetchedAt: c.fetchedAt, stale: c.stale });
 // Best-effort pieces: any failure (busy, upstream error) just hides that section.
 const maybe = <T>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
 
-export async function buildTokenReport(mint: string): Promise<TokenReport> {
-  const [infoR, dataR, accR] = await Promise.allSettled([tokenInfo(mint), tokenData(mint), classifyAccount(mint)]);
+export async function buildTokenReport(mint: string, account = readAccount(mint)): Promise<TokenReport> {
+  const [infoR, dataR, accR] = await Promise.allSettled([tokenInfo(mint), tokenData(mint), account]);
   const infoC = ok(infoR);
   const dataC = ok(dataR);
-  const acc = ok(accR);
-  const info: TokenInfo | null = infoC?.value ?? null;
-  const data: TokenData | null = dataC?.value ?? null;
-  const rpcMint = acc?.kind === 'mint' ? (acc as Extract<AccountKind, { kind: 'mint' }>) : null;
-  const partial = !infoC && !dataC;
-
-  const fromRpc = (v: string | null | undefined): Tri => (rpcMint ? (v ? 'yes' : 'no') : 'unknown');
-  const authority = (cg: Tri | undefined, rpc: string | null | undefined): Tri => (cg && cg !== 'unknown' ? cg : fromRpc(rpc));
-  const reserves = (data?.pools ?? []).map((p) => p.reserveUsd).filter((r): r is number => r !== null);
-  const created = (data?.pools ?? []).map((p) => p.createdAt).filter((t): t is number => t !== null);
+  const accC = ok(accR);
+  const info = infoC?.value;
+  const data = dataC?.value;
+  const rpcMint = accC?.value.kind === 'mint' ? accC.value : null;
+  const infoSource = infoC ? src('CoinGecko token info', `${NET}/tokens/${mint}/info`, infoC) : undefined;
+  const dataSource = dataC ? src('CoinGecko token data', `${NET}/tokens/${mint}`, dataC) : undefined;
+  const rpcSource = rpcMint && accC ? src('Solana RPC', 'getAccountInfo', accC) : undefined;
+  const coinId = info?.coinId ?? data?.coinId ?? null;
+  let listingSource = infoSource;
+  if (data?.coinId && !info?.coinId) listingSource = dataSource;
+  if (!coinId && data && (!info || infoSource?.stale)) listingSource = dataSource;
+  if (!info && !data) listingSource = infoSource && dataSource ? dataSource : undefined;
+  const pool = data?.pool ?? null;
+  const market = data?.market ?? (dataC ? 'missing' : 'unavailable');
+  const holders = info?.distribution || info?.holdersCount != null ? 'checked' : infoC ? 'missing' : 'unavailable';
   const now = Date.now();
 
   const facts: TokenFacts = {
     address: mint,
     name: info?.name || data?.name || '',
     symbol: info?.symbol || data?.symbol || '',
-    coinId: info?.coinId ?? data?.coinId ?? null,
+    coinId,
+    listingKnown: !!listingSource,
     gtVerified: info?.gtVerified ?? false,
-    mintAuthority: authority(info?.mintAuthority, rpcMint?.mintAuthority),
-    freezeAuthority: authority(info?.freezeAuthority, rpcMint?.freezeAuthority),
+    mintAuthority: rpcMint ? (rpcMint.mintAuthority ? 'yes' : 'no') : info?.mintAuthority ?? 'unknown',
+    freezeAuthority: rpcMint ? (rpcMint.freezeAuthority ? 'yes' : 'no') : info?.freezeAuthority ?? 'unknown',
     isHoneypot: info?.isHoneypot ?? 'unknown',
     token2022: rpcMint?.token2022 ?? null,
     top10Pct: info?.top10Pct ?? null,
-    // Launchpad tokens often have no total reserve yet; their pools still report one.
-    liquidityUsd: data?.liquidityUsd ?? (reserves.length ? reserves.reduce((a, b) => a + b, 0) : null),
+    liquidityUsd: pool?.reserveUsd ?? null,
     priceUsd: data?.priceUsd ?? null,
-    poolCreatedAt: created.length ? Math.min(...created) : null,
-    topPool: data?.pools[0]?.address ?? null,
+    poolCreatedAt: pool?.createdAt ?? null,
     launchComplete: info?.launchComplete ?? data?.launchComplete ?? null,
     sameNameAs: null,
-    hasMarketData: !!data && (data.priceUsd !== null || data.pools.length > 0),
-    sources: {
-      ...(infoC && { info: src('CoinGecko token info', `${NET}/tokens/${mint}/info`, infoC) }),
-      ...(dataC && { data: src('CoinGecko token data', `${NET}/tokens/${mint}`, dataC) }),
-      ...(rpcMint && { rpc: { label: 'Solana RPC', path: 'getAccountInfo', fetchedAt: now } }),
-    },
+    market,
+    sources: { info: infoSource, data: dataSource, listing: listingSource, rpc: rpcSource },
   };
 
   const [same, btcCmp, fxC] = await Promise.all([
-    facts.symbol && !partial ? maybe(sameNameAs(facts.symbol, facts.coinId)) : null,
-    facts.topPool ? maybe(btcComparison(facts.topPool, mint)) : null,
+    facts.symbol ? maybe(sameNameAs(mint, facts.symbol, facts.coinId)) : null,
+    pool ? maybe(btcComparison(pool.address, mint)) : null,
     maybe(fxRates()),
   ]);
   if (same) {
     facts.sameNameAs = same.match;
-    facts.sources.search = src('CoinGecko search', '/search', same.cached);
+    facts.sources.search = same.source;
   }
-  const pieces: (Cached<unknown> | null)[] = [infoC, dataC, same?.cached ?? null, fxC, ...(btcCmp?.cached ?? [])];
+
+  const hasIdentity = facts.listingKnown && !!(facts.name || facts.symbol || facts.coinId);
+  const controlsChecked = !!rpcMint;
+  const usesStaleData = Object.values(facts.sources).some((source) => source?.stale);
+  const tickerChecked = !facts.symbol || same?.checked;
+  const evaluated = evaluate(facts, now);
+  const first = evaluated.reasons[0];
+  const coverageNote = [
+    !hasIdentity && (facts.listingKnown ? 'No token details found on CoinGecko' : 'Token identity unavailable'),
+    !tickerChecked && 'Ticker comparison unavailable',
+    market === 'unavailable' && 'Market data unavailable',
+    market === 'missing' && first?.code !== 'no_market' && 'No pool found on CoinGecko',
+    market === 'checked' && facts.liquidityUsd === null && 'Pool size unavailable',
+    !controlsChecked && 'Solana controls unavailable',
+    facts.launchComplete !== false && holders !== 'checked' && (holders === 'missing' ? 'No holder data found on CoinGecko' : 'Holder data unavailable'),
+    usesStaleData && 'Some data is from an earlier check',
+  ].filter(Boolean).join('. ');
+
+  const complete = hasIdentity && !listingSource?.stale && tickerChecked && !facts.sources.search?.stale &&
+    market === 'checked' && facts.liquidityUsd !== null &&
+    !dataSource?.stale && controlsChecked && !rpcSource?.stale;
+  const verdict = evaluated.level !== 'ok' || complete ? evaluated : null;
+  const reason = verdict?.reasons[0]?.text;
 
   return {
     facts,
-    verdict: partial ? null : evaluate(facts, now),
+    verdict,
+    pool,
+    finding: reason ? `${reason}.` : summarize(facts),
+    coverageNote: coverageNote ? `${coverageNote}.` : '',
+    holders,
     vsBtc: btcCmp?.value ?? null,
     fx: fxC?.value ? fxFromBtc(fxC.value) : null,
-    stale: pieces.some((p) => p?.stale),
-    partial,
-    generatedAt: now,
     profile:
       info || data
         ? {
@@ -95,24 +120,34 @@ export async function buildTokenReport(mint: string): Promise<TokenReport> {
             twitter: info?.twitter ?? null,
             holdersCount: info?.holdersCount ?? null,
             distribution: info?.distribution ?? null,
-            priceChange24h: data?.priceChange24h ?? null,
+            priceChange24h: pool?.priceChange24h ?? null,
           }
         : null,
     series: btcCmp?.series ?? null,
+    seriesSources: btcCmp?.sources ?? [],
   };
 }
 
-async function sameNameAs(symbol: string, coinId: string | null) {
+async function sameNameAs(address: string, symbol: string, coinId: string | null) {
   const cached = await searchCoins(symbol);
   const coins = cached.value ?? [];
   const own = coins.find((c) => c.id === coinId)?.market_cap_rank ?? Infinity;
-  const best = coins
+  const candidates = coins
     .filter((c) => c.symbol.toLowerCase() === symbol.toLowerCase() && c.id !== coinId && c.market_cap_rank !== null)
-    .sort((a, b) => a.market_cap_rank! - b.market_cap_rank!)[0];
-  if (!best || (coinId !== null && best.market_cap_rank! >= own)) return { match: null, cached };
-  const list = (await maybe(coinsList()))?.value ?? [];
-  const mint = list.find((c) => c.id === best.id)?.platforms.solana || null;
-  return { match: { coinId: best.id, name: best.name, rank: best.market_cap_rank!, mint }, cached };
+    .filter((c) => c.market_cap_rank! < own)
+    .sort((a, b) => a.market_cap_rank! - b.market_cap_rank!);
+  const searchSource = src('CoinGecko search', '/search', cached);
+  if (!candidates.length) return { match: null, source: searchSource, checked: !!cached.value };
+  const list = await maybe(coinsList());
+  const solanaMint = (id: string) => list?.value?.find((coin) => coin.id === id)?.platforms.solana || null;
+  const distinct = candidates.filter((coin) => solanaMint(coin.id) !== address);
+  const best = distinct.find((coin) => solanaMint(coin.id)) ?? distinct[0];
+  if (!best) return { match: null, source: searchSource, checked: !!list?.value };
+  const mint = solanaMint(best.id);
+  const source = mint && list ? src('CoinGecko search and coin list', '/search and /coins/list', {
+    ...cached, fetchedAt: Math.min(cached.fetchedAt, list.fetchedAt), stale: cached.stale || list.stale,
+  }) : searchSource;
+  return { match: { coinId: best.id, name: best.name, rank: best.market_cap_rank!, mint }, source, checked: !!list?.value };
 }
 
 async function btcComparison(pool: string, mint: string) {
@@ -123,6 +158,10 @@ async function btcComparison(pool: string, mint: string) {
     7: compare(candles.value, btc.value, 7),
     30: compare(candles.value, btc.value, 30),
   };
-  return { value, series: rebasedSeries(candles.value, btc.value), cached: [candles, btc] };
+  return {
+    value,
+    series: rebasedSeries(candles.value, btc.value),
+    sources: [src('CoinGecko pool price history', `${NET}/pools/${pool}/ohlcv/day`, candles), src('CoinGecko Bitcoin price history', '/coins/bitcoin/market_chart', btc)],
+  };
 }
 

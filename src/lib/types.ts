@@ -19,14 +19,16 @@ export type Token2022 = {
   nonTransferable: boolean;
 };
 
-export type SourceRef = { label: string; path: string; fetchedAt: number };
+export type SourceRef = { label: string; path: string; fetchedAt: number; stale: boolean };
 export type Tri = 'yes' | 'no' | 'unknown';
+export type CheckStatus = 'checked' | 'missing' | 'unavailable';
 
 export type TokenFacts = {
   address: string;
   name: string;
   symbol: string;
   coinId: string | null;
+  listingKnown: boolean;
   gtVerified: boolean;
   mintAuthority: Tri;
   freezeAuthority: Tri;
@@ -37,11 +39,10 @@ export type TokenFacts = {
   priceUsd: number | null;
   /** epoch milliseconds */
   poolCreatedAt: number | null;
-  topPool: string | null;
   launchComplete: boolean | null;
   sameNameAs: { coinId: string; name: string; rank: number; mint: string | null } | null;
-  hasMarketData: boolean;
-  sources: { info?: SourceRef; data?: SourceRef; search?: SourceRef; rpc?: SourceRef };
+  market: CheckStatus;
+  sources: { info?: SourceRef; data?: SourceRef; listing?: SourceRef; search?: SourceRef; rpc?: SourceRef };
 };
 
 export type ReasonCode =
@@ -85,7 +86,13 @@ export type TokenInfo = {
   distribution: Distribution | null;
 };
 
-export type PoolSummary = { address: string; createdAt: number | null; reserveUsd: number | null };
+export type PoolSummary = {
+  address: string;
+  name: string;
+  createdAt: number | null;
+  reserveUsd: number | null;
+  priceChange24h: number | null;
+};
 
 /** Normalized `/onchain/networks/solana/tokens/{mint}?include=top_pools`. */
 export type TokenData = {
@@ -93,11 +100,9 @@ export type TokenData = {
   symbol: string;
   coinId: string | null;
   priceUsd: number | null;
-  liquidityUsd: number | null;
   launchComplete: boolean | null;
-  pools: PoolSummary[];
-  /** 24h price move of the top pool, percent */
-  priceChange24h: number | null;
+  pool: PoolSummary | null;
+  market: CheckStatus;
 };
 
 export type SearchCoin = { id: string; name: string; symbol: string; market_cap_rank: number | null };

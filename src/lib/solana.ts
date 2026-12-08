@@ -24,7 +24,11 @@ function token2022From(exts: Ext[] = []): Token2022 {
 
 /** What a Solana address is, from one jsonParsed getAccountInfo (cached 24 h). */
 export async function classifyAccount(a: string): Promise<AccountKind> {
-  const r = await getOrFetch(`rpc:${a}`, 86400, async (): Promise<AccountKind> => {
+  return (await readAccount(a)).value;
+}
+
+export function readAccount(a: string) {
+  return getOrFetch(`rpc:${a}`, 86400, async (): Promise<AccountKind> => {
     const { value } = await createSolanaRpc(getConfig().rpcUrl).getAccountInfo(address(a), { encoding: 'jsonParsed' }).send();
     if (!value || value.owner === SYSTEM_PROGRAM) return { kind: 'wallet' };
     const owner = String(value.owner);
@@ -48,5 +52,4 @@ export async function classifyAccount(a: string): Promise<AccountKind> {
     }
     return { kind: 'other', owner };
   });
-  return r.value;
 }

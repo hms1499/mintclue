@@ -21,7 +21,7 @@ export function trendingRows(rows: PoolRow[], n = 5): PoolRow[] {
   return rows.filter(safe).slice(0, n);
 }
 
-/** The most-repeated safe name among new pools with at least two different tokens, oldest launch first. */
+/** The most-repeated safe name among new pools with at least two different tokens, oldest pool first. */
 export function repeatedName(rows: PoolRow[]): { name: string; tokens: PoolRow[] } | null {
   const groups = new Map<string, Map<string, PoolRow>>();
   for (const r of rows.filter(safe)) {
@@ -38,20 +38,18 @@ export function repeatedName(rows: PoolRow[]): { name: string; tokens: PoolRow[]
   return { name: tokens[0].name.trim(), tokens };
 }
 
-/** Distinct new tokens and the minutes their pools span (at least 1). */
-export function newTokenStats(rows: PoolRow[]): { count: number; minutes: number } {
-  const times = rows.map((r) => r.createdAt).filter((t): t is number => t !== null);
-  const span = times.length ? Math.max(...times) - Math.min(...times) : 0;
-  return { count: new Set(rows.map((r) => r.address)).size, minutes: Math.max(1, Math.ceil(span / 60_000)) };
+export function distinctTokens(rows: PoolRow[]): number {
+  return new Set(rows.map((r) => r.address)).size;
 }
 
 export type HomeFeed = {
   trending: PoolRow[];
   unlistedTrending: number;
   trendingTotal: number;
-  stats: { count: number; minutes: number };
+  newPoolTokens: number;
   repeated: { name: string; tokens: PoolRow[] } | null;
   fetchedAt: number;
+  stale: boolean;
 };
 
 /** Live context for the home page; any failure hides the live parts instead of breaking the page. */
@@ -63,9 +61,10 @@ export async function getHomeFeed(): Promise<HomeFeed | null> {
       trending: trendingRows(t.value),
       unlistedTrending: t.value.filter((r) => !r.listed).length,
       trendingTotal: t.value.length,
-      stats: newTokenStats(n.value),
+      newPoolTokens: distinctTokens(n.value),
       repeated: repeatedName(n.value),
       fetchedAt: Math.min(t.fetchedAt, n.fetchedAt),
+      stale: t.stale || n.stale,
     };
   } catch {
     return null;

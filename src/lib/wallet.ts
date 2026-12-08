@@ -54,10 +54,10 @@ export async function buildWalletReport(address: string): Promise<WalletReport |
       const listed = !!b.coingecko_coin_id;
       const valueUsd = num(b.value_usd);
       const facts: TokenFacts = {
-        address: b.address, name: b.name ?? '', symbol: b.symbol ?? '', coinId: b.coingecko_coin_id ?? null, gtVerified: false,
+        address: b.address, name: b.name ?? '', symbol: b.symbol ?? '', coinId: b.coingecko_coin_id ?? null, listingKnown: true, gtVerified: false,
         mintAuthority: 'unknown', freezeAuthority: 'unknown', isHoneypot: 'unknown', token2022: null,
         top10Pct: null, liquidityUsd: num(b.total_reserve_in_usd), priceUsd: num(b.price_usd), poolCreatedAt: null,
-        topPool: null, launchComplete: null, sameNameAs: null, hasMarketData: num(b.price_usd) !== null, sources: {},
+        launchComplete: null, sameNameAs: null, market: num(b.price_usd) !== null ? 'checked' : 'missing', sources: {},
       };
       const s = statFor(b.address);
       return {

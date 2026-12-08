@@ -17,7 +17,7 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
     out.push({ code, severity, text, ...(f.sources[src] ? { source: f.sources[src] } : {}) });
   // One row of the table: unlisted / listed outcome; null means the row does not apply.
   const row = (code: ReasonCode, src: keyof TokenFacts['sources'], unlisted: [Severity, string] | null, whenListed: [Severity, string] | null) => {
-    const hit = listed ? whenListed : unlisted;
+    const hit = listed || !f.listingKnown ? whenListed : unlisted;
     if (hit) add(code, hit[0], hit[1], src);
   };
   const t = f.token2022;
@@ -28,8 +28,9 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   if (t?.nonTransferable) row('non_transferable', 'rpc', ['warning', "You can't sell or send this token"], ['warning', "You can't sell or send this token"]);
   if (t?.defaultFrozen) row('default_frozen', 'rpc', ['warning', 'New holders start with frozen tokens'], ['info', 'New holders start with frozen tokens until the issuer allows them']);
   if (t?.permanentDelegate) row('permanent_delegate', 'rpc', ['warning', 'The creator can take tokens from your wallet'], ['info', 'The issuer can move tokens, as regulated stablecoins do']);
-  if (f.mintAuthority === 'yes') row('mint_authority', 'rpc', ['warning', 'The creator can still print more'], null);
-  if (f.freezeAuthority === 'yes') row('freeze_authority', 'rpc', ['warning', 'Your tokens can be frozen'], ['info', 'The issuer can freeze tokens, which is common for regulated stablecoins']);
+  const authority = f.sources.rpc ? 'rpc' : 'info';
+  if (f.mintAuthority === 'yes') row('mint_authority', authority, ['warning', 'The creator can still print more'], null);
+  if (f.freezeAuthority === 'yes') row('freeze_authority', authority, ['warning', 'Your tokens can be frozen'], ['info', 'The issuer can freeze tokens']);
   if (t?.transferFeeBps) {
     const text = `Every transfer costs ${t.transferFeeBps / 100}%`;
     row('transfer_fee', 'rpc', ['caution', text], ['caution', text]);
@@ -37,21 +38,21 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   if (t?.transferHook) row('transfer_hook', 'rpc', ['caution', 'Custom code runs on every transfer'], ['info', 'Custom code runs on every transfer']);
   if (f.sameNameAs) {
     const n = `${f.sameNameAs.name} (rank ${f.sameNameAs.rank})`;
-    row('same_name', 'search', ['warning', `Same name as ${n}, but this is a different token`], ['info', `Shares a symbol with ${n}; this is a different listed token`]);
+    row('same_name', 'search', ['warning', `Shares the ticker of ${n} on CoinGecko`], ['info', `Shares the ticker of ${n} on CoinGecko`]);
   }
-  if (!f.hasMarketData) row('no_market', 'data', ['warning', 'Nothing trades this yet, so you may not be able to sell'], null);
+  if (f.market === 'missing') row('no_market', 'data', ['warning', 'No pool found on CoinGecko'], null);
   if (afterLaunch && f.top10Pct !== null && f.top10Pct > CONCENTRATED_TOP10_PCT) {
     const share = `${Math.round(f.top10Pct)}%`;
-    if (poolAgeDays !== null && poolAgeDays < YOUNG_POOL_DAYS) row('young_concentrated', 'info', ['warning', `New, and 10 wallets hold ${share} of it`], null);
+    if (poolAgeDays !== null && poolAgeDays >= 0 && poolAgeDays < YOUNG_POOL_DAYS) row('young_concentrated', 'info', ['warning', `The reference pool is recent. The top 10 holders have ${share} of the token`], null);
     row('listed_concentrated', 'info', null, ['info', `10 wallets hold ${share}. For listed tokens these are usually team, treasury or exchange wallets`]);
   }
   if (f.liquidityUsd !== null) {
     const pool = formatUsd(f.liquidityUsd);
-    const hard = `Its pools hold ${pool}, so it may be hard to sell`;
+    const hard = `The reference pool holds ${pool}, so it may be hard to sell`;
     if (f.liquidityUsd < HARD_TO_SELL_USD) row('hard_to_sell', 'data', ['warning', hard], ['caution', hard]);
     else row('unverified_pool_size', 'data', ['caution', `Pool size (${pool}) is self-reported for unlisted tokens`], null);
   }
-  if (!listed) add('not_listed', 'caution', 'Not listed on CoinGecko', 'search');
+  if (!listed && f.listingKnown) add('not_listed', 'caution', 'Not listed on CoinGecko', 'listing');
   if (f.launchComplete === false) add('launch_phase', 'caution', LAUNCH_PHASE, 'info');
 
   const ranked = out.filter((r) => r.severity !== 'info').sort((a, b) => RANK[a.severity] - RANK[b.severity]);

@@ -17,8 +17,7 @@ describe('buildTokenReport', () => {
   test('trump_report', async () => {
     serveFixtures();
     const r = await (await load()).buildTokenReport(MINTS.trump);
-    expect(r.partial).toBe(false);
-    expect(r.verdict?.level).not.toBe('warning');
+    expect(r.verdict?.level).toBe('ok');
     expect(r.facts).toMatchObject({ coinId: 'official-trump', symbol: 'TRUMP', mintAuthority: 'no', top10Pct: 88.0693, sameNameAs: null });
     expect(r.facts.poolCreatedAt).toBe(Date.parse('2025-01-18T06:53:58Z'));
     expect(r.vsBtc?.[7]).not.toBeNull();
@@ -26,33 +25,110 @@ describe('buildTokenReport', () => {
     expect(r.facts.sources.info?.path).toContain('/info');
   });
 
-  test('maga_flagged', async () => {
-    const asMaga = (name: string) => {
+  test('exact_ticker_finds_a_distinct_listed_solana_mint', async () => {
+    const asOtherTrump = (name: string) => {
       const f = fixture(name);
-      f.data.attributes.coingecko_coin_id = 'maga';
+      f.data.attributes.coingecko_coin_id = null;
       return f;
     };
-    serveFixtures((p) => (p.endsWith(`${MINTS.trump}/info`) ? body(asMaga('cg-info-trump')) : p.endsWith(MINTS.trump) ? body(asMaga('cg-data-trump')) : undefined));
+    serveFixtures((p) => {
+      if (p.endsWith(`${MINTS.trump}/info`)) return body(asOtherTrump('cg-info-trump'));
+      if (p.endsWith(MINTS.trump)) return body(asOtherTrump('cg-data-trump'));
+      if (p === '/coins/list') return body([{ id: 'official-trump', platforms: { solana: MINTS.usdc } }]);
+    });
     const r = await (await load()).buildTokenReport(MINTS.trump);
-    expect(r.facts.sameNameAs).toEqual({ coinId: 'official-trump', name: 'Official Trump', rank: 133, mint: MINTS.trump });
-    expect(codes(r.verdict?.notes)).toContain('same_name');
+    expect(r.facts.sameNameAs).toEqual({ coinId: 'official-trump', name: 'Official Trump', rank: 133, mint: MINTS.usdc });
+    expect(codes(r.verdict?.reasons)).toContain('same_name');
   });
 
   test('report_degrades_to_rpc_only', async () => {
     serveFixtures((p) => (p.startsWith('/onchain/networks/solana/tokens/') ? status(429) : undefined));
     const r = await (await load()).buildTokenReport(MINTS.usdc);
-    expect(r.partial).toBe(true);
     expect(r.verdict).toBeNull();
     expect(r.facts.mintAuthority).toBe('yes');
     expect(r.facts.freezeAuthority).toBe('yes');
+    expect(r.coverageNote).toContain('Market data unavailable');
+    expect(r.finding).toContain('can still print more and freeze tokens');
   });
 
   test('new_mint_no_coingecko_data', async () => {
     serveFixtures((p) => (p.startsWith('/onchain/networks/solana/tokens/') ? status(404) : undefined));
     const r = await (await load()).buildTokenReport(MINTS.pump);
-    expect(r.partial).toBe(false);
     expect(r.verdict?.level).toBe('warning');
     expect(codes(r.verdict?.reasons)).toContain('no_market');
+    expect(r.finding).toBe('No pool found on CoinGecko.');
+  });
+
+  test('a_market_failure_preserves_known_warnings_without_claiming_no_pool', async () => {
+    const info = fixture('cg-info-trump');
+    info.data.attributes.is_honeypot = 'yes';
+    serveFixtures((p) => {
+      if (p.endsWith(`${MINTS.trump}/info`)) return body(info);
+      if (p.endsWith(MINTS.trump)) return status(503);
+    });
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.facts.market).toBe('unavailable');
+    expect(r.coverageNote).toContain('Market data unavailable');
+    expect(r.verdict?.level).toBe('warning');
+    expect(codes(r.verdict?.reasons)).toEqual(['honeypot']);
+  });
+
+  test('a_successful_empty_pool_list_is_distinct_from_a_market_failure', async () => {
+    const data = fixture('cg-data-trump');
+    data.data.relationships.top_pools.data = [];
+    serveFixtures((p) => (p.endsWith(MINTS.trump) ? body(data) : undefined));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.facts.market).toBe('missing');
+    expect(r.pool).toBeNull();
+    expect(r.verdict).toBeNull();
+    expect(r.coverageNote).toContain('No pool found on CoinGecko');
+  });
+
+  test('a_failed_ticker_check_blocks_ok', async () => {
+    serveFixtures((p) => (p === '/search' ? status(503) : undefined));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.verdict).toBeNull();
+    expect(r.coverageNote).toContain('Ticker comparison unavailable');
+  });
+
+  test('rpc_authorities_take_precedence_and_keep_their_actual_check_time', async () => {
+    vi.useFakeTimers();
+    const info = fixture('cg-info-usdc');
+    info.data.attributes.mint_authority = 'no';
+    info.data.attributes.freeze_authority = 'no';
+    serveFixtures((p) => (p.endsWith(`${MINTS.usdc}/info`) ? body(info) : undefined));
+    const { buildTokenReport } = await load();
+    const a = await buildTokenReport(MINTS.usdc);
+    vi.advanceTimersByTime(90_000);
+    const b = await buildTokenReport(MINTS.usdc);
+    expect(b.facts).toMatchObject({ mintAuthority: 'yes', freezeAuthority: 'yes' });
+    expect(b.facts.sources.rpc?.fetchedAt).toBe(a.facts.sources.rpc?.fetchedAt);
+  });
+
+  test('failed_rpc_can_show_coin_gecko_controls_but_cannot_issue_ok', async () => {
+    const info = fixture('cg-info-usdc');
+    info.data.attributes.freeze_authority = 'yes';
+    serveFixtures((p) => (p.endsWith(`${MINTS.usdc}/info`) ? body(info) : undefined));
+    const { buildTokenReport } = await load();
+    const r = await buildTokenReport(MINTS.usdc, Promise.reject(new Error('RPC unavailable')));
+    expect(r.verdict).toBeNull();
+    expect(r.coverageNote).toContain('Solana controls unavailable');
+    expect(r.facts.freezeAuthority).toBe('yes');
+  });
+
+  test('stale_market_data_blocks_ok_and_keeps_the_original_check_time', async () => {
+    vi.useFakeTimers();
+    let expired = false;
+    serveFixtures((p) => (expired && p.endsWith(MINTS.usdc) ? status(503) : undefined));
+    const { buildTokenReport } = await load();
+    const a = await buildTokenReport(MINTS.usdc);
+    expired = true;
+    vi.advanceTimersByTime(61_000);
+    const b = await buildTokenReport(MINTS.usdc);
+    expect(a.verdict?.level).toBe('ok');
+    expect(b.verdict).toBeNull();
+    expect(b.facts.sources.data).toMatchObject({ stale: true, fetchedAt: a.facts.sources.data?.fetchedAt });
+    expect(b.coverageNote).toContain('Some data is from an earlier check');
   });
 
   test('vsbtc_busy_is_null', async () => {
@@ -71,6 +147,25 @@ describe('buildTokenReport', () => {
     expect(codes(r.verdict?.reasons)).toEqual(expect.arrayContaining(['hard_to_sell']));
   });
 
+  test.each([[null, undefined], ['0', 'hard_to_sell']] as const)('uses the reference reserve when it is %s', async (reserve, reason) => {
+    const data = fixture('cg-data-trump');
+    const ref = data.data.relationships.top_pools.data[0].id;
+    const pool = data.included.find((p: { id: string }) => p.id === ref);
+    const usedAddress = pool.attributes.address;
+    pool.attributes.reserve_in_usd = reserve;
+    data.included.reverse();
+    // A requested entry for another pair must be skipped even if the pool is included.
+    const unrelated = { ...pool, id: 'other', relationships: {} };
+    data.data.relationships.top_pools.data.unshift({ id: 'missing', type: 'pool' }, { id: unrelated.id, type: 'pool' });
+    data.included.unshift(unrelated);
+    const fetchMock = serveFixtures((p) => (p.endsWith(MINTS.trump) ? body(data) : undefined));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.pool?.address).toBe(usedAddress);
+    expect(r.facts.liquidityUsd).toBe(reserve === null ? null : 0);
+    expect(r.verdict?.reasons[0]?.code).toBe(reason);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes(`/pools/${usedAddress}/ohlcv/`))).toBe(true);
+  });
+
   test('required_cases_from_fixtures', async () => {
     serveFixtures();
     const { buildTokenReport } = await load();
@@ -79,7 +174,7 @@ describe('buildTokenReport', () => {
     const pyusd = await buildTokenReport(MINTS.pyusd);
     expect(pyusd.verdict?.level).not.toBe('warning');
     expect(codes(pyusd.verdict?.notes)).toContain('permanent_delegate');
-    expect(pyusd.facts.mintAuthority).toBe('yes'); // Token Info null → RPC fallback
+    expect(pyusd.facts.mintAuthority).toBe('yes');
   });
 });
 
@@ -90,7 +185,7 @@ describe('profile and series', () => {
     expect(r.profile?.imageUrl).toMatch(/^https:\/\/coin-images\.coingecko\.com/);
     expect(r.profile?.holdersCount).toBe(694148);
     expect(r.profile?.distribution).toEqual({ top10: 88.0693, next10: 2.7467, next20: 2.779, rest: 6.405 });
-    expect(r.profile?.website).toBe('https://gettrumpmemes.com');
+    expect(r.profile?.website).toBe('https://gettrumpmemes.com/');
     expect(r.profile?.twitter).toBe('realDonaldTrump');
     expect(r.profile?.description).toMatch(/^TRUMP is a politics-themed/);
     expect(r.profile?.description?.length).toBeLessThanOrEqual(160);

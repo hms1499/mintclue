@@ -24,23 +24,22 @@ function Serial({ label, value, rings, pasted }: { label: string; value: string;
 }
 
 /** The lookalike check: the pasted address under the listed token's, differences underlined. */
-export function AddressCheck({ address, officialMint, officialName }: { address: string; officialMint: string; officialName: string }) {
-  const d = addressDiff(address, officialMint);
-  const differs = address.length - d.prefix - d.suffix;
+export function AddressCheck({ address, listedMint, listedName, ticker }: { address: string; listedMint: string; listedName: string; ticker: string }) {
+  const d = addressDiff(address, listedMint);
   const endsMatch = d.prefix >= ENDS && d.suffix >= ENDS;
   // Ends match: mark the run that differs. Ends differ: mark the ends on both, the part wallets show.
   const ends = (v: string): [number, number][] => [[0, ENDS], [v.length - ENDS, v.length]];
   return (
-    <section className="sl-address-check" aria-label="Compare the full address">
-      <h2>Compare the full address</h2>
-      <Serial label={`Listed on CoinGecko: ${officialName}`} value={officialMint} rings={endsMatch ? [] : ends(officialMint)} pasted={false} />
+    <section className="sl-address-check" aria-labelledby="address-comparison">
+      <h2 id="address-comparison">Compare the full {ticker} addresses</h2>
+      <Serial label={`${listedName} on CoinGecko`} value={listedMint} rings={endsMatch ? [] : ends(listedMint)} pasted={false} />
       <Serial label="You opened" value={address} rings={endsMatch ? [[d.prefix, address.length - d.suffix]] : ends(address)} pasted />
       <p>
         {endsMatch
-          ? `The first ${d.prefix} and last ${d.suffix} characters match. The ${differs} in between don't. Wallets often show only the ends, which is how this trick works.`
-          : `The addresses differ, so this is a different token from ${officialName}, which CoinGecko lists under that ticker. Compare the underlined ends: that is what most wallets show.`}
+          ? `Both addresses share the first ${d.prefix} and last ${d.suffix} characters. The underlined middle shows where they differ.`
+          : 'The same ticker belongs to two different token addresses. Compare the underlined ends to tell them apart.'}
       </p>
-      <div><Link className="sl-btn sl-btn-quiet" href={`/t/${officialMint}`}>Open {officialName}</Link></div>
+      <div><Link className="sl-btn sl-btn-quiet" href={`/t/${listedMint}`}>Open the listed token</Link></div>
     </section>
   );
 }
