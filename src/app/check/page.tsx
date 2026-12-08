@@ -57,7 +57,7 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
   const e = r.type === 'explain' ? explain(r, q.trim()) : null;
   return (
     <Shell query={q}>
-      <main className="sl-main" data-width="narrow">
+      <main className="sl-main">
         {e?.inputError && <SearchField defaultValue={q} size="lg" error={`${e.title}. ${e.body}`} />}
         {r.type === 'choices' && (
           <>

@@ -377,11 +377,11 @@ The Open Graph card (1200 x 630) uses self-hosted Geist 400/500 and Geist Mono 5
 
 ## Layout
 
-Content sits in a 1280 px container with 24 px gutters (16 px under 860 px); the top bar and footer align to the same 1232 px measure. The result is a two-column grid, a flexible left frame and a 380 px right column of cards, 28 px apart, stacking under 980 px. General pages use a 12-column grid with 20 px gaps (spans 5, 7, 12), collapsing to one column under 860 px. Narrow pages cap at 800 px, the FAQ at 880 px.
+The top bar, main sections and footer share a centered 1232 px content width, with minimum gutters of 24 px and 16 px at 860 px and below. The token result uses a flexible left frame and a 380 px right column, 28 px apart, and stacks at 980 px and below. Wallet holdings and search choice panels span the content width. Large search fields and standalone introductory copy are capped at 720 px. FAQ answers use a reading width of `66ch`.
 
 In the result frame, the verdict and primary finding form an 8 px group. Full addresses and links for verification and issuer controls come before the supporting figures and price history. Check incomplete uses the information icon and the neutral paper and graphite palette.
 
-On home, a 720 px centered column holds the headline, search, and example links. An archival paper image with faint sage and periwinkle corners sits behind this area and fades into the page paper. The BONK comparison precedes pool discovery. The supporting sections use a 1120 px frame with 24 px gutters, then stack within 16 px gutters on phones. Home example links have 44 px touch targets.
+On home, a 720 px centered column holds the headline, search, and example links. An archival paper image behind this area reaches the page edges and fades into the page paper. The BONK comparison precedes pool discovery. Both sit in the shared content frame and stack on phones. Home example links have 44 px touch targets.
 
 The hero paper fades into its full opacity over 500 ms while search stays ready to use. On home, the BONK example reveals the two address underlines in order, 170 ms apart, the first time most of the card is in view. Reduced motion shows the paper and both underlines immediately. Search and example buttons use a colour change when pressed.
 

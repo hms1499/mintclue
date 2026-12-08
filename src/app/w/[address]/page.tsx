@@ -62,7 +62,7 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
 
   return (
     <Shell>
-      <main className="sl-main" data-width="narrow">
+      <main className="sl-main">
         <h1 className="sl-h1">What&apos;s in this wallet <span>Read-only. Nothing to connect.</span></h1>
         <div className="sl-chips">
           <CopyButton className="sl-chip sl-chip-address" text={address} label={short(address)} ariaLabel={`Copy address ${address}`} />

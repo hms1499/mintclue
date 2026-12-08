@@ -7,7 +7,7 @@ import { Shell } from '@/components/Shell';
 export default function Error({ reset }: { error: Error; reset: () => void }) {
   return (
     <Shell search={false}>
-      <main className="sl-main" data-width="narrow">
+      <main className="sl-main">
         <h1 className="sl-h1">Something went wrong. Try again.</h1>
         <p style={{ margin: 0 }}>We couldn&apos;t load this right now. It is usually a short hiccup with a data source.</p>
         <div><button className="sl-btn sl-btn-primary" type="button" onClick={reset}><RefreshIcon />Try again</button></div>
