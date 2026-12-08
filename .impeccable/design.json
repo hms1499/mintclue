@@ -264,7 +264,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Home headline; second clause inline in graphite."
+        "purpose": "Centered home headline; second clause on its own line in graphite."
       },
       "title": {
         "displayName": "Title",

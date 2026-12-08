@@ -24,22 +24,34 @@ function Serial({ label, value, rings, pasted }: { label: string; value: string;
 }
 
 /** The lookalike check: the pasted address under the listed token's, differences underlined. */
-export function AddressCheck({ address, listedMint, listedName, ticker }: { address: string; listedMint: string; listedName: string; ticker: string }) {
+export function AddressCheck({ address, listedMint, listedName, ticker, example = false }: {
+  address: string;
+  listedMint: string;
+  listedName: string;
+  ticker: string;
+  example?: boolean;
+}) {
   const d = addressDiff(address, listedMint);
   const endsMatch = d.prefix >= ENDS && d.suffix >= ENDS;
   // Ends match: mark the run that differs. Ends differ: mark the ends on both, the part wallets show.
   const ends = (v: string): [number, number][] => [[0, ENDS], [v.length - ENDS, v.length]];
+  const Heading = example ? 'h3' : 'h2';
+  const headingId = example ? 'address-example' : 'address-comparison';
   return (
-    <section className="sl-address-check" aria-labelledby="address-comparison">
-      <h2 id="address-comparison">Compare the full {ticker} addresses</h2>
+    <section className="sl-address-check" aria-labelledby={headingId}>
+      <Heading id={headingId}>{example ? `${ticker} address example` : `Compare the full ${ticker} addresses`}</Heading>
       <Serial label={`${listedName} on CoinGecko`} value={listedMint} rings={endsMatch ? [] : ends(listedMint)} pasted={false} />
-      <Serial label="You opened" value={address} rings={endsMatch ? [[d.prefix, address.length - d.suffix]] : ends(address)} pasted />
-      <p>
-        {endsMatch
-          ? `Both addresses share the first ${d.prefix} and last ${d.suffix} characters. The underlined middle shows where they differ.`
-          : 'The same ticker belongs to two different token addresses. Compare the underlined ends to tell them apart.'}
-      </p>
-      <div><Link className="sl-btn sl-btn-quiet" href={`/t/${listedMint}`}>Open the listed token</Link></div>
+      <Serial label={example ? `Another token with the ${ticker} ticker` : 'You opened'} value={address} rings={endsMatch ? [[d.prefix, address.length - d.suffix]] : ends(address)} pasted />
+      {!example && (
+        <>
+          <p>
+            {endsMatch
+              ? `Both addresses share the first ${d.prefix} and last ${d.suffix} characters. The underlined middle shows where they differ.`
+              : 'The same ticker belongs to two different token addresses. Compare the underlined ends to tell them apart.'}
+          </p>
+          <div><Link className="sl-btn sl-btn-quiet" href={`/t/${listedMint}`}>Open the listed token</Link></div>
+        </>
+      )}
     </section>
   );
 }

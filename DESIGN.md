@@ -21,15 +21,15 @@ colors:
 typography:
   display:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "60px"
+    fontSize: "clamp(40px, 5.3vw, 76px)"
     fontWeight: 500
-    lineHeight: "64px"
+    lineHeight: 1.03
     letterSpacing: "-0.035em"
   display-mobile:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
     fontSize: "40px"
     fontWeight: 500
-    lineHeight: "44px"
+    lineHeight: 1.03
     letterSpacing: "-0.035em"
   title:
     fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
@@ -354,7 +354,7 @@ A warm off-white paper with a cool near-black ink, one violet pointer, and three
 **Character:** A neutral, slightly technical grotesque at only two weights, paired with its own mono for anything that must be read character by character and for the small print that says where a number came from. Large sizes tighten (-0.035em); body stays at normal tracking.
 
 ### Hierarchy
-- **Display** (500, 60/64 px, -0.035em; 40/44 px under 860 px): Home headline, max 15ch. Its second clause runs inline in graphite.
+- **Display** (500, 40–76 px, 1.03 line height, -0.035em): The centered home headline breaks to a graphite second line.
 - **Title** (500, 44/48 px, -0.035em; 34/38 px under 860 px): The token name in the result frame, with its ticker beside it in 16 px muted mono. Long labels use a compact 24/30 px title, with the full labels in a disclosure near the verification actions.
 - **Headline** (500, 36/42 px, -0.03em): Page headings (wallet, not-found). A muted subline drops under it as its own block at 0.6em, line-height 1.4, -0.015em, 6 px above. Section headings 34/40 px (28/34 px mobile).
 - **Figure** (500, 22/28 px, tabular): Stat cell values; 24 px for inline live counts.
@@ -381,7 +381,9 @@ Content sits in a 1280 px container with 24 px gutters (16 px under 860 px); the
 
 In the result frame, the verdict and primary finding form an 8 px group. Full addresses and links for verification and issuer controls come before the supporting figures and price history. Check incomplete uses the information icon and the neutral paper and graphite palette.
 
-Rhythm: 36 px top padding on result pages, 64 px around home sections (48 px mobile), 72 px above the hero and 48 px below it (40/32 px mobile). Under 860 px the large search tightens to a 14 px left inset, a 16 px input and an 18 px-padded button. Inside cards, 16-20 px padding and 11-12 px row padding. Stat strips use `repeat(auto-fit, minmax(150px, 1fr))`, two columns on mobile. All touch targets are at least 44 px tall.
+On home, a 720 px centered column holds the headline, search, and example links. An archival paper image with faint sage and periwinkle corners sits behind this area and fades into the page paper. The BONK comparison precedes pool discovery. The supporting sections use a 1120 px frame with 24 px gutters, then stack within 16 px gutters on phones. Home example links have 44 px touch targets.
+
+Rhythm: 36 px top padding on result pages, 64 px between home sections (48 px mobile), and 64–120 px of space around home search. Under 860 px the large search tightens to a 14 px left inset, a 16 px input and an 18 px-padded button. Inside cards, 16–20 px padding and 11–12 px row padding. Stat strips use `repeat(auto-fit, minmax(150px, 1fr))`, two columns on mobile.
 
 ## Elevation & Depth
 
