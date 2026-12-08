@@ -1,3 +1,4 @@
+import { SearchIcon } from './icons';
 import { SlashFocus } from './SlashFocus';
 
 /** The one input of the product. `lg` is the home and error-page field; `bar` sits on the green top bar. */
@@ -9,7 +10,7 @@ export function SearchField({ defaultValue = '', size, tone, error }: { defaultV
         <input
           name="q"
           aria-label={label}
-          placeholder={label}
+          placeholder="Address, ticker or link"
           defaultValue={defaultValue}
           maxLength={400}
           autoComplete="off"
@@ -18,7 +19,7 @@ export function SearchField({ defaultValue = '', size, tone, error }: { defaultV
           aria-describedby={error ? 'search-hint' : undefined}
         />
         {size !== 'lg' && <kbd aria-hidden>/</kbd>}
-        <button className="sl-btn sl-btn-primary" type="submit">Check</button>
+        <button className="sl-btn sl-btn-primary" type="submit"><SearchIcon />Check</button>
       </form>
       {error && <p id="search-hint" className="sl-search-hint" data-state="error">{error}</p>}
       <SlashFocus />

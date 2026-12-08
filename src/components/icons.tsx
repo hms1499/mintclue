@@ -1,5 +1,6 @@
 // Inline icons from the design system: 20px grid, 1.5px stroke, currentColor.
 const p = { viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true } as const;
+const outline = { ...p, className: 'sl-icon', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 export const BrandMark = ({ size = 22 }: { size?: number }) => (
   <svg {...p} width={size} height={size} strokeWidth="1.65">
@@ -24,7 +25,37 @@ export const ClockIcon = () => (
   <svg {...p}><circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.5" /><path d="M10 5.5V10l3 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
 );
 export const CopyIcon = () => (
-  <svg viewBox="0 0 16 16" fill="none" aria-hidden><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="2" stroke="currentColor" strokeWidth="1.3" /><path d="M10.75 5.25V4a1.75 1.75 0 00-1.75-1.75H4A1.75 1.75 0 002.25 4v5c0 .97.78 1.75 1.75 1.75h1.25" stroke="currentColor" strokeWidth="1.3" /></svg>
+  <svg {...outline}><rect x="7" y="7" width="10" height="10" rx="2" /><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /></svg>
+);
+export const SearchIcon = () => (
+  <svg {...outline}><circle cx="8.5" cy="8.5" r="5.5" /><path d="m12.4 12.4 4.1 4.1" /></svg>
+);
+export const LinkIcon = () => (
+  <svg {...outline}><path d="m8 12 4-4M6.5 8.2 4.4 10.3a3.75 3.75 0 0 0 5.3 5.3l2.1-2.1m-3.6-7 2.1-2.1a3.75 3.75 0 0 1 5.3 5.3l-2.1 2.1" /></svg>
+);
+export const CheckIcon = () => (
+  <svg {...outline}><path d="m4 10 4 4 8-8" /></svg>
+);
+export const ExternalLinkIcon = () => (
+  <svg {...outline}><path d="M11 3.5h5.5V9m0-5.5-7 7M8 5.5H5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 5 16.5h8a1.5 1.5 0 0 0 1.5-1.5v-3" /></svg>
+);
+export const ArrowRightIcon = () => (
+  <svg {...outline}><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+);
+export const ChevronRightIcon = () => (
+  <svg {...outline}><path d="m8 5 5 5-5 5" /></svg>
+);
+export const RefreshIcon = () => (
+  <svg {...outline}><path d="M16.5 4v4h-4m3.9 0a6.5 6.5 0 1 0-.3 4.9" /></svg>
+);
+export const ActivityIcon = () => (
+  <svg {...outline}><path d="M2.5 10h3l2.2-5.5 3.1 11 2.4-5.5h4.3" /></svg>
+);
+export const UsersIcon = () => (
+  <svg {...outline}><circle cx="8" cy="6.5" r="2.75" /><path d="M2.5 16v-1.5a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3V16M13 4a2.75 2.75 0 0 1 0 5.5m2 2a3 3 0 0 1 2.5 3V16" /></svg>
+);
+export const WalletIcon = () => (
+  <svg {...outline}><path d="M17 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2m-3-4h3v4h-3a2 2 0 0 1 0-4Z" /><circle cx="14" cy="10" r="0.5" stroke="none" fill="currentColor" /></svg>
 );
 
 export const SEVERITY_ICON = { ok: OkIcon, caution: CautionIcon, warning: WarningIcon, info: InfoIcon } as const;

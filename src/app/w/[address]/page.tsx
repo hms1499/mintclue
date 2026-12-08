@@ -4,6 +4,8 @@ import { isAddress } from '@solana/kit';
 import { notFound, redirect } from 'next/navigation';
 import { LISTED_CAVEAT, short } from '@/components/ChoiceList';
 import { CopyButton } from '@/components/CopyButton';
+import { DisclosureSummary } from '@/components/DisclosureSummary';
+import { WalletIcon } from '@/components/icons';
 import { Money } from '@/components/Money';
 import { Notice } from '@/components/Notice';
 import { Shell } from '@/components/Shell';
@@ -63,7 +65,7 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
       <main className="sl-main" data-width="narrow">
         <h1 className="sl-h1">What&apos;s in this wallet <span>Read-only. Nothing to connect.</span></h1>
         <div className="sl-chips">
-          <CopyButton className="sl-chip sl-chip-address" text={address} label={short(address)} ariaLabel={`Copy address ${address}`} icon />
+          <CopyButton className="sl-chip sl-chip-address" text={address} label={short(address)} ariaLabel={`Copy address ${address}`} />
           <CopyButton className="sl-chip" label="Copy link" />
         </div>
         {busy > 0 && <Notice tone="busy" title={`Busy. Try again in ${busy} seconds`}>Many people are checking right now.</Notice>}
@@ -79,11 +81,11 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
                 <div className="sl-stat"><dt>Unsolicited</dt><dd>{spam.length}</dd><small>{spam.length ? 'Folded below' : 'None found'}</small></div>
               </dl>
               <section className="sl-panel">
-                <div className="sl-panel-head"><h2>Holdings</h2><span className="sl-caveat">{LISTED_CAVEAT}</span></div>
+                <div className="sl-panel-head"><h2 className="sl-panel-title"><WalletIcon />Holdings</h2><span className="sl-caveat">{LISTED_CAVEAT}</span></div>
                 <ul className="sl-list">{real.map((h) => <Row key={h.mint} h={h} pnl={pnl} />)}</ul>
                 {spam.length > 0 && (
                   <details className="sl-details">
-                    <summary>Unsolicited tokens ({spam.length})</summary>
+                    <DisclosureSummary>Unsolicited tokens ({spam.length})</DisclosureSummary>
                     <div style={{ padding: '0 16px 12px' }}>
                       <Notice tone="warning" title="Looks like unsolicited spam">Don&apos;t visit links in its name and don&apos;t try to sell it.</Notice>
                     </div>

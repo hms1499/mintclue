@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { tokenInitial } from '@/lib/format';
 import type { Choice } from '@/lib/types';
+import { DisclosureSummary } from './DisclosureSummary';
+import { ChevronRightIcon } from './icons';
 
 export const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 export const LISTED_CAVEAT = 'Listed means CoinGecko tracks it, not that it is safe.';
@@ -14,7 +16,7 @@ function Row({ c }: { c: Choice }) {
           <strong>{c.name}</strong>
           <small>{c.symbol}{c.rank ? `, rank ${c.rank}` : ''}</small>
         </span>
-        <span className="sl-item-end"><span className="sl-chip sl-chip-address">{short(c.mint)}</span></span>
+        <span className="sl-item-end sl-choice-end"><span className="sl-chip sl-chip-address">{short(c.mint)}</span><ChevronRightIcon /></span>
       </Link>
     </li>
   );
@@ -31,7 +33,7 @@ export function ChoiceList({ query, listed, unlisted }: { query: string; listed:
       )}
       {unlisted.length > 0 && (
         <details className="sl-details" open={listed.length === 0}>
-          <summary>{unlisted.length} other {unlisted.length === 1 ? 'token' : 'tokens'} named {query}, not listed on CoinGecko</summary>
+          <DisclosureSummary>{unlisted.length} other {unlisted.length === 1 ? 'token' : 'tokens'} named {query}, not listed on CoinGecko</DisclosureSummary>
           <ul className="sl-list">{unlisted.map((c) => <Row key={c.mint} c={c} />)}</ul>
         </details>
       )}

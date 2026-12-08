@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ChoiceList } from '@/components/ChoiceList';
 import { Examples } from '@/components/Examples';
+import { ExternalLink } from '@/components/ExternalLink';
 import { Notice } from '@/components/Notice';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
@@ -69,7 +70,7 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
           <>
             <Notice tone={e.tone ?? 'info'} title={e.title}>{e.body}</Notice>
             {r.type === 'explain' && r.code === 'tx_signature' && r.detail && (
-              <p style={{ margin: 0 }}><a href={`https://solscan.io/tx/${r.detail}`} rel="noreferrer">See this transaction on Solscan</a></p>
+              <p style={{ margin: 0 }}><ExternalLink href={`https://solscan.io/tx/${r.detail}`}>See this transaction on Solscan</ExternalLink></p>
             )}
             {r.type === 'explain' && r.solanaVersions && r.solanaVersions.length > 0 && <ChoiceList query={r.detail ?? q} listed={r.solanaVersions} unlisted={[]} />}
           </>

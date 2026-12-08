@@ -398,7 +398,7 @@ Flat. There are no shadows. Depth is tonal: paper ground, white cards on a 1 px 
 
 Surfaces are square (0 px): the frame, cards, stat cells, verdict tags, address lines, notices. Controls (buttons, search field, chips) take a 3 px radius. Token logos are circles (50%). The brand mark uses two overlapping rings in ink and violet.
 
-Addresses are ruled, not boxed: a 1 px baseline under the line (strong hairline when listed, warning red when pasted). Disclosures use one drawn chevron, two 1.5 px graphite strokes on a 7 px square, rotated from pointing right to pointing down when open.
+Addresses are ruled, not boxed: a 1 px baseline under the line (strong hairline when listed, warning red when pasted).
 
 The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on its top corners, filled with paper and outlined in tick grey, sitting 4 px outside the border.
 
@@ -431,11 +431,16 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on
 ### Navigation
 - Light top bar on paper, 64 px min, hairline below. Brand mark plus "MintClue" at 18 px medium; nav links 15 px muted, ink on hover; search fills the right. Under 860 px the search wraps to its own row.
 
+### Icons
+
+- Shared interface icons use a 20 px SVG grid with 1.5 px strokes and rounded joins. Controls keep their visible text and hide the accompanying icon from assistive technology.
+- Use a diagonal arrow for external sources and a right arrow for links to reports. Copy controls distinguish addresses from share links and show a check after copying. Use muted icons on Trading activity, Who holds it and Holdings to help readers scan the report.
+
 ### Rows and lists
 - One fact per row, 11 px vertical padding, hairline between rows. Token list rows: 36 px logo, name and muted line, verdict at the end; hover to paper.
 
 ### Disclosure
-- Every summary drops the native marker for the drawn chevron, 12 px before the text; it turns 90 degrees over 160 ms on open. Detail rows pad 14px 20px at 15 px medium above a hairline; FAQ questions are 17 px medium.
+- Every summary uses the shared 14 px chevron, 12 px before the text. It turns 90 degrees over 160 ms on open, or rotates immediately with reduced motion. Detail rows pad 14px 20px at 15 px medium above a hairline. FAQ questions are 17 px medium.
 
 ### Address comparison (signature)
 - A white card (22px 24px, 16 px on phones) holding two ruled lines: the listed address on the white with a strong-hairline baseline, the pasted one on the warning tint with a warning-red baseline, both 16 px mono padded 10px 12px 8px. The differing characters are medium weight with a 2 px underline 4 px below; on the pasted line they turn warning red and the underline draws in over 700 ms after a 200 ms delay. Reduced motion shows it already drawn.

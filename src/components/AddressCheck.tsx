@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { addressDiff } from '@/lib/address';
+import { ArrowRightIcon } from './icons';
 
 const ENDS = 4;
 
@@ -49,7 +50,7 @@ export function AddressCheck({ address, listedMint, listedName, ticker, example 
               ? `Both addresses share the first ${d.prefix} and last ${d.suffix} characters. The underlined middle shows where they differ.`
               : 'The same ticker belongs to two different token addresses. Compare the underlined ends to tell them apart.'}
           </p>
-          <div><Link className="sl-btn sl-btn-quiet" href={`/t/${listedMint}`}>Open the listed token</Link></div>
+          <div><Link className="sl-btn sl-btn-quiet" href={`/t/${listedMint}`}>Open the listed token<ArrowRightIcon /></Link></div>
         </>
       )}
     </section>

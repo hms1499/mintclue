@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Attribution } from './Attribution';
+import { ExternalLink } from './ExternalLink';
 import { BrandMark } from './icons';
 import { SearchField } from './SearchField';
 
@@ -20,7 +21,7 @@ export function Shell({ children, query = '', search = true }: { children: React
       <footer className="sl-sitefooter">
         <Attribution />
         <span>No wallet connection. No trading. No sign-up.</span>
-        <a href="https://github.com/hms1499/solana-second-look">Source on GitHub</a>
+        <ExternalLink href="https://github.com/hms1499/solana-second-look">Source on GitHub</ExternalLink>
       </footer>
     </div>
   );

@@ -7,9 +7,11 @@ import { AddressCheck } from './AddressCheck';
 import { LISTED_CAVEAT, short } from './ChoiceList';
 import { CopyButton } from './CopyButton';
 import { CurrencyPicker } from './CurrencyPicker';
+import { DisclosureSummary } from './DisclosureSummary';
+import { ExternalLink } from './ExternalLink';
 import { HelpfulVote } from './HelpfulVote';
 import { HolderBar } from './HolderBar';
-import { SEVERITY_ICON } from './icons';
+import { ActivityIcon, SEVERITY_ICON, UsersIcon } from './icons';
 import { Money } from './Money';
 import { PriceChart } from './PriceChart';
 import { SourceNote } from './SourceNote';
@@ -112,16 +114,16 @@ export function TokenResult({ report }: { report: TokenReport }) {
 
           <div className="sl-note-actions">
             <nav className="sl-links" aria-label="Verify this token">
-              <a href={solscan} rel="noreferrer">Verify mint on Solscan</a>
+              <ExternalLink href={solscan}>Verify mint on Solscan</ExternalLink>
               <a href="#issuer-controls">See issuer controls</a>
-              <a href={verifyHref} rel="noreferrer">{listed ? 'CoinGecko listing' : 'GeckoTerminal'}</a>
+              <ExternalLink href={verifyHref}>{listed ? 'CoinGecko listing' : 'GeckoTerminal'}</ExternalLink>
             </nav>
-            <CopyButton className="sl-btn sl-btn-quiet" text={f.address} label="Copy address" ariaLabel={`Copy address ${f.address}`} icon />
+            <CopyButton className="sl-btn sl-btn-quiet" text={f.address} label="Copy address" ariaLabel={`Copy address ${f.address}`} />
             <CopyButton className="sl-linkbtn" label="Copy report link" />
           </div>
 
           {longIdentity && <details className="sl-token-labels">
-            <summary>Full token name and ticker</summary>
+            <DisclosureSummary>Full token name and ticker</DisclosureSummary>
             <div>{name}</div>
             {name !== symbol && <div className="sl-mono">{symbol}</div>}
           </details>}
@@ -136,14 +138,14 @@ export function TokenResult({ report }: { report: TokenReport }) {
               <Stat label="Top 10 hold">{!launchPhase && f.top10Pct !== null ? `${Math.round(f.top10Pct)}%` : '—'}</Stat>
               <Stat label="Pool created">{f.poolCreatedAt !== null ? <small>{poolDate.format(f.poolCreatedAt)} UTC</small> : '—'}</Stat>
             </dl>
-            {pool && poolHref && <p className="sl-source">Reference pool · <a href={poolHref} rel="noreferrer">{pool.name || 'View pool on GeckoTerminal'}</a></p>}
+            {pool && poolHref && <p className="sl-source">Reference pool · <ExternalLink href={poolHref}>{pool.name || 'View pool on GeckoTerminal'}</ExternalLink></p>}
             <SourceNote sources={[f.sources.data, f.sources.info]} />
           </div>
 
           {listed && <p className="sl-caveat">{LISTED_CAVEAT}</p>}
           {(profile?.website || profile?.twitter) && <nav className="sl-links" aria-label="Token profile links">
-            {profile.website && <a href={profile.website} rel="noreferrer nofollow">Token website</a>}
-            {profile.twitter && <a href={`https://x.com/${profile.twitter}`} rel="noreferrer nofollow">X profile</a>}
+            {profile.website && <ExternalLink href={profile.website} rel="noreferrer nofollow">Token website</ExternalLink>}
+            {profile.twitter && <ExternalLink href={`https://x.com/${profile.twitter}`} rel="noreferrer nofollow">X profile</ExternalLink>}
           </nav>}
         </section>
 
@@ -159,7 +161,7 @@ export function TokenResult({ report }: { report: TokenReport }) {
               {t && <CapabilityRow label="Block selling or sending" value={tri(t.nonTransferable)} flagged={flagged.has('non_transferable')} />}
             </ul>
             <SourceNote sources={[controlSource]} extra={!f.sources.rpc ? 'Solana controls unavailable.' : undefined} />
-            <a className="sl-linkbtn" href={solscan} rel="noreferrer">Open mint on Solscan</a>
+            <ExternalLink className="sl-linkbtn" href={solscan}>Open mint on Solscan</ExternalLink>
           </div>
         </section>
 
@@ -185,7 +187,7 @@ export function TokenResult({ report }: { report: TokenReport }) {
           {pool && (
             <section className="sl-panel sl-activity" aria-labelledby="trading-activity">
               <div className="sl-panel-head">
-                <h2 id="trading-activity">Trading activity</h2>
+                <h2 id="trading-activity" className="sl-panel-title"><ActivityIcon />Trading activity</h2>
                 <span className="sl-caveat">{pool.name || 'Reference pool'}</span>
               </div>
               <div className="sl-panel-body">
@@ -209,7 +211,7 @@ export function TokenResult({ report }: { report: TokenReport }) {
           )}
 
           <section className="sl-panel">
-            <div className="sl-panel-head"><h2>Who holds it</h2></div>
+            <div className="sl-panel-head"><h2 className="sl-panel-title"><UsersIcon />Who holds it</h2></div>
             <div className="sl-panel-body">
               {showHolders && distribution ? (
                 <HolderBar distribution={distribution} holdersCount={profile?.holdersCount ?? null} listed={listed} />

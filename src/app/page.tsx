@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { AddressCheck } from '@/components/AddressCheck';
+import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { Examples } from '@/components/Examples';
 import { LISTED_CAVEAT } from '@/components/ChoiceList';
 import { HomeComparison } from '@/components/HomeComparison';
+import { ArrowRightIcon } from '@/components/icons';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
 import { formatUsd, tokenInitial } from '@/lib/format';
@@ -54,7 +56,7 @@ export default async function Home() {
           <div className="sl-home-proof-copy">
             <h2 className="sl-h2" id="home-proof-title">Same ticker.<br /><span>Different token.</span></h2>
             <p>Anyone can reuse a ticker. Compare the full address to check which Solana token you were sent.</p>
-            <Link className="sl-linkbtn" href={`/t/${BONK_EXAMPLE}`}>Open the BONK example report</Link>
+            <Link className="sl-linkbtn" href={`/t/${BONK_EXAMPLE}`}>Open the BONK example report<ArrowRightIcon /></Link>
           </div>
           <HomeComparison>
             <AddressCheck address={BONK_EXAMPLE} listedMint={BONK_LISTED} listedName="Bonk" ticker="BONK" example />
@@ -129,7 +131,7 @@ export default async function Home() {
         <section id="faq" className="sl-section sl-faq">
           <h2 className="sl-h2">Questions</h2>
           {FAQ.map(([q, a], i) => (
-            <details key={q} open={i === 0}><summary>{q}</summary><p className="sl-muted">{a}</p></details>
+            <details key={q} open={i === 0}><DisclosureSummary>{q}</DisclosureSummary><p className="sl-muted">{a}</p></details>
           ))}
         </section>
       </main>
