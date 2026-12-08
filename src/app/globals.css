@@ -167,6 +167,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-row b svg { width: 18px; height: 18px; }
 .sl-row[data-sev="warning"] b { color: var(--warning); }
 .sl-row[data-sev="ok"] b { color: var(--ok); }
+.sl-activity dd { margin: 0; font-weight: 500; text-align: end; font-variant-numeric: tabular-nums; }
 
 /* Holders: neutral greys */
 .sl-holders { display: grid; gap: 10px; }

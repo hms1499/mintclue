@@ -213,3 +213,47 @@ describe('profile and series', () => {
     expect(r.series?.days).toBeLessThanOrEqual(30);
   });
 });
+
+describe('reference pool trading activity', () => {
+  test('reads pool activity from the existing token response with the same verdict', async () => {
+    const data = fixture('cg-data-trump');
+    const id = data.data.relationships.top_pools.data[0].id;
+    const pool = data.included.find((p: { id: string }) => p.id === id);
+    pool.attributes.last_trade_timestamp = '1796659200';
+    const fetchMock = serveFixtures((p) => (p.endsWith(MINTS.trump) ? body(data) : undefined));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.pool).toMatchObject({ name: 'TRUMP / USDC', volumeUsd24h: 1916573.60333032, sells24h: 3167, lastTradeAt: 1796659200000 });
+    expect(r.verdict?.level).toBe('ok');
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname).sort()).toEqual([
+      '/',
+      '/api/v3/coins/bitcoin/market_chart',
+      `/api/v3/onchain/networks/solana/pools/${pool.attributes.address}/ohlcv/day`,
+      `/api/v3/onchain/networks/solana/tokens/${MINTS.trump}`,
+      `/api/v3/onchain/networks/solana/tokens/${MINTS.trump}/info`,
+      '/api/v3/search',
+      '/api/v3/simple/price',
+    ].sort());
+  });
+
+  test.each([
+    { volume: '0', sells: 0, expected: { volumeUsd24h: 0, sells24h: 0 } },
+    { volume: ' ', sells: undefined, expected: { volumeUsd24h: null, sells24h: null } },
+  ])('distinguishes reported zero from missing activity', async ({ volume, sells, expected }) => {
+    const data = fixture('cg-data-trump');
+    const id = data.data.relationships.top_pools.data[0].id;
+    const pool = data.included.find((p: { id: string }) => p.id === id);
+    pool.attributes.volume_usd.h24 = volume;
+    pool.attributes.transactions.h24.sells = sells;
+    data.data.attributes.last_trade_timestamp = '1796659200';
+    serveFixtures((p) => (p.endsWith(MINTS.trump) ? body(data) : undefined));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.pool).toMatchObject({ ...expected, lastTradeAt: null });
+    expect(r.verdict?.level).toBe('ok');
+  });
+
+  test('keeps pool volume when the requested mint is the quote asset', async () => {
+    serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.usdc);
+    expect(r.pool).toMatchObject({ name: 'ACR / USDC', volumeUsd24h: 3141496.40189502, sells24h: null });
+  });
+});

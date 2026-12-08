@@ -87,15 +87,29 @@ function referencePool(mint: string, refs: { id: string }[], included: IncludedP
     const pool = included.find((item) => item.id === ref.id && item.type === 'pool');
     if (!pool) continue;
     const { attributes: a, relationships: r } = pool;
-    if (r?.base_token?.data?.id !== tokenId && r?.quote_token?.data?.id !== tokenId) continue;
+    const baseId = r?.base_token?.data?.id;
+    const quoteId = r?.quote_token?.data?.id;
+    if (baseId !== tokenId && quoteId !== tokenId) continue;
     if (!a.address) continue;
     const createdAt = Date.parse(a.pool_created_at);
+    const rawVolume = a.volume_usd?.h24;
+    const volume = typeof rawVolume === 'number' || (typeof rawVolume === 'string' && rawVolume.trim()) ? num(rawVolume) : null;
+    // GeckoTerminal labels sells from the pool's base-token perspective.
+    const sells = baseId === tokenId && quoteId && quoteId !== tokenId ? a.transactions?.h24?.sells : undefined;
+    const rawTradeTime = a.last_trade_timestamp;
+    const tradeSeconds = typeof rawTradeTime === 'string' || typeof rawTradeTime === 'number' ? num(rawTradeTime) : null;
+    const lastTradeAt = tradeSeconds !== null && tradeSeconds > 0 && Number.isInteger(tradeSeconds)
+      ? new Date(tradeSeconds * 1000).getTime()
+      : NaN;
     return {
       address: a.address,
       name: a.name ?? a.pool_name ?? '',
       createdAt: Number.isFinite(createdAt) ? createdAt : null,
       reserveUsd: num(a.reserve_in_usd),
       priceChange24h: num(a.price_change_percentage?.h24),
+      volumeUsd24h: volume !== null && volume >= 0 ? volume : null,
+      sells24h: Number.isSafeInteger(sells) && sells >= 0 ? sells : null,
+      lastTradeAt: Number.isFinite(lastTradeAt) ? lastTradeAt : null,
     };
   }
   return null;

@@ -92,6 +92,9 @@ export type PoolSummary = {
   createdAt: number | null;
   reserveUsd: number | null;
   priceChange24h: number | null;
+  volumeUsd24h: number | null;
+  sells24h: number | null;
+  lastTradeAt: number | null;
 };
 
 /** Normalized `/onchain/networks/solana/tokens/{mint}?include=top_pools`. */

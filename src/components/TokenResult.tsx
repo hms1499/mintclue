@@ -45,6 +45,9 @@ function CapabilityRow({ label, value, flagged }: { label: string; value: Tri; f
 
 const tri = (b: boolean): Tri => (b ? 'yes' : 'no');
 const poolDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const tradeTime = new Intl.DateTimeFormat('en', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC',
+});
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -175,6 +178,32 @@ export function TokenResult({ report }: { report: TokenReport }) {
               <div className="sl-panel-head"><h2>Good to know</h2></div>
               <div className="sl-panel-body">
                 <ul className="sl-reasons">{notes.map((r) => <ReasonItem key={r.code} r={r} sameNameMint={f.sameNameAs?.mint ?? null} />)}</ul>
+              </div>
+            </section>
+          )}
+
+          {pool && (
+            <section className="sl-panel sl-activity" aria-labelledby="trading-activity">
+              <div className="sl-panel-head">
+                <h2 id="trading-activity">Trading activity</h2>
+                <span className="sl-caveat">{pool.name || 'Reference pool'}</span>
+              </div>
+              <div className="sl-panel-body">
+                <dl className="sl-rows">
+                  <div className="sl-row">
+                    <dt>24h pool volume (USD)</dt>
+                    <dd>{pool.volumeUsd24h !== null ? formatUsd(pool.volumeUsd24h) : 'Unavailable'}</dd>
+                  </div>
+                  {pool.sells24h !== null && <div className="sl-row">
+                    <dt>Token sells in 24h</dt>
+                    <dd>{pool.sells24h.toLocaleString('en-US')}</dd>
+                  </div>}
+                  <div className="sl-row">
+                    <dt>Last pool trade</dt>
+                    <dd>{pool.lastTradeAt !== null ? <time dateTime={new Date(pool.lastTradeAt).toISOString()}>{tradeTime.format(pool.lastTradeAt)} UTC</time> : 'Unavailable'}</dd>
+                  </div>
+                </dl>
+                <SourceNote sources={[f.sources.data]} />
               </div>
             </section>
           )}
