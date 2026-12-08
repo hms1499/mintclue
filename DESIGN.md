@@ -383,6 +383,8 @@ In the result frame, the verdict and primary finding form an 8 px group. Full ad
 
 On home, a 720 px centered column holds the headline, search, and example links. An archival paper image with faint sage and periwinkle corners sits behind this area and fades into the page paper. The BONK comparison precedes pool discovery. The supporting sections use a 1120 px frame with 24 px gutters, then stack within 16 px gutters on phones. Home example links have 44 px touch targets.
 
+The hero paper fades into its full opacity over 500 ms while search stays ready to use. On home, the BONK example reveals the two address underlines in order, 170 ms apart, the first time most of the card is in view. Reduced motion shows the paper and both underlines immediately. Search and example buttons use a colour change when pressed.
+
 Rhythm: 36 px top padding on result pages, 64 px between home sections (48 px mobile), and 64–120 px of space around home search. Under 860 px the large search tightens to a 14 px left inset, a 16 px input and an 18 px-padded button. Inside cards, 16–20 px padding and 11–12 px row padding. Stat strips use `repeat(auto-fit, minmax(150px, 1fr))`, two columns on mobile.
 
 ## Elevation & Depth

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { AddressCheck } from '@/components/AddressCheck';
 import { Examples } from '@/components/Examples';
 import { LISTED_CAVEAT } from '@/components/ChoiceList';
+import { HomeComparison } from '@/components/HomeComparison';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
 import { formatUsd, tokenInitial } from '@/lib/format';
@@ -55,7 +56,9 @@ export default async function Home() {
             <p>Anyone can reuse a ticker. Compare the full address to check which Solana token you were sent.</p>
             <Link className="sl-linkbtn" href={`/t/${BONK_EXAMPLE}`}>Open the BONK example report</Link>
           </div>
-          <AddressCheck address={BONK_EXAMPLE} listedMint={BONK_LISTED} listedName="Bonk" ticker="BONK" example />
+          <HomeComparison>
+            <AddressCheck address={BONK_EXAMPLE} listedMint={BONK_LISTED} listedName="Bonk" ticker="BONK" example />
+          </HomeComparison>
         </section>
 
         {feed && (feed.newPoolTokens > 0 || feed.trendingTotal > 0) && (
