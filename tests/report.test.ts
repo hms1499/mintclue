@@ -219,12 +219,16 @@ describe('reference pool trading activity', () => {
     const data = fixture('cg-data-trump');
     const id = data.data.relationships.top_pools.data[0].id;
     const pool = data.included.find((p: { id: string }) => p.id === id);
+    data.data.attributes.last_trade_timestamp = '1796659100';
     pool.attributes.last_trade_timestamp = '1796659200';
     const fetchMock = serveFixtures((p) => (p.endsWith(MINTS.trump) ? body(data) : undefined));
     const r = await (await load()).buildTokenReport(MINTS.trump);
-    expect(r.pool).toMatchObject({ name: 'TRUMP / USDC', volumeUsd24h: 1916573.60333032, sells24h: 3167, lastTradeAt: 1796659200000 });
+    expect(r.pool).toMatchObject({ address: pool.attributes.address, name: 'TRUMP / USDC', volumeUsd24h: 1916573.60333032, sells24h: 3167, lastTradeAt: 1796659200000 });
     expect(r.verdict?.level).toBe('ok');
-    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname).sort()).toEqual([
+    const requests = fetchMock.mock.calls.map(([url]) => new URL(String(url)));
+    const tokenRequest = requests.find((url) => url.pathname.endsWith(`/tokens/${MINTS.trump}`));
+    expect(tokenRequest?.search).toBe('?include=top_pools&include_inactive_source=true');
+    expect(requests.map((url) => url.pathname).sort()).toEqual([
       '/',
       '/api/v3/coins/bitcoin/market_chart',
       `/api/v3/onchain/networks/solana/pools/${pool.attributes.address}/ohlcv/day`,

@@ -118,7 +118,7 @@ function referencePool(mint: string, refs: { id: string }[], included: IncludedP
 export function tokenData(mint: string): Promise<Cached<TokenData | null>> {
   return cgGet<{ data: { attributes: Attrs; relationships?: Attrs }; included?: IncludedPool[] }>(
     `${NET}/tokens/${mint}`,
-    { include: 'top_pools' },
+    { include: 'top_pools', include_inactive_source: 'true' },
     60,
   ).then((c) =>
     map(c, ({ data: { attributes: a, relationships }, included = [] }) => {
