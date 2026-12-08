@@ -12,13 +12,13 @@ Global crypto newcomers who were sent a Solana token (on X, Telegram, Discord, o
 
 ## Product Purpose
 
-Second Look is a plain-language second opinion on any Solana token. Paste what you received and get a verdict (OK, Caution or Warning) with the reasons and the numbers behind them. It also scans a wallet read-only and flags airdropped spam and lookalikes.
+MintClue is a plain-language second opinion on any Solana token. Paste what you received and get a verdict (OK, Caution or Warning) with the reasons and the numbers behind them. It also scans a wallet read-only and flags airdropped spam and lookalikes.
 
 Success: real people use it during the test week (page views, "Was this helpful?" answers, logged unmatched queries); a judge can run it end to end from the README; someone new to crypto can use it without help. Built for the Long Tail: CoinGecko API Hackathon on Solana, Consumer Apps track (deadline 2026-12-15).
 
 ## Positioning
 
-1. **No stake in the trade.** No trade, swap or referral link anywhere. Second Look gains nothing if you buy, which competitors with a Swap button next to their safety data cannot truthfully say.
+1. **No stake in the trade.** No trade, swap or referral link anywhere. MintClue gains nothing if you buy, which competitors with a Swap button next to their safety data cannot truthfully say.
 2. **Context over alarm.** Deterministic rules differ for listed and unlisted tokens. Concentrated holders on a listed token are explained (usually team, treasury or exchange wallets), not flagged as danger.
 3. **Lookalike check, shown not told.** When a token shares a name with a listed one, the two addresses sit one above the other with the differing characters marked. This is meant to be the product's most memorable element.
 4. **No dead ends.** Any input gets a clear answer: tickers, pump.fun / Jupiter / DexScreener links, wallet addresses, transactions, other-chain addresses.
@@ -44,7 +44,7 @@ Someone opens a link or a token address they were just sent, often on a phone, a
 
 ## Brand Commitments
 
-Name: **Second Look**. UI copy in English, plain words, no jargon, short sentences.
+Name: **MintClue**. UI copy in English, plain words, no jargon, short sentences.
 
 ## Evidence on Hand
 

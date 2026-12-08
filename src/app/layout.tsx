@@ -7,7 +7,7 @@ const sans = Geist({ variable: "--font-geist", subsets: ["latin"], weight: ["400
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "Second Look",
+  title: "MintClue — Solana Token Check",
   description: "Paste a token you were sent. See what it is, what its creator can still do, and how it did next to Bitcoin.",
 };
 export const viewport: Viewport = { themeColor: "#F7F6F2" };

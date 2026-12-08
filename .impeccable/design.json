@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-07T14:13:11+00:00",
-  "title": "Design System: Second Look",
+  "title": "Design System: MintClue",
   "extensions": {
     "colorMeta": {
       "paper": {
@@ -373,8 +373,8 @@
     {
       "name": "Top Bar",
       "kind": "nav",
-      "description": "Light bar on paper with the two-square mark, muted nav links and the search.",
-      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 20 20\" width=\"22\" height=\"22\" fill=\"none\" stroke-width=\"1.5\"><rect x=\"2\" y=\"2\" width=\"11\" height=\"11\" stroke=\"#1F1D2B\"/><rect x=\"7\" y=\"7\" width=\"11\" height=\"11\" stroke=\"#5A3FD0\"/></svg>Second Look</a><nav class=\"ds-nav\"><a href=\"#\">How it works</a><a href=\"#\">Questions</a></nav></header>",
+      "description": "Light bar on paper with the two-ring mark, muted nav links and the search.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 20 20\" width=\"22\" height=\"22\" fill=\"none\" stroke-width=\"1.65\" aria-hidden=\"true\"><circle cx=\"7.4\" cy=\"7.4\" r=\"5.65\" stroke=\"#1F1D2B\"/><circle cx=\"12.6\" cy=\"12.6\" r=\"5.65\" stroke=\"#5A3FD0\"/></svg>MintClue</a><nav class=\"ds-nav\"><a href=\"#\">How it works</a><a href=\"#\">Questions</a></nav></header>",
       "css": ".ds-topbar { font-family: var(--font-sans); display: flex; align-items: center; gap: 12px 32px; min-height: 64px; padding: 10px 24px; background: var(--paper); border-bottom: 1px solid var(--line); } .ds-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; } .ds-nav { display: flex; gap: 22px; font-size: 15px; } .ds-nav a { color: var(--ink-muted); text-decoration: none; } .ds-nav a:hover { color: var(--ink); } .ds-nav a:focus-visible, .ds-brand:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }"
     },
     {
@@ -435,7 +435,7 @@
   ],
   "narrative": {
     "northStar": "The Blueprint",
-    "overview": "Second Look reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame with small square corner ticks around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.\n\nDensity is moderate: one dominant reading frame on the left, a column of narrow fact cards on the right, generous paper between them. Type is Geist at two weights, so hierarchy comes from size and from the ink/muted pair, not from boldness. Colour carries meaning only: violet points (links, focus, selection), and the three verdict colours appear only on their own tints, always with a word and a shape.",
+    "overview": "MintClue reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame with small square corner ticks around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.\n\nDensity is moderate: one dominant reading frame on the left, a column of narrow fact cards on the right, generous paper between them. Type is Geist at two weights, so hierarchy comes from size and from the ink/muted pair, not from boldness. Colour carries meaning only: violet points (links, focus, selection), and the three verdict colours appear only on their own tints, always with a word and a shape.",
     "keyCharacteristics": [
       "Paper ground (#F7F6F2) with white hairline cards; no shadows anywhere.",
       "Dashed frame with 7 px square corner ticks marks the primary reading surface.",
@@ -493,7 +493,7 @@
       "**Do** set addresses and tickers in Geist Mono, and put a 12 px mono source line under every figure.",
       "**Do** carry hierarchy with two-tone headings: the second clause in graphite, inline on the hero, as a 0.6em block under page headings.",
       "**Do** divide grouped cells with 1 px hairlines over #E4E2DA.",
-      "**Do** keep surfaces square and controls at 3 px; round only token logos.",
+      "**Do** keep surfaces square and controls at 3 px. Reserve circles for the brand mark and token logos.",
       "**Do** use the dashed, corner-ticked frame for the one thing a page is examining."
     ],
     "donts": [

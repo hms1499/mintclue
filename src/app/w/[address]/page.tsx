@@ -14,7 +14,7 @@ import { classifyAccount } from '@/lib/solana';
 import { buildWalletReport, type Holding } from '@/lib/wallet';
 
 // A wallet address is sensitive: never indexed, no share image.
-export const metadata: Metadata = { title: 'Wallet — Second Look', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Wallet — MintClue', robots: { index: false, follow: false } };
 
 function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
   return (

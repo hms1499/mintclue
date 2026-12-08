@@ -2,13 +2,14 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isAddress } from '@solana/kit';
 import { ImageResponse } from 'next/og';
+import { BrandMark } from '@/components/icons';
 import { shortText } from '@/lib/format';
 import { buildTokenReport } from '@/lib/report';
 import { readAccount } from '@/lib/solana';
 import { VERDICT_LABEL } from '@/lib/summary';
 import { pct } from '@/lib/whatif';
 
-export const alt = 'Second Look token check';
+export const alt = 'MintClue token check';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const revalidate = 60;
@@ -49,16 +50,6 @@ function Shape({ level, color }: { level: keyof typeof LEVEL; color: string }) {
   );
 }
 
-/** The brand mark: two overlapping squares. */
-function Mark() {
-  return (
-    <div style={{ display: 'flex', position: 'relative', width: 34, height: 34 }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: 22, height: 22, border: '3px solid #1F1D2B' }} />
-      <div style={{ position: 'absolute', left: 11, top: 11, width: 22, height: 22, border: '3px solid #5A3FD0' }} />
-    </div>
-  );
-}
-
 export default async function Image({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
   const [r, [regular, medium, mono]] = await Promise.all([data(mint), fonts]);
@@ -80,7 +71,7 @@ export default async function Image({ params }: { params: Promise<{ mint: string
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 56, background: '#F7F6F2', color: '#1F1D2B', fontFamily: 'Geist' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 34, fontWeight: 500 }}><Mark />Second Look</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 34, fontWeight: 500 }}><BrandMark size={34} />MintClue</div>
         <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', border: '2px dashed #CFCCC2', padding: '40px 44px', gap: 22 }}>
           <div style={{ position: 'absolute', left: -7, top: -7, width: 12, height: 12, background: '#F7F6F2', border: '2px solid #A8A498' }} />
           <div style={{ position: 'absolute', right: -7, top: -7, width: 12, height: 12, background: '#F7F6F2', border: '2px solid #A8A498' }} />

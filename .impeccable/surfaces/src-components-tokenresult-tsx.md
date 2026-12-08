@@ -5,7 +5,7 @@ primary_target: "src/components/TokenResult.tsx"
 related_targets: ["src/app/page.tsx","src/app/w/[address]/page.tsx","src/app/check/page.tsx","src/app/not-found.tsx","src/app/error.tsx","src/app/t/[mint]/opengraph-image.tsx"]
 ---
 
-# Second Look: every page (home, check, token result, wallet, 404, error, OG image)
+# MintClue: every page (home, check, token result, wallet, 404, error, OG image)
 
 Scope: whole-site restyle into the Blueprint world, replacing Banknote Check. Mode: Operate. Audience: crypto newcomers on a phone and judges on desktop, weighted equally (390 px and 1440 px). Layout, content and behavior from the Banknote build stay; only the world changes.
 
@@ -17,7 +17,7 @@ OWN-WORLD: Paper ground #F7F6F2, white cards #FFFFFF, ink #1F1D2B with a muted s
 
 STORY: Paste what you got, read the verdict and the one-sentence finding, compare the two addresses when a ticker is copied, read why, check who holds it and how it did next to Bitcoin. Nothing to buy.
 
-FIRST VIEWPORT: Light top bar with the two-square mark and navigation. Result: left two-thirds the dashed, corner-ticked frame holding name, verdict tag, finding, the address comparison (pasted address on the warning tint, differing characters underlined) and a four-figure hairline strip; right third white hairline cards Why, Good to know, Who holds it, Next to Bitcoin. Home: a centered headline and wide search with quick examples on a softly colored drafting-paper backdrop. The BONK comparison introduces the lookalike check before live pool discovery.
+FIRST VIEWPORT: Light top bar with the two-ring mark and navigation. Result: left two-thirds the dashed, corner-ticked frame holding name, verdict tag, finding, the address comparison (pasted address on the warning tint, differing characters underlined) and a four-figure hairline strip; right third white hairline cards Why, Good to know, Who holds it, Next to Bitcoin. Home: a centered headline and wide search with quick examples on a softly colored drafting-paper backdrop. The BONK comparison introduces the lookalike check before live pool discovery.
 
 FORM: Blueprint, from the user's design canvas https://claude.ai/artifact/CFUJGsNDzRFwdmi6tSUUAz. seed: none (pinned) "Chuyển code sang Blueprint". Signature move: the address comparison drawn as two ruled lines with the differing characters marked. Eyebrow labels from the canvas are dropped (craft-floor ban); two-tone headings carry the hierarchy instead.
 

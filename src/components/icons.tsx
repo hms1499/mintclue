@@ -1,6 +1,13 @@
 // Inline icons from the design system: 20px grid, 1.5px stroke, currentColor.
 const p = { viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true } as const;
 
+export const BrandMark = ({ size = 22 }: { size?: number }) => (
+  <svg {...p} width={size} height={size} strokeWidth="1.65">
+    <circle cx="7.4" cy="7.4" r="5.65" stroke="#1F1D2B" />
+    <circle cx="12.6" cy="12.6" r="5.65" stroke="#5A3FD0" />
+  </svg>
+);
+
 export const OkIcon = () => (
   <svg {...p}><circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.5" /><path d="M6.5 10.2l2.3 2.3 4.7-4.9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );

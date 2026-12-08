@@ -16,11 +16,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-# Second Look: guide for every coding agent
+# MintClue: guide for every coding agent
 
 This file is the single source of instructions for all agents (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and others). Tool-specific files (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) only point here; put shared rules in this file, never in theirs. `next dev` rewrites only the marked blocks above; everything outside them is safe to edit. Commit the marked blocks when they change instead of reverting them.
 
-Second Look is a plain-language second opinion on any Solana token (Next.js App Router, TypeScript, Vitest). Read the context before changing behaviour or UI:
+MintClue is a plain-language second opinion on any Solana token (Next.js App Router, TypeScript, Vitest). Read the context before changing behaviour or UI:
 
 - `PRODUCT.md`: users, purpose, positioning, constraints.
 - `DESIGN.md` (with `.impeccable/design.json`): the Blueprint design system. UI must follow it.

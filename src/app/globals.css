@@ -1,4 +1,4 @@
-/* Second Look: Blueprint. Paper ground, hairline cells, dashed frames with corner ticks, two-tone headings. */
+/* MintClue: Blueprint. Paper ground, hairline cells, dashed frames with corner ticks, two-tone headings. */
 :root {
   --paper: #F7F6F2;
   --card: #FFFFFF;
@@ -46,8 +46,6 @@ html, body { margin: 0; background: var(--paper); }
 .sl-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; min-height: 64px; padding: 10px max(24px, calc((100% - 1232px) / 2)); background: var(--paper); border-bottom: 1px solid var(--line); }
 .sl-page:has(> .sl-home) > .sl-topbar { justify-content: space-between; padding-inline: max(24px, calc((100% - 1072px) / 2)); }
 .sl-root .sl-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; font-size: 18px; line-height: 24px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.sl-seal { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.5; }
-.sl-seal .sl-seal-second { stroke: var(--violet); }
 .sl-nav { display: flex; gap: 22px; font-size: 15px; }
 .sl-root .sl-nav a { color: var(--ink-muted); text-decoration: none; }
 .sl-root .sl-nav a:hover { color: var(--ink); }

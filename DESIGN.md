@@ -1,5 +1,5 @@
 ---
-name: Second Look
+name: MintClue
 description: A second opinion on a Solana token, drawn like a blueprint.
 colors:
   paper: "#F7F6F2"
@@ -297,13 +297,13 @@ components:
     size: "56px"
 ---
 
-# Design System: Second Look
+# Design System: MintClue
 
 ## Overview
 
 **Creative North Star: "The Blueprint"**
 
-Second Look reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame with small square corner ticks around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.
+MintClue reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame with small square corner ticks around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.
 
 Density is moderate: one dominant reading frame on the left, a column of narrow fact cards on the right, generous paper between them. Type is Geist at two weights, so hierarchy comes from size and from the ink/muted pair, not from boldness. Colour carries meaning only: violet points (links, focus, selection), and the three verdict colours appear only on their own tints, always with a word and a shape.
 
@@ -321,7 +321,7 @@ Density is moderate: one dominant reading frame on the left, a column of narrow 
 A warm off-white paper with a cool near-black ink, one violet pointer, and three verdict colours that never appear without their tint.
 
 ### Primary
-- **Drafting Violet** (#5A3FD0): Links, the 2 px focus ring, text selection, the caret, and the second square of the brand mark. Nothing else.
+- **Drafting Violet** (#5A3FD0): Links, the 2 px focus ring, text selection, the caret, and the violet ring of the brand mark. Nothing else.
 - **Pressed Violet** (#3F2A9E): Link hover.
 
 ### Neutral
@@ -394,7 +394,7 @@ Flat. There are no shadows. Depth is tonal: paper ground, white cards on a 1 px 
 
 ## Shapes
 
-Surfaces are square (0 px): the frame, cards, stat cells, verdict tags, address lines, notices. Controls (buttons, search field, chips) take a 3 px radius. Token logos are the only circles (50%). The brand mark is two overlapping outlined squares, ink and violet.
+Surfaces are square (0 px): the frame, cards, stat cells, verdict tags, address lines, notices. Controls (buttons, search field, chips) take a 3 px radius. Token logos are circles (50%). The brand mark uses two overlapping rings in ink and violet.
 
 Addresses are ruled, not boxed: a 1 px baseline under the line (strong hairline when listed, warning red when pasted). Disclosures use one drawn chevron, two 1.5 px graphite strokes on a 7 px square, rotated from pointing right to pointing down when open.
 
@@ -427,7 +427,7 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on
 - **Search:** White, strong hairline, 3 px radius, 44 px (60 px large on home, 18 px input; 16 px on phones), embedded primary button. Focus draws a 2 px violet outline 2 px out. Error turns the border warning red and the hint below it red.
 
 ### Navigation
-- Light top bar on paper, 64 px min, hairline below. Brand mark plus "Second Look" at 18 px medium; nav links 15 px muted, ink on hover; search fills the right. Under 860 px the search wraps to its own row.
+- Light top bar on paper, 64 px min, hairline below. Brand mark plus "MintClue" at 18 px medium; nav links 15 px muted, ink on hover; search fills the right. Under 860 px the search wraps to its own row.
 
 ### Rows and lists
 - One fact per row, 11 px vertical padding, hairline between rows. Token list rows: 36 px logo, name and muted line, verdict at the end; hover to paper.
@@ -449,7 +449,7 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on
 - **Do** set addresses and tickers in Geist Mono, and put a 12 px mono source line under every figure.
 - **Do** carry hierarchy with two-tone headings: the second clause in graphite, inline on the hero, as a 0.6em block under page headings.
 - **Do** divide grouped cells with 1 px hairlines over #E4E2DA.
-- **Do** keep surfaces square and controls at 3 px; round only token logos.
+- **Do** keep surfaces square and controls at 3 px. Reserve circles for the brand mark and token logos.
 - **Do** use the dashed, corner-ticked frame for the one thing a page is examining.
 
 ### Don't:

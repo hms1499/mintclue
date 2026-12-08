@@ -10,10 +10,10 @@ import { checkRate } from '@/lib/ratelimit';
 import { resolveQuery } from '@/lib/resolve';
 import type { Resolution } from '@/lib/types';
 
-export const metadata: Metadata = { title: 'Check a token — Second Look', robots: { index: false } };
+export const metadata: Metadata = { title: 'Check a token — MintClue', robots: { index: false } };
 
 type Explain = Extract<Resolution, { type: 'explain' }>;
-const ONLY_SOLANA = 'Second Look only checks Solana tokens.';
+const ONLY_SOLANA = 'MintClue only checks Solana tokens.';
 
 function explain(r: Explain, q: string): { title: string; body: string; tone?: 'busy' | 'warning'; inputError?: boolean } {
   switch (r.code) {
@@ -34,7 +34,7 @@ function explain(r: Explain, q: string): { title: string; body: string; tone?: '
     case 'unknown_link':
       return { title: `We don't open links from ${r.detail}`, body: "Never connect your wallet to a site someone sent you. Paste the token's address instead.", tone: 'warning' };
     case 'nft':
-      return { title: 'This is an NFT', body: 'Second Look checks tokens, not NFTs.' };
+      return { title: 'This is an NFT', body: 'MintClue checks tokens, not NFTs.' };
     case 'no_match':
       return { title: `No token found for “${q}”`, body: 'Check the spelling, or paste the token address or the link you were sent.' };
     case 'non_solana_coin':
