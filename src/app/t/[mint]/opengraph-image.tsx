@@ -13,11 +13,12 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const revalidate = 60;
 
+// `line`: the tag's hairline, the verdict hue at 28% over its tint (the site's color-mix, precomputed for the image renderer).
 const LEVEL = {
-  ok: { color: '#24734A', tint: '#E3F1E8' },
-  caution: { color: '#8A5A00', tint: '#F8EDD5' },
-  warning: { color: '#B4261E', tint: '#F9E3E0' },
-  incomplete: { color: '#6A6876', tint: '#F7F6F2' },
+  ok: { color: '#24734A', tint: '#E3F1E8', line: '#AECEBC' },
+  caution: { color: '#8A5A00', tint: '#F8EDD5', line: '#D9C499' },
+  warning: { color: '#B4261E', tint: '#F9E3E0', line: '#E6AEAA' },
+  incomplete: { color: '#6A6876', tint: '#F7F6F2', line: '#CFCCC2' },
 } as const;
 
 // Self-hosted (OFL) so the share image speaks in the site's own faces.
@@ -42,15 +43,15 @@ function Ends({ a, color }: { a: string; color: string }) {
   return <span style={{ display: 'flex' }}><span style={u}>{a.slice(0, 4)}</span>…<span style={u}>{a.slice(-4)}</span></span>;
 }
 
-/** The verdict shapes from the site's icon set, drawn at share-image size. */
+/** The solid verdict shapes from the site's icon set, drawn at share-image size. */
 function Shape({ level, color }: { level: keyof typeof LEVEL; color: string }) {
-  const stroke = { stroke: color, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  const knock = { stroke: '#fff', strokeWidth: 1.9, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
     <svg width="30" height="30" viewBox="0 0 20 20">
-      {level === 'ok' && <><circle cx="10" cy="10" r="8.25" {...stroke} /><path d="M6.5 10.2l2.3 2.3 4.7-4.9" {...stroke} /></>}
-      {level === 'caution' && <><path d="M10 1.8l8.2 8.2-8.2 8.2L1.8 10z" {...stroke} /><path d="M10 6v4.8" {...stroke} /><circle cx="10" cy="13.6" r="1.05" fill={color} /></>}
-      {level === 'warning' && <><path d="M10 2.2l8.3 14.6H1.7z" {...stroke} /><path d="M10 7.4v4.4" {...stroke} /><circle cx="10" cy="14.3" r="1.05" fill={color} /></>}
-      {level === 'incomplete' && <><circle cx="10" cy="10" r="8.25" {...stroke} /><path d="M10 9v5" {...stroke} /><circle cx="10" cy="6" r="1.05" fill={color} /></>}
+      {level === 'ok' && <><circle cx="10" cy="10" r="9" fill={color} /><path d="M6.3 10.3l2.4 2.4 5-5.1" {...knock} /></>}
+      {level === 'caution' && <><path d="M10 .9l9.1 9.1-9.1 9.1L.9 10z" fill={color} /><path d="M10 5.9v4.6" {...knock} /><circle cx="10" cy="13.7" r="1.1" fill="#fff" /></>}
+      {level === 'warning' && <><path d="M10 1.4l9.2 16.2H.8z" fill={color} /><path d="M10 7.3v4.4" {...knock} /><circle cx="10" cy="14.6" r="1.1" fill="#fff" /></>}
+      {level === 'incomplete' && <><circle cx="10" cy="10" r="9" fill={color} /><path d="M10 9v5" {...knock} /><circle cx="10" cy="6.2" r="1.1" fill="#fff" /></>}
     </svg>
   );
 }
@@ -86,7 +87,7 @@ export default async function Image({ params }: { params: Promise<{ mint: string
             {name !== symbol && <span style={{ fontFamily: 'Geist Mono', fontSize: 24, color: '#6A6876' }}>{ticker}</span>}
           </div>
           <div style={{ display: 'flex' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 30, fontWeight: 500, color: v.color, background: v.tint, padding: '6px 20px 6px 14px' }}><Shape level={level} color={v.color} />{VERDICT_LABEL[level]}</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 30, fontWeight: 500, color: v.color, background: v.tint, border: `2px solid ${v.line}`, padding: '6px 20px 6px 14px' }}><Shape level={level} color={v.color} />{VERDICT_LABEL[level]}</span>
           </div>
           <div style={{ display: 'flex', fontSize: 38, lineHeight: 1.22, fontWeight: 500, letterSpacing: -1 }}>{r?.finding ?? 'Open the full report to check this address.'}</div>
           {listedMint ? (

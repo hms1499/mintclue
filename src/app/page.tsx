@@ -3,7 +3,8 @@ import { AddressCheck } from '@/components/AddressCheck';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { ChipLogo, Examples } from '@/components/Examples';
 import { HomeComparison } from '@/components/HomeComparison';
-import { ArrowRightIcon, CautionIcon, OkIcon, WarningIcon } from '@/components/icons';
+import { ArrowRightIcon, CautionSolid, OkSolid, WarningSolid } from '@/components/icons';
+import { VerdictBadge } from '@/components/VerdictBadge';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
 import { TokenStrip } from '@/components/TokenStrip';
@@ -58,7 +59,7 @@ export default async function Home() {
             )}{' '}
             and get a plain answer
             <span className="sl-cluster sl-cluster-verdicts" aria-hidden>
-              <i data-level="ok"><OkIcon /></i><i data-level="caution"><CautionIcon /></i><i data-level="warning"><WarningIcon /></i>
+              <i data-level="ok"><OkSolid /></i><i data-level="caution"><CautionSolid /></i><i data-level="warning"><WarningSolid /></i>
             </span>{' '}
             before you trust it.
           </p>
@@ -71,7 +72,7 @@ export default async function Home() {
               <h3>Check any token</h3>
               <p>Paste an address, a ticker or a link. Get No red flags found, Caution or Warning, and the reason in one sentence.</p>
               <span className="sl-bento-sample" aria-hidden>
-                <span className="sl-verdict" data-level="warning"><WarningIcon />Warning</span>
+                <VerdictBadge level="warning" />
                 <span className="sl-bento-finding">This is not the Bonk listed on CoinGecko.</span>
                 <span className="sl-source">CoinGecko search and coin list.</span>
               </span>

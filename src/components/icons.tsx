@@ -58,4 +58,21 @@ export const WalletIcon = () => (
   <svg {...outline}><path d="M17 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2m-3-4h3v4h-3a2 2 0 0 1 0-4Z" /><circle cx="14" cy="10" r="0.5" stroke="none" fill="currentColor" /></svg>
 );
 
+// Solid verdict shapes: the same circle / diamond / triangle, filled, the mark knocked out in white.
+const knock = { stroke: '#fff', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
+const solid = { ...p, className: 'sl-icon-solid' } as const;
+export const OkSolid = () => (
+  <svg {...solid}><circle cx="10" cy="10" r="9" fill="currentColor" /><path d="M6.3 10.3l2.4 2.4 5-5.1" {...knock} /></svg>
+);
+export const CautionSolid = () => (
+  <svg {...solid}><path d="M10 .9l9.1 9.1-9.1 9.1L.9 10z" fill="currentColor" /><path d="M10 5.9v4.6" {...knock} /><circle cx="10" cy="13.7" r="1.1" fill="#fff" /></svg>
+);
+export const WarningSolid = () => (
+  <svg {...solid}><path d="M10 1.4l9.2 16.2H.8z" fill="currentColor" /><path d="M10 7.3v4.4" {...knock} /><circle cx="10" cy="14.6" r="1.1" fill="#fff" /></svg>
+);
+export const InfoSolid = () => (
+  <svg {...solid}><circle cx="10" cy="10" r="9" fill="currentColor" /><path d="M10 9v5" {...knock} /><circle cx="10" cy="6.2" r="1.1" fill="#fff" /></svg>
+);
+export const VERDICT_ICON = { ok: OkSolid, caution: CautionSolid, warning: WarningSolid, incomplete: InfoSolid } as const;
+
 export const SEVERITY_ICON = { ok: OkIcon, caution: CautionIcon, warning: WarningIcon, info: InfoIcon } as const;

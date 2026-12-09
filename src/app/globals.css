@@ -98,16 +98,21 @@ select.sl-chip { border-color: var(--line-strong); }
 .sl-chip-address { font-family: var(--font-mono); font-weight: 500; }
 .sl-chip svg { width: 14px; height: 14px; flex: none; }
 
-/* Verdict: square tag, word + shape + colour */
-.sl-verdict { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 0 10px; font-weight: 500; font-size: 16px; }
-.sl-verdict svg { width: 19px; height: 19px; flex: none; }
-.sl-verdict[data-level="ok"] { background: var(--ok-tint); color: var(--ok); }
-.sl-verdict[data-level="caution"] { background: var(--caution-tint); color: var(--caution); }
-.sl-verdict[data-level="warning"] { background: var(--warning-tint); color: var(--warning); }
-.sl-verdict[data-level="incomplete"] { background: var(--paper); color: var(--ink-muted); border: 1px solid var(--line-strong); }
-/* The verdict moment: the one place the result frame speaks louder than the token's own name */
-.sl-verdict[data-size="lg"] { min-height: 40px; padding: 0 16px 0 12px; gap: 10px; font-size: 18px; }
-.sl-verdict[data-size="lg"] svg { width: 22px; height: 22px; }
+/* Verdict tag: solid shape + word on the tint, a hairline in the verdict hue */
+.sl-verdict { --c: var(--ink-muted); --t: var(--paper); display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 13px 0 9px; background: var(--t); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 28%, var(--t)); font-weight: 500; font-size: 15px; letter-spacing: -0.005em; }
+.sl-verdict .sl-icon-solid, .sl-verdict .sl-icon { width: 18px; height: 18px; flex: none; }
+:is(.sl-verdict, .sl-scale-step)[data-level="ok"] { --c: var(--ok); --t: var(--ok-tint); }
+:is(.sl-verdict, .sl-scale-step)[data-level="caution"] { --c: var(--caution); --t: var(--caution-tint); }
+:is(.sl-verdict, .sl-scale-step)[data-level="warning"] { --c: var(--warning); --t: var(--warning-tint); }
+.sl-verdict[data-level="incomplete"] { border-color: var(--line-strong); }
+.sl-verdict[data-size="lg"] { min-height: 40px; padding: 0 15px 0 11px; gap: 9px; font-size: 16px; }
+.sl-verdict[data-size="lg"] .sl-icon-solid, .sl-verdict[data-size="lg"] .sl-icon { width: 20px; height: 20px; }
+
+/* The verdict moment: all three steps on one hairline strip, this token's step filled */
+.sl-scale { display: inline-grid; grid-template-columns: repeat(3, auto); gap: 1px; max-width: 100%; background: var(--line); border: 1px solid var(--line); }
+.sl-scale-step { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; background: var(--card); color: var(--ink-muted); font-size: 14px; white-space: nowrap; }
+.sl-scale-step[data-on] { padding: 0 16px 0 12px; background: var(--t); color: var(--c); font-size: 16px; font-weight: 500; }
+.sl-scale-step .sl-icon-solid { width: 20px; height: 20px; flex: none; }
 
 /* The result: a dashed frame on the left, hairline cards on the right */
 .sl-result { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
@@ -301,7 +306,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-cluster img, .sl-cluster i { width: 1.15em; height: 1.15em; border-radius: 50%; border: 2px solid var(--paper); background: var(--card); }
 .sl-cluster > * + * { margin-inline-start: -0.3em; }
 .sl-cluster-verdicts i { display: inline-grid; place-items: center; border-radius: 0; }
-.sl-cluster-verdicts svg { width: 0.62em; height: 0.62em; }
+.sl-cluster-verdicts svg { width: 0.66em; height: 0.66em; }
 .sl-cluster-verdicts i[data-level="ok"] { background: var(--ok-tint); color: var(--ok); }
 .sl-cluster-verdicts i[data-level="caution"] { background: var(--caution-tint); color: var(--caution); }
 .sl-cluster-verdicts i[data-level="warning"] { background: var(--warning-tint); color: var(--warning); }
@@ -403,6 +408,8 @@ img.sl-logo { object-fit: cover; padding: 0; }
   .sl-desc { display: none; }
   .sl-finding { font-size: 23px; line-height: 29px; letter-spacing: -0.02em; }
   .sl-nextsteps { padding: 16px; }
+  .sl-scale-step { padding: 0 9px; font-size: 13px; gap: 6px; }
+  .sl-scale-step[data-on] { padding: 0 11px 0 9px; font-size: 15px; }
   .sl-address-check { padding: 16px; }
   .sl-address-full { font-size: 15px; }
   .sl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

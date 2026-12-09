@@ -418,8 +418,9 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on
 - **Style:** White, 1 px hairline, 3 px radius, 32 px tall, 14 px text. Address chips are mono medium. Hover strengthens the border.
 
 ### Verdict tag
-- Square tag, 34 px tall (28 px in lists), icon (19 px) plus word, 16 px medium, verdict colour on its tint.
-- **Large** (the result frame only): 40 px tall, 22 px icon, 18 px medium, padded 0 16px 0 12px, followed by a 12 px mono "Checked" time.
+- **Shapes:** solid versions of the three verdict shapes (circle, diamond, triangle; an information circle for Check incomplete), filled in the verdict colour with the mark knocked out in white. Reason lists keep the outline shapes.
+- **Tag** (lists, cards, the share image): square, 34 px tall, 18 px solid shape plus a 15 px medium word, the verdict colour on its tint, with a 1 px hairline of the verdict colour at 28% over the tint. A `lg` tag (40 px, 20 px shape, 16 px) is used only for Check incomplete and the Checking screen.
+- **Scale** (the result's verdict moment): all three steps, No red flags found, Caution and Warning, in one hairline grid, 40 px tall. The token's step is filled: tint, solid shape, verdict colour, 16 px medium. The other steps are white with 14 px muted words and no shape. Screen readers hear only "Verdict: <word>". Under 860 px the steps tighten to 13 px (15 px for the filled one).
 - Words: **No red flags found**, **Caution**, **Warning**, **Check incomplete**.
 
 ### Cards / Containers
