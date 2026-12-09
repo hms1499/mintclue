@@ -71,6 +71,8 @@ html, body { margin: 0; background: var(--paper); }
 /* Search */
 .sl-search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 3px; min-height: 44px; padding: 3px 3px 3px 14px; }
 .sl-search:focus-within { outline: 2px solid var(--violet); outline-offset: 2px; }
+/* The field draws the one focus ring; the input inside must not add a second, square one */
+.sl-root .sl-search input:focus-visible { outline: none; }
 .sl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); padding: 6px 0; }
 .sl-search input::placeholder { color: var(--ink-muted); }
 .sl-search kbd { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--ink-muted); border: 1px solid var(--line); padding: 0 6px; }
@@ -101,13 +103,14 @@ select.sl-chip { border-color: var(--line-strong); }
 
 /* Verdict tag: solid shape + word on the tint, a hairline in the verdict hue */
 .sl-verdict { --c: var(--ink-muted); --t: var(--paper); display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 13px 0 9px; background: var(--t); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 28%, var(--t)); font-weight: 500; font-size: 15px; letter-spacing: -0.005em; }
-.sl-verdict .sl-icon-solid, .sl-verdict .sl-icon { width: 18px; height: 18px; flex: none; }
+/* Any icon in a tag, solid or outline (the Checking clock), takes the tag's icon size */
+.sl-verdict svg { width: 18px; height: 18px; flex: none; }
 :is(.sl-verdict, .sl-scale-step)[data-level="ok"] { --c: var(--ok); --t: var(--ok-tint); }
 :is(.sl-verdict, .sl-scale-step)[data-level="caution"] { --c: var(--caution); --t: var(--caution-tint); }
 :is(.sl-verdict, .sl-scale-step)[data-level="warning"] { --c: var(--warning); --t: var(--warning-tint); }
 .sl-verdict[data-level="incomplete"] { border-color: var(--line-strong); }
 .sl-verdict[data-size="lg"] { min-height: 40px; padding: 0 15px 0 11px; gap: 9px; font-size: 16px; }
-.sl-verdict[data-size="lg"] .sl-icon-solid, .sl-verdict[data-size="lg"] .sl-icon { width: 20px; height: 20px; }
+.sl-verdict[data-size="lg"] svg { width: 20px; height: 20px; }
 
 /* The verdict moment: all three steps on one hairline strip, this token's step filled */
 .sl-scale { display: inline-grid; grid-template-columns: repeat(3, auto); gap: 1px; max-width: 100%; background: var(--line); border: 1px solid var(--line); }
