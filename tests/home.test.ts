@@ -64,3 +64,13 @@ describe('spanText', () => {
     expect(spanText(3 * 3_600_000)).toBe('3 hours');
   });
 });
+
+describe('stripRows', () => {
+  const row = (address: string, name = 'Token'): import('@/lib/types').PoolRow => ({ address, name, symbol: 'TKN', listed: false, reserveUsd: null, change24h: null, createdAt: null, imageUrl: null });
+  test('dedupes by address, drops unsafe names, keeps trending first', async () => {
+    const { stripRows } = await import('@/lib/home');
+    const rows = stripRows([row('a'), row('b', 'visit claim.xyz')], [row('a'), row('c')]);
+    expect(rows.map((r) => r.address)).toEqual(['a', 'c']);
+    expect(stripRows([row('a'), row('b'), row('c')], [], 2)).toHaveLength(2);
+  });
+});

@@ -1,16 +1,17 @@
 import Link from 'next/link';
 import { AddressCheck } from '@/components/AddressCheck';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
-import { Examples } from '@/components/Examples';
+import { ChipLogo, Examples } from '@/components/Examples';
 import { HomeComparison } from '@/components/HomeComparison';
-import { ArrowRightIcon, WarningIcon } from '@/components/icons';
+import { ArrowRightIcon, CautionIcon, OkIcon, WarningIcon } from '@/components/icons';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
+import { TokenStrip } from '@/components/TokenStrip';
 import { formatUsd } from '@/lib/format';
-import { getHomeFeed, spanText } from '@/lib/home';
+import { getHomeFeed, getHomeLogos, LOGO_IDS, spanText } from '@/lib/home';
 import type { PoolRow } from '@/lib/types';
 
-// Live context refreshes at most every 5 minutes; two CoinGecko calls per refresh.
+// Live context refreshes at most every 5 minutes; three CoinGecko calls per refresh (logos are cached an hour).
 export const revalidate = 300;
 
 const utc = (ms: number, seconds = false) => `${new Date(ms).toISOString().slice(11, seconds ? 19 : 16)} UTC`;
@@ -31,7 +32,8 @@ const FAQ: [string, string][] = [
 ];
 
 export default async function Home() {
-  const feed = await getHomeFeed();
+  const [feed, logos] = await Promise.all([getHomeFeed(), getHomeLogos()]);
+  const statementLogos = LOGO_IDS.map((id) => logos[id]).filter((u): u is string => !!u).slice(0, 4);
 
   return (
     <Shell search={false}>
@@ -42,21 +44,68 @@ export default async function Home() {
             <p className="sl-lede">Paste a Solana address, ticker or link. See which token it is and what its issuer can still do.</p>
             <div className="sl-hero-search">
               <SearchField size="lg" />
-              <Examples><Link className="sl-chip" href={`/t/${BONK_EXAMPLE}`}>Compare two BONK addresses</Link></Examples>
+              <Examples logos={logos}><Link className="sl-chip" href={`/t/${BONK_EXAMPLE}`}><ChipLogo src={logos.bonk} />BONK lookalike</Link></Examples>
+            </div>
+          </div>
+
+          <p className="sl-statement">
+            <strong>Check any Solana token</strong>
+            {statementLogos.length > 0 && (
+              <span className="sl-cluster" aria-hidden>
+                {/* eslint-disable-next-line @next/next/no-img-element -- CoinGecko CDN images as-is */}
+                {statementLogos.map((src) => <img key={src} src={src} alt="" width={44} height={44} />)}
+              </span>
+            )}{' '}
+            and get a plain answer
+            <span className="sl-cluster sl-cluster-verdicts" aria-hidden>
+              <i data-level="ok"><OkIcon /></i><i data-level="caution"><CautionIcon /></i><i data-level="warning"><WarningIcon /></i>
+            </span>{' '}
+            before you trust it.
+          </p>
+        </section>
+
+        <section id="how" className="sl-section" aria-labelledby="home-can-title">
+          <h2 className="sl-h2" id="home-can-title">With MintClue you can</h2>
+          <div className="sl-bento">
+            <Link className="sl-bento-card" href={`/t/${BONK_EXAMPLE}`}>
+              <h3>Check any token</h3>
+              <p>Paste an address, a ticker or a link. Get No red flags found, Caution or Warning, and the reason in one sentence.</p>
+              <span className="sl-bento-sample" aria-hidden>
+                <span className="sl-verdict" data-level="warning"><WarningIcon />Warning</span>
+                <span className="sl-bento-finding">This is not the Bonk listed on CoinGecko.</span>
+                <span className="sl-source">CoinGecko search and coin list.</span>
+              </span>
+            </Link>
+            <div className="sl-bento-card">
+              <h3>Scan a wallet</h3>
+              <p>See the tokens you never bought and the ones named like a top coin. Read-only: nothing to connect.</p>
+              <ul className="sl-bento-rows" aria-label="Example wallet flags">
+                <li><span className="sl-logo" aria-hidden>D</span><span><strong>Dogecoin</strong><small>Named like a top coin, but a different token</small></span></li>
+                <li><span className="sl-logo" aria-hidden>U</span><span><strong>Tether USD</strong><small>Unsolicited: a link or no value in its name</small></span></li>
+              </ul>
+            </div>
+            <div className="sl-bento-card sl-bento-wide">
+              <div className="sl-bento-copy">
+                <h3>Catch a copied ticker</h3>
+                <p>Anyone can reuse a ticker. When one is copied, the two full addresses sit one above the other, with the differences underlined.</p>
+                <Link className="sl-linkbtn" href={`/t/${BONK_EXAMPLE}`}>Open the BONK example report<ArrowRightIcon /></Link>
+              </div>
+              <HomeComparison>
+                <AddressCheck address={BONK_EXAMPLE} listedMint={BONK_LISTED} listedName="Bonk" ticker="BONK" example />
+              </HomeComparison>
             </div>
           </div>
         </section>
 
-        <section className="sl-section sl-home-proof" aria-labelledby="home-proof-title">
-          <div className="sl-home-proof-copy">
-            <h2 className="sl-h2" id="home-proof-title">Same ticker.<br /><span>Different token.</span></h2>
-            <p>Anyone can reuse a ticker. Compare the full address to check which Solana token you were sent.</p>
-            <Link className="sl-linkbtn" href={`/t/${BONK_EXAMPLE}`}>Open the BONK example report<ArrowRightIcon /></Link>
-          </div>
-          <HomeComparison>
-            <AddressCheck address={BONK_EXAMPLE} listedMint={BONK_LISTED} listedName="Bonk" ticker="BONK" example />
-          </HomeComparison>
-        </section>
+        {feed && feed.strip.length > 0 && (
+          <section className="sl-section sl-home-strip" aria-labelledby="home-strip-title">
+            <div className="sl-home-section-heading">
+              <h2 className="sl-h2" id="home-strip-title">On Solana right now</h2>
+              <p className="sl-source">CoinGecko trending and new pools · {utc(feed.fetchedAt)}{feed.stale ? ' (cached)' : ''}</p>
+            </div>
+            <TokenStrip rows={feed.strip} />
+          </section>
+        )}
 
         {feed?.repeated && (
           <section className="sl-section sl-home-live" aria-labelledby="home-live-title">
@@ -86,24 +135,6 @@ export default async function Home() {
             </div>
           </section>
         )}
-
-        <section id="how" className="sl-section" aria-labelledby="how-title">
-          <h2 className="sl-h2" id="how-title">How to read a result</h2>
-          <div className="sl-how">
-            <Link className="sl-note sl-how-sample" href={`/t/${BONK_EXAMPLE}`} aria-label="Open the BONK example report">
-              <span className="sl-title">Bonk <span>BONK</span></span>
-              <span><span className="sl-verdict" data-level="warning" data-size="lg"><WarningIcon />Warning</span></span>
-              <span className="sl-finding">This is not the Bonk listed on CoinGecko.</span>
-              <span className="sl-source">CoinGecko search and coin list.</span>
-            </Link>
-            <dl className="sl-how-keys">
-              <div><dt>The verdict</dt><dd>No red flags found, Caution or Warning, always as a word and a shape. Fixed rules decide it, never AI.</dd></div>
-              <div><dt>The finding</dt><dd>The one fact that matters most, in a sentence. The other reasons sit beside it.</dd></div>
-              <div><dt>The source</dt><dd>Every fact says where it came from: CoinGecko for listing, pools and holders, the Solana network for what the creator can still do.</dd></div>
-              <div><dt>What to paste</dt><dd>An address, a ticker like $TRUMP, or a pump.fun, Jupiter or DexScreener link. Referral codes in links are ignored.</dd></div>
-            </dl>
-          </div>
-        </section>
 
         <section id="faq" className="sl-section sl-faq">
           <h2 className="sl-h2">Questions</h2>

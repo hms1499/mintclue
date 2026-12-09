@@ -169,8 +169,8 @@ export function coinsList(): Promise<Cached<CoinListEntry[] | null>> {
 }
 
 /** The 250 largest coins by market cap: the names a wallet lookalike is worth flagging against. */
-export function topCoins(): Promise<Cached<{ id: string; name: string; symbol: string }[] | null>> {
-  return cgGet<{ id: string; name: string; symbol: string }[]>('/coins/markets', { vs_currency: 'usd', order: 'market_cap_desc', per_page: '250', page: '1' }, 3600);
+export function topCoins(): Promise<Cached<{ id: string; name: string; symbol: string; image?: string }[] | null>> {
+  return cgGet<{ id: string; name: string; symbol: string; image?: string }[]>('/coins/markets', { vs_currency: 'usd', order: 'market_cap_desc', per_page: '250', page: '1' }, 3600);
 }
 
 export function searchCoins(q: string): Promise<Cached<SearchCoin[] | null>> {
@@ -209,6 +209,7 @@ function poolRows({ data = [], included = [] }: PoolList): PoolRow[] {
       reserveUsd: num(p.attributes.reserve_in_usd),
       change24h: num(p.attributes.price_change_percentage?.h24),
       createdAt: p.attributes.pool_created_at ? Date.parse(p.attributes.pool_created_at) : null,
+      imageUrl: t.coingecko_coin_id ? safeImage(t.image_url) : null,
     }];
   });
 }

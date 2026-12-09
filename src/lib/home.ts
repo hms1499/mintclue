@@ -1,5 +1,5 @@
 import 'server-only';
-import { newPools, trendingPools } from '@/lib/coingecko';
+import { newPools, safeImage, topCoins, trendingPools } from '@/lib/coingecko';
 import type { PoolRow } from '@/lib/types';
 
 // Live token names can be slurs or lures. shortcut: a small blocklist, extend it when the unmatched log shows misses.
@@ -44,11 +44,34 @@ export function spanText(ms: number): string {
   return `${h} ${h === 1 ? 'hour' : 'hours'}`;
 }
 
+/** The scrolling strip: safe names, one row per token, trending first then new pools. */
+export function stripRows(trending: PoolRow[], fresh: PoolRow[], n = 16): PoolRow[] {
+  const seen = new Set<string>();
+  return [...trending, ...fresh].filter((r) => safe(r) && !seen.has(r.address) && !!seen.add(r.address)).slice(0, n);
+}
+
+/** Logos of well-known Solana tokens for the home page's examples and statement, by CoinGecko id. */
+export const LOGO_IDS = ['official-trump', 'bonk', 'usd-coin', 'jupiter-exchange-solana', 'dogwifcoin', 'solana'] as const;
+export type Logos = Partial<Record<(typeof LOGO_IDS)[number], string>>;
+
+export async function getHomeLogos(): Promise<Logos> {
+  try {
+    const coins = (await topCoins()).value ?? [];
+    return Object.fromEntries(LOGO_IDS.flatMap((id) => {
+      const url = safeImage(coins.find((c) => c.id === id)?.image);
+      return url ? [[id, url]] : [];
+    }));
+  } catch {
+    return {}; // logos are decoration: the page reads the same without them
+  }
+}
+
 export function distinctTokens(rows: PoolRow[]): number {
   return new Set(rows.map((r) => r.address)).size;
 }
 
 export type HomeFeed = {
+  strip: PoolRow[];
   unlistedTrending: number;
   trendingTotal: number;
   newPoolTokens: number;
@@ -63,6 +86,7 @@ export async function getHomeFeed(): Promise<HomeFeed | null> {
     const [t, n] = await Promise.all([trendingPools(), newPools()]);
     if (!t.value || !n.value) return null;
     return {
+      strip: stripRows(t.value, n.value),
       unlistedTrending: t.value.filter((r) => !r.listed).length,
       trendingTotal: t.value.length,
       newPoolTokens: distinctTokens(n.value),

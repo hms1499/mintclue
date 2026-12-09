@@ -140,4 +140,6 @@ export type PoolRow = {
   reserveUsd: number | null;
   change24h: number | null;
   createdAt: number | null;
+  /** Listed tokens only: an unlisted copy's borrowed logo would make it look legitimate. */
+  imageUrl: string | null;
 };
