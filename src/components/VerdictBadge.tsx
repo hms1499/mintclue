@@ -15,10 +15,13 @@ export function VerdictBadge({ level, size }: { level: Level; size?: 'lg' }) {
     return (
       <span className="sl-scale">
         <span className="sl-sr">Verdict: {VERDICT_LABEL[level]}</span>
-        {STEPS.map((step) => {
+        {STEPS.map((step, i) => {
           const Icon = VERDICT_ICON[step];
+          const target = STEPS.indexOf(level);
+          // The reading passes the steps below the verdict, then lands on it (CSS, once, on arrival).
           return (
-            <span key={step} className="sl-scale-step" data-level={step} data-on={step === level || undefined} aria-hidden>
+            <span key={step} className="sl-scale-step" data-level={step} data-on={step === level || undefined}
+              data-passed={i < target || undefined} style={{ '--i': i } as React.CSSProperties} aria-hidden>
               {step === level && <Icon />}{VERDICT_LABEL[step]}
             </span>
           );

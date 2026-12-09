@@ -4,10 +4,11 @@ import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { ChipLogo, Examples } from '@/components/Examples';
 import { HomeComparison } from '@/components/HomeComparison';
 import { ArrowRightIcon, CautionSolid, OkSolid, WarningSolid } from '@/components/icons';
-import { VerdictBadge } from '@/components/VerdictBadge';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
+import { PlaceholderCycle } from '@/components/PlaceholderCycle';
 import { TokenStrip } from '@/components/TokenStrip';
+import { VerdictDemo } from '@/components/VerdictDemo';
 import { formatUsd } from '@/lib/format';
 import { getHomeFeed, getHomeLogos, LOGO_IDS, spanText } from '@/lib/home';
 import type { PoolRow } from '@/lib/types';
@@ -44,7 +45,8 @@ export default async function Home() {
             <h1 id="home-title">See what a token <span>really is.</span></h1>
             <p className="sl-lede">Paste a Solana address, ticker or link. See which token it is and what its issuer can still do.</p>
             <div className="sl-hero-search">
-              <SearchField size="lg" />
+              <SearchField size="lg" inputId="home-search" />
+              <PlaceholderCycle inputId="home-search" />
               <Examples logos={logos}><Link className="sl-chip" href={`/t/${BONK_EXAMPLE}`}><ChipLogo src={logos.bonk} />BONK lookalike</Link></Examples>
             </div>
           </div>
@@ -68,15 +70,11 @@ export default async function Home() {
         <section id="how" className="sl-section" aria-labelledby="home-can-title">
           <h2 className="sl-h2" id="home-can-title">With MintClue you can</h2>
           <div className="sl-bento">
-            <Link className="sl-bento-card" href={`/t/${BONK_EXAMPLE}`}>
+            <div className="sl-bento-card">
               <h3>Check any token</h3>
               <p>Paste an address, a ticker or a link. Get No red flags found, Caution or Warning, and the reason in one sentence.</p>
-              <span className="sl-bento-sample" aria-hidden>
-                <VerdictBadge level="warning" />
-                <span className="sl-bento-finding">This is not the Bonk listed on CoinGecko.</span>
-                <span className="sl-source">CoinGecko search and coin list.</span>
-              </span>
-            </Link>
+              <VerdictDemo />
+            </div>
             <div className="sl-bento-card">
               <h3>Scan a wallet</h3>
               <p>See the tokens you never bought and the ones named like a top coin. Read-only: nothing to connect.</p>
