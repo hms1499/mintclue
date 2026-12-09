@@ -1,4 +1,4 @@
-/* MintClue: Blueprint. Paper ground, hairline cells, dashed frames with corner ticks, two-tone headings, rounded corners. */
+/* MintClue: Blueprint. Paper ground, hairline cells, dashed frames, two-tone headings, rounded corners. */
 :root {
   --paper: #F7F6F2;
   --card: #FFFFFF;
@@ -45,12 +45,6 @@ html, body { margin: 0; background: var(--paper); }
 .sl-external > .sl-icon { width: 0.85em; height: 0.85em; margin-inline-start: 4px; vertical-align: -0.1em; }
 .sl-external.sl-linkbtn > .sl-icon { margin-inline-start: 0; }
 
-/* Frame: a dashed blueprint border with square ticks sitting on its two top corners */
-.sl-note, .sl-samename-map { position: relative; }
-.sl-note::before, .sl-note::after, .sl-samename-map::before, .sl-samename-map::after { content: ""; position: absolute; top: -4px; width: 7px; height: 7px; background: var(--paper); border: 1px solid var(--tick); }
-.sl-note::before, .sl-note::after, .sl-samename-map::before, .sl-samename-map::after { top: calc(var(--r-surface) * 0.293 - 4px); }
-.sl-note::before, .sl-samename-map::before { left: calc(var(--r-surface) * 0.293 - 4px); }
-.sl-note::after, .sl-samename-map::after { right: calc(var(--r-surface) * 0.293 - 4px); }
 
 .sl-page {
   --page-content-max: 1232px;

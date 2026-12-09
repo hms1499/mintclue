@@ -79,9 +79,7 @@ export default async function Image({ params }: { params: Promise<{ mint: string
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 56, background: '#F7F6F2', color: '#1F1D2B', fontFamily: 'Geist' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 34, fontWeight: 500 }}><BrandMark size={34} />MintClue</div>
-        <div style={{ display: 'flex', flexDirection: 'column', position: 'relative', border: '2px dashed #CFCCC2', borderRadius: 28, padding: '34px 44px', gap: 18 }}>
-          <div style={{ position: 'absolute', left: 1, top: 1, width: 12, height: 12, background: '#F7F6F2', border: '2px solid #A8A498' }} />
-          <div style={{ position: 'absolute', right: 1, top: 1, width: 12, height: 12, background: '#F7F6F2', border: '2px solid #A8A498' }} />
+        <div style={{ display: 'flex', flexDirection: 'column', border: '2px dashed #CFCCC2', borderRadius: 28, padding: '34px 44px', gap: 18 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
             <span style={{ fontSize: 32, fontWeight: 500, letterSpacing: -0.5 }}>{title}</span>
             {name !== symbol && <span style={{ fontFamily: 'Geist Mono', fontSize: 24, color: '#6A6876' }}>{ticker}</span>}

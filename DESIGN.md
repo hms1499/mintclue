@@ -307,13 +307,13 @@ components:
 
 **Creative North Star: "The Blueprint"**
 
-MintClue reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame with small square corner ticks around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.
+MintClue reads like a drafted sheet: warm paper, white cards laid on hairlines, a dashed frame around the thing being examined. Every number sits in its own ruled cell with its source underneath. The page is calm and light on purpose; it refuses the dark trader dashboard and the score dial. The one dramatic moment is the address comparison, where the pasted address is drawn under the listed one and the characters that differ are underlined.
 
 Density is moderate: one dominant reading frame on the left, a column of narrow fact cards on the right, generous paper between them. Type is Geist at two weights, so hierarchy comes from size and from the ink/muted pair, not from boldness. Colour carries meaning only: violet points (links, focus, selection), and the three verdict colours appear only on their own tints, always with a word and a shape.
 
 **Key Characteristics:**
 - Paper ground (#F7F6F2) with white hairline cards; no shadows anywhere.
-- Dashed frame with 7 px square corner ticks marks the primary reading surface.
+- A dashed, rounded frame marks the primary reading surface.
 - Cells divided by 1 px hairlines (a 1 px gap over the line colour), never by floating boxes.
 - Geist 400/500 for everything read; Geist Mono for addresses, tickers, figure labels and source lines.
 - Square corners on surfaces, 3 px on controls, circles only for token logos.
@@ -336,7 +336,7 @@ A warm off-white paper with a cool near-black ink, one violet pointer, and three
 - **Graphite Note** (#6A6876): Secondary text, labels, captions, tickers beside names, the second holder segment.
 - **Hairline** (#E4E2DA): Card borders, row dividers, the 1 px cell grid, smaller holder segments.
 - **Strong Hairline** (#CFCCC2): Dashed frame borders, input and quiet-button borders, the listed address's ruled baseline, link underline at rest.
-- **Tick Grey** (#A8A498): Frame corner ticks, the dashed Bitcoin line in the chart, the third holder segment.
+- **Tick Grey** (#A8A498): The dashed Bitcoin line in the chart, the third holder segment.
 
 ### Verdict
 - **OK Green** (#24734A) on **OK Tint** (#E3F1E8).
@@ -370,7 +370,7 @@ A warm off-white paper with a cool near-black ink, one violet pointer, and three
 - **Mono** (Geist Mono 400/500): Addresses at 16/24 px (15 px mobile); tickers at 16 px beside a title; address chips and the same-name list at 14-15 px medium; figure labels, source lines and the keyboard hint at 12/18 px muted.
 
 ### Share image
-The Open Graph card (1200 x 630) uses self-hosted Geist 400/500 and Geist Mono 500 and follows the result's reading order: brand 34 px, token label 32 px with a 24 px mono ticker, verdict 30 px, then the finding as the headline at 38 px (1.22, -1px). A lookalike warning adds two 26 px mono address rows (listed, then this token on the warning tint) with the four-character ends underlined. No price line. The 20 px mono footer names the sources and says "Not financial advice". Same palette, same dashed frame (2 px, with 12 px ticks). The verdict tag carries the site's verdict shape at 30 px (1.6 stroke) before the word, padded 6px 20px 6px 14px.
+The Open Graph card (1200 x 630) uses self-hosted Geist 400/500 and Geist Mono 500 and follows the result's reading order: brand 34 px, token label 32 px with a 24 px mono ticker, verdict 30 px, then the finding as the headline at 38 px (1.22, -1px). A lookalike warning adds two 26 px mono address rows (listed, then this token on the warning tint) with the four-character ends underlined. No price line. The 20 px mono footer names the sources and says "Not financial advice". Same palette, same dashed frame (2 px, 28 px radius). The verdict tag is a pill carrying the site's solid verdict shape at 30 px before the word, with a 2 px hairline in the verdict hue, padded 6px 22px 6px 14px.
 
 ### Named Rules
 **The Two Weights Rule.** Geist 400 and 500 only. Hierarchy comes from size and the ink/muted pair.
@@ -393,7 +393,7 @@ Rhythm: 36 px top padding on result pages, 64 px between home sections (48 px mo
 
 ## Elevation & Depth
 
-Flat. There are no shadows. Depth is tonal: paper ground, white cards on a 1 px hairline, tints for meaning. The dashed frame and its corner ticks mark what is being examined, not height.
+Flat. There are no shadows. Depth is tonal: paper ground, white cards on a 1 px hairline, tints for meaning. The dashed frame marks what is being examined, not height.
 
 ### Named Rules
 **The Flat Sheet Rule.** Nothing floats. Separate surfaces with a hairline or a change between paper and white, never with a shadow.
@@ -409,7 +409,7 @@ One radius scale, used everywhere (`--r-*` in `globals.css`):
 
 Addresses are ruled, not boxed: a 1 px baseline under the line (strong hairline when listed, warning red when pasted). The pasted line's tint rounds its top corners (8 px) and keeps a square baseline.
 
-The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks filled with paper and outlined in tick grey, centred on the 45-degree point of its two top corners. The share card uses a 28 px frame radius and pill verdict tag.
+The dashed frame is a `1px dashed` strong hairline with no corner marks (the earlier corner ticks were removed with the rounded corners). The share card uses a 28 px frame radius and pill verdict tag.
 
 ### Named Rules
 **The Hairline Grid Rule.** Groups of cells (stats, same-name list, steps) are drawn as a grid with a 1 px gap over the hairline colour, so the dividers are the ground showing through.
@@ -434,7 +434,7 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks fi
 
 ### Cards / Containers
 - **Panel:** White, 1 px hairline, square. Head 16px 20px 10px with an 18 px title and an optional caveat; body 4px 20px 18px; foot above a hairline.
-- **Frame:** Dashed strong hairline, corner ticks, paper interior. The result note pads 36px 40px (24px 18px mobile); the home same-name list pads 28 px (20px 18px mobile) with a 22 px title.
+- **Frame:** Dashed strong hairline, rounded, paper interior. The result note pads 36px 40px (24px 18px mobile); the home same-name list pads 28 px (20px 18px mobile) with a 22 px title.
 - **Notice:** White on hairline, or the caution/warning tint with no border, with a 20 px icon.
 
 ### Inputs / Fields
@@ -469,7 +469,7 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks fi
 - **Do** carry hierarchy with two-tone headings: the second clause in graphite, inline on the hero, as a 0.6em block under page headings.
 - **Do** divide grouped cells with 1 px hairlines over #E4E2DA.
 - **Do** keep surfaces square and controls at 3 px. Reserve circles for the brand mark and token logos.
-- **Do** use the dashed, corner-ticked frame for the one thing a page is examining.
+- **Do** use the dashed frame for the one thing a page is examining.
 
 ### Don't:
 - **Don't** add shadows; depth is paper, white and hairline.
