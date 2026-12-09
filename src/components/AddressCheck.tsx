@@ -25,12 +25,14 @@ function Serial({ label, value, rings, pasted }: { label: string; value: string;
 }
 
 /** The lookalike check: the pasted address under the listed token's, differences underlined. */
-export function AddressCheck({ address, listedMint, listedName, ticker, example = false }: {
+export function AddressCheck({ address, listedMint, listedName, ticker, example = false, query }: {
   address: string;
   listedMint: string;
   listedName: string;
   ticker: string;
   example?: boolean;
+  /** Set when the comparison comes from a search rather than a shared ticker. */
+  query?: string;
 }) {
   const d = addressDiff(address, listedMint);
   const endsMatch = d.prefix >= ENDS && d.suffix >= ENDS;
@@ -40,15 +42,16 @@ export function AddressCheck({ address, listedMint, listedName, ticker, example 
   const headingId = example ? 'address-example' : 'address-comparison';
   return (
     <section className="sl-address-check" aria-labelledby={headingId}>
-      <Heading id={headingId}>{example ? `${ticker} address example` : `Compare the full ${ticker} addresses`}</Heading>
+      <Heading id={headingId}>{example ? `${ticker} address example` : query ? `Looking for ${listedName}?` : `Compare the full ${ticker} addresses`}</Heading>
       <Serial label={`${listedName} on CoinGecko`} value={listedMint} rings={endsMatch ? [] : ends(listedMint)} pasted={false} />
       <Serial label={example ? `Another token with the ${ticker} ticker` : 'You opened'} value={address} rings={endsMatch ? [[d.prefix, address.length - d.suffix]] : ends(address)} pasted />
       {!example && (
         <>
           <p>
+            {query && `You searched “${query}”. ${listedName} on CoinGecko has a different address. `}
             {endsMatch
               ? `Both addresses share the first ${d.prefix} and last ${d.suffix} characters. The underlined middle shows where they differ.`
-              : 'The same ticker belongs to two different token addresses. Compare the underlined ends to tell them apart.'}
+              : query ? 'Compare the underlined ends to tell them apart.' : 'The same ticker belongs to two different token addresses. Compare the underlined ends to tell them apart.'}
           </p>
           <div><Link className="sl-btn sl-btn-quiet" href={`/t/${listedMint}`}>Open the listed token<ArrowRightIcon /></Link></div>
         </>

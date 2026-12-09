@@ -1,3 +1,4 @@
+import Form from 'next/form';
 import { SearchIcon } from './icons';
 import { SlashFocus } from './SlashFocus';
 
@@ -6,7 +7,8 @@ export function SearchField({ defaultValue = '', size, tone, error }: { defaultV
   const label = 'Paste an address, ticker or link';
   return (
     <div>
-      <form className="sl-search" role="search" action="/check" method="get" data-size={size} data-tone={tone} data-state={error ? 'error' : undefined}>
+      {/* next/form: client-side navigation, so the loading screen shows the moment Check is pressed */}
+      <Form className="sl-search" role="search" action="/check" data-size={size} data-tone={tone} data-state={error ? 'error' : undefined}>
         <input
           name="q"
           aria-label={label}
@@ -20,7 +22,7 @@ export function SearchField({ defaultValue = '', size, tone, error }: { defaultV
         />
         {size !== 'lg' && <kbd aria-hidden>/</kbd>}
         <button className="sl-btn sl-btn-primary" type="submit"><SearchIcon />Check</button>
-      </form>
+      </Form>
       {error && <p id="search-hint" className="sl-search-hint" data-state="error">{error}</p>}
       <SlashFocus />
     </div>

@@ -78,6 +78,12 @@ function listedChoices(coins: CoinLike[], list: CoinListEntry[]): Choice[] {
     }));
 }
 
+/** The best-ranked CoinGecko-listed Solana token for a search, the one a lookalike is most likely copying. */
+export async function topListedOnSolana(query: string): Promise<Choice | null> {
+  const [coinsC, listC] = await Promise.all([searchCoins(query), coinsList()]);
+  return listedChoices(coinsC.value ?? [], listC.value ?? [])[0] ?? null;
+}
+
 /** Listed Solana versions of a coin that is not on Solana (e.g. wrapped BTC for Bitcoin). */
 async function solanaVersionsOf(name: string, list: CoinListEntry[]): Promise<Choice[]> {
   const coins = (await searchCoins(`wrapped ${name}`)).value ?? [];

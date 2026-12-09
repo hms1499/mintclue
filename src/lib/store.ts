@@ -11,10 +11,14 @@ export async function logUnmatched(normalized: string, kind: string): Promise<vo
   } catch {}
 }
 
-export async function recordVote(mint: string, helpful: boolean): Promise<void> {
+export const VOTE_REASONS = ['confusing', 'wrong', 'missing'] as const;
+export type VoteReason = (typeof VOTE_REASONS)[number];
+
+export async function recordVote(mint: string, helpful: boolean, reason?: VoteReason): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
   try {
     await redis.hincrby(`tc:votes:${mint}`, helpful ? 'yes' : 'no', 1);
+    if (!helpful && reason) await redis.hincrby(`tc:votes:${mint}`, `no:${reason}`, 1);
   } catch {}
 }

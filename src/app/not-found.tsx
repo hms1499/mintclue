@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import { Examples } from '@/components/Examples';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
+
+export const metadata: Metadata = { title: 'Page not found — MintClue' };
 
 export default function NotFound() {
   return (

@@ -31,7 +31,8 @@ describe('buildWalletReport', () => {
   test('recorded_wallet', async () => {
     serveFixtures();
     const r = await report();
-    expect(r.totalValueUsd).toBeCloseTo(1581986225.5, 0);
+    expect(r.listedValueUsd + r.unlistedValueUsd).toBeGreaterThan(0);
+    expect(r.listedValueUsd).toBeCloseTo(r.holdings.filter((h) => h.listed).reduce((t, h) => t + (h.valueUsd ?? 0), 0), 2);
     expect(r.holdings.length).toBe(100);
     expect(r.holdings[0]).toMatchObject({ symbol: 'SOL', listed: true, spam: false });
     expect(r.holdings[0]).not.toHaveProperty('verdict');
@@ -42,6 +43,17 @@ describe('buildWalletReport', () => {
     const r = await report();
     expect(r.pnlSupported).toBe(false);
     expect(r.holdings.every((h) => h.realizedPnlUsd === null && h.unrealizedPnlUsd === null)).toBe(true);
+  });
+
+  test('unlisted_token_named_like_a_listed_coin_is_a_lookalike', async () => {
+    const top = (p: string) => (p === '/coins/markets' ? body([{ id: 'ethereum', name: 'Ethereum', symbol: 'eth' }]) : undefined);
+    serveFixtures(wallet([bal({ name: 'Ethereum', symbol: 'ETH' }), bal({ name: 'Horse', symbol: 'HRS' }), bal({ name: 'Moon Cat Zebra 42', symbol: 'MCZ' })]), top);
+    const r = await report();
+    expect(r.holdings.find((h) => h.name === 'Ethereum')?.lookalike).toBe(true);
+    expect(r.holdings.find((h) => h.name === 'Horse')?.lookalike).toBe(false);
+    expect(r.holdings.find((h) => h.symbol === 'MCZ')?.lookalike).toBe(false);
+    expect(r.listedValueUsd).toBe(0);
+    expect(r.unlistedValueUsd).toBe(300);
   });
 
   test('spam_flagged_by_name', async () => {

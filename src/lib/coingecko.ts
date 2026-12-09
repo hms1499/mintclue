@@ -163,6 +163,11 @@ export function coinsList(): Promise<Cached<CoinListEntry[] | null>> {
   return cgGet<CoinListEntry[]>('/coins/list', { include_platform: 'true' }, 86400);
 }
 
+/** The 250 largest coins by market cap: the names a wallet lookalike is worth flagging against. */
+export function topCoins(): Promise<Cached<{ id: string; name: string; symbol: string }[] | null>> {
+  return cgGet<{ id: string; name: string; symbol: string }[]>('/coins/markets', { vs_currency: 'usd', order: 'market_cap_desc', per_page: '250', page: '1' }, 3600);
+}
+
 export function searchCoins(q: string): Promise<Cached<SearchCoin[] | null>> {
   return cgGet<{ coins: SearchCoin[] }>('/search', { query: q }, 300).then((c) => map(c, (r) => r.coins ?? []));
 }

@@ -1,5 +1,5 @@
 import 'server-only';
-import { walletBalances, walletPnl, num } from '@/lib/coingecko';
+import { topCoins, walletBalances, walletPnl, num } from '@/lib/coingecko';
 import { getConfig } from '@/lib/config';
 
 export type Holding = {
@@ -9,10 +9,19 @@ export type Holding = {
   valueUsd: number | null;
   listed: boolean;
   spam: boolean;
+  /** Not listed, but named or with the ticker of like a top-250 coin: "Ethereum" that is not Ethereum. */
+  lookalike: boolean;
   realizedPnlUsd: number | null;
   unrealizedPnlUsd: number | null;
 };
-export type WalletReport = { totalValueUsd: number; holdings: Holding[]; pnlSupported: boolean; stale: boolean };
+export type WalletReport = {
+  /** Listed tokens only: unlisted values are self-reported and easy to inflate. */
+  listedValueUsd: number;
+  unlistedValueUsd: number;
+  holdings: Holding[];
+  pnlSupported: boolean;
+  stale: boolean;
+};
 
 type Attrs = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -44,6 +53,11 @@ export async function buildWalletReport(address: string): Promise<WalletReport |
   const pnlSupported = (pa?.networks ?? []).includes('solana') && stats.length > 0;
   const statFor = (mint: string) => (pnlSupported ? stats.find((s) => (s.address ?? s.token_address) === mint) : undefined);
 
+  // Only the largest coins: matching every listed name flags "Horse" or "B" because some tiny coin shares it.
+  const top = await topCoins().catch(() => null);
+  const key = (s: string) => s.trim().toLowerCase();
+  const topNames = new Set((top?.value ?? []).flatMap((c) => [key(c.name), key(c.symbol)]));
+
   const holdings = balances
     .filter((b) => (b.network ?? 'solana') === 'solana')
     .map((b): Holding => {
@@ -56,11 +70,13 @@ export async function buildWalletReport(address: string): Promise<WalletReport |
       return {
         mint: b.address, name, symbol, valueUsd, listed,
         spam: isSpam(listed, valueUsd, name, symbol),
+        lookalike: !listed && [name, symbol].some((t) => !!key(t) && topNames.has(key(t))),
         realizedPnlUsd: s ? num(s.realized_pnl_usd) : null,
         unrealizedPnlUsd: s ? num(s.unrealized_pnl_usd) : null,
       };
     })
     .sort((x, y) => Number(x.spam) - Number(y.spam) || (y.valueUsd ?? 0) - (x.valueUsd ?? 0));
 
-  return { totalValueUsd: num(a1?.total_value_usd) ?? 0, holdings, pnlSupported, stale };
+  const sum = (hs: Holding[]) => hs.reduce((t, h) => t + (h.valueUsd ?? 0), 0);
+  return { listedValueUsd: sum(holdings.filter((h) => h.listed)), unlistedValueUsd: sum(holdings.filter((h) => !h.listed)), holdings, pnlSupported, stale };
 }

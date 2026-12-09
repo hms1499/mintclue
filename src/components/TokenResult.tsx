@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { ageText, formatUsd, shortText, tokenInitial } from '@/lib/format';
 import type { TokenReport } from '@/lib/report';
 import { SUMMARIZED_NOTES } from '@/lib/summary';
@@ -15,6 +16,7 @@ import { HolderBar } from './HolderBar';
 import { ActivityIcon, SEVERITY_ICON, UsersIcon } from './icons';
 import { Money } from './Money';
 import { PriceChart } from './PriceChart';
+import { QueryComparison, SearchContext } from './SearchContext';
 import { checkedTime, SourceNote } from './SourceNote';
 import { VerdictBadge } from './VerdictBadge';
 
@@ -112,6 +114,7 @@ export function TokenResult({ report }: { report: TokenReport }) {
 
   return (
     <main className="sl-main">
+      <Suspense fallback={null}><SearchContext mint={f.address} /></Suspense>
       <div className="sl-result">
         <section className="sl-note" data-level={verdict?.level} aria-labelledby="finding">
           <div className="sl-note-id">
@@ -142,7 +145,12 @@ export function TokenResult({ report }: { report: TokenReport }) {
 
           {counterpart && listedMint ? (
             <AddressCheck address={f.address} listedMint={listedMint} listedName={counterpart.name} ticker={ticker} />
-          ) : <p className="sl-mint sl-mono">{f.address}</p>}
+          ) : (
+            <>
+              <p className="sl-mint sl-mono">{f.address}</p>
+              {!listed && <Suspense fallback={null}><QueryComparison mint={f.address} /></Suspense>}
+            </>
+          )}
 
           <div className="sl-note-actions">
             <nav className="sl-links" aria-label="Verify this token">

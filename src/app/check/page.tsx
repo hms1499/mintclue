@@ -27,11 +27,11 @@ function explain(r: Explain, q: string): { title: string; body: string; tone?: '
     case 'tx_signature':
       return { title: 'This is a transaction, not a token', body: 'Paste the address of the token itself.' };
     case 'evm_address':
-      return { title: 'This is an Ethereum-style address (0x…)', body: `${ONLY_SOLANA} Look for the token's Solana address instead.` };
+      return { title: 'This is an Ethereum-style address (0x…)', body: `${ONLY_SOLANA} If the token also exists on Solana, search its name or ticker here. In a Solana wallet, open the token and copy the address from its details.` };
     case 'btc_address':
       return { title: 'This is a Bitcoin address', body: `${ONLY_SOLANA} A Bitcoin address holds bitcoin; it is not a token.` };
     case 'tron_address':
-      return { title: 'This is a Tron address', body: `${ONLY_SOLANA} Look for the token's Solana address instead.` };
+      return { title: 'This is a Tron address', body: `${ONLY_SOLANA} If the token also exists on Solana, search its name or ticker here.` };
     case 'unknown_link':
       return { title: `We don't open links from ${r.detail}`, body: "Never connect your wallet to a site someone sent you. Paste the token's address instead.", tone: 'warning' };
     case 'nft':
@@ -51,7 +51,8 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
 
   const rate = await checkRate(await headers());
   const r: Resolution = rate.ok ? await resolveQuery(q) : { type: 'explain', code: 'busy', retryAfterSec: rate.retryAfterSec };
-  if (r.type === 'token') redirect(`/t/${r.mint}`);
+  // Carry the input along so the result can say what was searched or pasted.
+  if (r.type === 'token') redirect(q.trim() === r.mint ? `/t/${r.mint}` : `/t/${r.mint}?q=${encodeURIComponent(q.trim())}`);
   if (r.type === 'wallet') redirect(`/w/${r.address}`);
 
   const e = r.type === 'explain' ? explain(r, q.trim()) : null;

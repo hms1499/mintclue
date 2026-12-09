@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { LISTED_CAVEAT, short } from '@/components/ChoiceList';
 import { CopyButton } from '@/components/CopyButton';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
+import { HelpfulVote } from '@/components/HelpfulVote';
 import { WalletIcon } from '@/components/icons';
 import { Money } from '@/components/Money';
 import { Notice } from '@/components/Notice';
@@ -17,6 +18,11 @@ import { buildWalletReport, type Holding } from '@/lib/wallet';
 // A wallet address is sensitive: never indexed, no share image.
 export const metadata: Metadata = { title: 'Wallet — MintClue', robots: { index: false, follow: false } };
 
+// Enough to see what matters on a phone; the rest is one tap away.
+const SHOWN = 20;
+
+const flagText = (h: Holding) => (h.lookalike ? 'Named like a top coin, but a different token' : 'Unsolicited: a link or no value in its name');
+
 function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
   return (
     <li>
@@ -25,7 +31,7 @@ function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
         <span>
           <strong>{h.name || short(h.mint)}</strong>
           <small>
-            {h.symbol}, {h.listed ? 'listed on CoinGecko' : 'not listed'}
+            {h.spam || h.lookalike ? flagText(h) : <>{h.symbol}, {h.listed ? 'listed on CoinGecko' : 'not listed'}</>}
             {pnl && h.unrealizedPnlUsd !== null && <>, unrealized <Money usd={h.unrealizedPnlUsd} fx={null} /></>}
           </small>
         </span>
@@ -54,8 +60,9 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
   }
 
   const holdings = report && !('unavailable' in report) ? report.holdings : [];
-  const real = holdings.filter((h) => !h.spam);
-  const spam = holdings.filter((h) => h.spam);
+  const flagged = holdings.filter((h) => h.spam || h.lookalike);
+  const listedRows = holdings.filter((h) => h.listed && !h.spam && !h.lookalike);
+  const unlistedRows = holdings.filter((h) => !h.listed && !h.spam && !h.lookalike);
   const pnl = !!report && !('unavailable' in report) && report.pnlSupported;
 
   return (
@@ -74,24 +81,37 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
           ) : (
             <>
               <dl className="sl-stats">
-                <div className="sl-stat"><dt>Total value</dt><dd><Money usd={report.totalValueUsd} fx={null} /></dd><small>From CoinGecko{report.stale ? ', a few minutes old' : ''}</small></div>
-                <div className="sl-stat"><dt>Tokens shown</dt><dd>{holdings.length}</dd><small>Largest first, up to 200</small></div>
-                <div className="sl-stat"><dt>Unsolicited</dt><dd>{spam.length}</dd><small>{spam.length ? 'Folded below' : 'None found'}</small></div>
+                <div className="sl-stat"><dt>Listed value</dt><dd><Money usd={report.listedValueUsd} fx={null} /></dd><small>{report.unlistedValueUsd > 0 ? <>Unlisted <Money usd={report.unlistedValueUsd} fx={null} /> is self-reported and not counted</> : `From CoinGecko${report.stale ? ', a few minutes old' : ''}`}</small></div>
+                <div className="sl-stat"><dt>Tokens</dt><dd>{holdings.length}</dd><small>Largest first, up to 200</small></div>
+                <div className="sl-stat"><dt>Need a look</dt><dd>{flagged.length ? <a href="#flagged">{flagged.length}</a> : 0}</dd><small>{flagged.length ? 'Listed first, below' : 'None found'}</small></div>
               </dl>
+              {flagged.length > 0 && (
+                <section className="sl-panel" id="flagged" aria-labelledby="flagged-title">
+                  <div className="sl-panel-head"><h2 id="flagged-title">Need a look ({flagged.length})</h2></div>
+                  <div className="sl-panel-body">
+                    <Notice tone="warning" title="You probably never bought these">Don&apos;t visit links in their names and don&apos;t try to sell them. Leaving them in the wallet does nothing on its own.</Notice>
+                  </div>
+                  <ul className="sl-list">{flagged.map((h) => <Row key={h.mint} h={h} pnl={false} />)}</ul>
+                </section>
+              )}
               <section className="sl-panel">
                 <div className="sl-panel-head"><h2 className="sl-panel-title"><WalletIcon />Holdings</h2><span className="sl-caveat">{LISTED_CAVEAT}</span></div>
-                <ul className="sl-list">{real.map((h) => <Row key={h.mint} h={h} pnl={pnl} />)}</ul>
-                {spam.length > 0 && (
+                <ul className="sl-list">{listedRows.slice(0, SHOWN).map((h) => <Row key={h.mint} h={h} pnl={pnl} />)}</ul>
+                {listedRows.length > SHOWN && (
                   <details className="sl-details">
-                    <DisclosureSummary>Unsolicited tokens ({spam.length})</DisclosureSummary>
-                    <div style={{ padding: '0 16px 12px' }}>
-                      <Notice tone="warning" title="Looks like unsolicited spam">Don&apos;t visit links in its name and don&apos;t try to sell it.</Notice>
-                    </div>
-                    <ul className="sl-list">{spam.map((h) => <Row key={h.mint} h={h} pnl={false} />)}</ul>
+                    <DisclosureSummary>{listedRows.length - SHOWN} more listed tokens</DisclosureSummary>
+                    <ul className="sl-list">{listedRows.slice(SHOWN).map((h) => <Row key={h.mint} h={h} pnl={pnl} />)}</ul>
+                  </details>
+                )}
+                {unlistedRows.length > 0 && (
+                  <details className="sl-details" open={listedRows.length === 0}>
+                    <DisclosureSummary>Not listed on CoinGecko ({unlistedRows.length})</DisclosureSummary>
+                    <ul className="sl-list">{unlistedRows.map((h) => <Row key={h.mint} h={h} pnl={false} />)}</ul>
                   </details>
                 )}
               </section>
-              <p className="sl-caveat">Values of unlisted tokens are self-reported. Tap a token for its full check.</p>
+              <p className="sl-caveat">Tap a token for its full check.</p>
+              <div className="sl-footer"><HelpfulVote mint={address} /></div>
             </>
           )
         )}

@@ -136,3 +136,20 @@ describe('store', () => {
     await expect(logUnmatched('x', 'no_match')).resolves.toBeUndefined();
   });
 });
+
+describe('topListedOnSolana', () => {
+  test('a ticker search points at the best-ranked listed Solana token', async () => {
+    serveFixtures();
+    const top = await (await load()).topListedOnSolana('trump');
+    expect(top).toMatchObject({ coinId: 'official-trump', mint: MINTS.trump });
+  });
+});
+
+describe('recordVote reasons', () => {
+  test('a "no" with a reason counts both', async () => {
+    const { recordVote } = await import('@/lib/store');
+    await recordVote(MINTS.trump, false, 'confusing');
+    expect(redis.hincrby).toHaveBeenCalledWith(`tc:votes:${MINTS.trump}`, 'no', 1);
+    expect(redis.hincrby).toHaveBeenCalledWith(`tc:votes:${MINTS.trump}`, 'no:confusing', 1);
+  });
+});
