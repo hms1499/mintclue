@@ -1,7 +1,7 @@
 import type { TokenFacts, Verdict } from '@/lib/types';
 
 export const VERDICT_LABEL: Record<Verdict['level'] | 'incomplete', string> = {
-  ok: 'OK',
+  ok: 'No red flags found',
   caution: 'Caution',
   warning: 'Warning',
   incomplete: 'Check incomplete',
