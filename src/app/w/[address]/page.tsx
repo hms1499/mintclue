@@ -9,7 +9,6 @@ import { WalletIcon } from '@/components/icons';
 import { Money } from '@/components/Money';
 import { Notice } from '@/components/Notice';
 import { Shell } from '@/components/Shell';
-import { VerdictBadge } from '@/components/VerdictBadge';
 import { BusyError } from '@/lib/cache';
 import { tokenInitial } from '@/lib/format';
 import { classifyAccount } from '@/lib/solana';
@@ -32,7 +31,6 @@ function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
         </span>
         <span className="sl-item-end">
           <span className="sl-num" style={{ fontWeight: 500 }}>{h.valueUsd !== null ? <Money usd={h.valueUsd} fx={null} /> : '—'}</span>
-          {!h.spam && <VerdictBadge level={h.verdict.level} />}
         </span>
       </Link>
     </li>

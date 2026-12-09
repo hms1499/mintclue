@@ -1,8 +1,6 @@
 import 'server-only';
 import { walletBalances, walletPnl, num } from '@/lib/coingecko';
 import { getConfig } from '@/lib/config';
-import { evaluate } from '@/lib/rules';
-import type { TokenFacts, Verdict } from '@/lib/types';
 
 export type Holding = {
   mint: string;
@@ -11,7 +9,6 @@ export type Holding = {
   valueUsd: number | null;
   listed: boolean;
   spam: boolean;
-  verdict: Verdict;
   realizedPnlUsd: number | null;
   unrealizedPnlUsd: number | null;
 };
@@ -47,23 +44,18 @@ export async function buildWalletReport(address: string): Promise<WalletReport |
   const pnlSupported = (pa?.networks ?? []).includes('solana') && stats.length > 0;
   const statFor = (mint: string) => (pnlSupported ? stats.find((s) => (s.address ?? s.token_address) === mint) : undefined);
 
-  const now = Date.now();
   const holdings = balances
     .filter((b) => (b.network ?? 'solana') === 'solana')
     .map((b): Holding => {
       const listed = !!b.coingecko_coin_id;
       const valueUsd = num(b.value_usd);
-      const facts: TokenFacts = {
-        address: b.address, name: b.name ?? '', symbol: b.symbol ?? '', coinId: b.coingecko_coin_id ?? null, listingKnown: true, gtVerified: false,
-        mintAuthority: 'unknown', freezeAuthority: 'unknown', isHoneypot: 'unknown', token2022: null,
-        top10Pct: null, liquidityUsd: num(b.total_reserve_in_usd), priceUsd: num(b.price_usd), poolCreatedAt: null,
-        launchComplete: null, sameNameAs: null, market: num(b.price_usd) !== null ? 'checked' : 'missing', sources: {},
-      };
+      const name = b.name ?? '';
+      const symbol = b.symbol ?? '';
       const s = statFor(b.address);
+      // No verdict here: balances lack the RPC and holder facts, so it could disagree with /t/<mint>, which each row links to.
       return {
-        mint: b.address, name: facts.name, symbol: facts.symbol, valueUsd, listed,
-        spam: isSpam(listed, valueUsd, facts.name, facts.symbol),
-        verdict: evaluate(facts, now),
+        mint: b.address, name, symbol, valueUsd, listed,
+        spam: isSpam(listed, valueUsd, name, symbol),
         realizedPnlUsd: s ? num(s.realized_pnl_usd) : null,
         unrealizedPnlUsd: s ? num(s.unrealized_pnl_usd) : null,
       };

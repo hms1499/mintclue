@@ -34,7 +34,7 @@ describe('buildWalletReport', () => {
     expect(r.totalValueUsd).toBeCloseTo(1581986225.5, 0);
     expect(r.holdings.length).toBe(100);
     expect(r.holdings[0]).toMatchObject({ symbol: 'SOL', listed: true, spam: false });
-    expect(r.holdings[0].verdict.level).toBe('ok');
+    expect(r.holdings[0]).not.toHaveProperty('verdict');
   });
 
   test('pnl_unsupported_hidden', async () => {
