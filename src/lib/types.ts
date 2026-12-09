@@ -48,7 +48,7 @@ export type TokenFacts = {
 export type ReasonCode =
   | 'honeypot' | 'non_transferable' | 'default_frozen' | 'permanent_delegate' | 'mint_authority'
   | 'freeze_authority' | 'transfer_fee' | 'transfer_hook' | 'same_name' | 'no_market'
-  | 'young_concentrated' | 'listed_concentrated' | 'hard_to_sell' | 'unverified_pool_size'
+  | 'young_concentrated' | 'concentrated' | 'listed_concentrated' | 'hard_to_sell' | 'unverified_pool_size'
   | 'not_listed' | 'launch_phase';
 
 export type Reason = { code: ReasonCode; severity: 'warning' | 'caution' | 'info'; text: string; source?: SourceRef };

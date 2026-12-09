@@ -43,7 +43,9 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   if (f.market === 'missing') row('no_market', 'data', ['warning', 'No pool found on CoinGecko'], null);
   if (afterLaunch && f.top10Pct !== null && f.top10Pct > CONCENTRATED_TOP10_PCT) {
     const share = `${Math.round(f.top10Pct)}%`;
-    if (poolAgeDays !== null && poolAgeDays >= 0 && poolAgeDays < YOUNG_POOL_DAYS) row('young_concentrated', 'info', ['warning', `The reference pool is recent. The top 10 holders have ${share} of the token`], null);
+    const young = poolAgeDays !== null && poolAgeDays >= 0 && poolAgeDays < YOUNG_POOL_DAYS;
+    if (young) row('young_concentrated', 'info', ['warning', `The reference pool is recent. The top 10 holders have ${share} of the token`], null);
+    else row('concentrated', 'info', ['caution', `10 wallets hold ${share} of the token, so a few sellers can move the price`], null);
     row('listed_concentrated', 'info', null, ['info', `10 wallets hold ${share}. For listed tokens these are usually team, treasury or exchange wallets`]);
   }
   if (f.liquidityUsd !== null) {

@@ -101,6 +101,15 @@ describe('evaluate: review focus', () => {
     expect(codes(old.reasons)).not.toContain('young_concentrated');
   });
 
+  test('unlisted_concentrated_old_or_unknown_pool_cautions', () => {
+    for (const poolCreatedAt of [NOW - 8 * DAY, null]) {
+      const v = evaluate(facts({ launchComplete: true, top10Pct: 90, poolCreatedAt }), NOW);
+      expect(v.reasons.find((r) => r.code === 'concentrated')?.severity).toBe('caution');
+    }
+    const listed = evaluate(facts({ coinId: 'c', top10Pct: 90 }), NOW);
+    expect(codes([...listed.reasons, ...listed.notes])).not.toContain('concentrated');
+  });
+
   test('unlisted_permanent_delegate_warns', () => {
     const v = evaluate(facts({ token2022: { ...t22, permanentDelegate: true } }), NOW);
     expect(v.level).toBe('warning');
