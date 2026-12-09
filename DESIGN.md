@@ -460,6 +460,19 @@ The dashed frame is a `1px dashed` strong hairline with no corner marks (the ear
 ### Holder bar and chart
 - Holder bar: 14 px tall, 2 px gaps, segments in ink, graphite, tick grey, then hairline. Chart: token in a 2 px ink line, Bitcoin in a 2 px tick-grey line dashed 5 4.
 
+## Motion
+
+One thesis: you watch MintClue read the token, then the verdict lands on its step. Everything is CSS (plus small client effects); nothing waits on an animation, and `prefers-reduced-motion: reduce` shows every end state at once.
+
+- **Checking:** the loading screen lists the sources being read, all at the same time because the fetches run in parallel. Under each line a 3 px pill track carries a short graphite band (1.3 s, staggered 180 ms). It never shows one source as done before another.
+- **Verdict moment:** on a result, the scale passes the steps below the verdict (a 260 ms tint flash each, 120 ms apart), lands on the verdict (420 ms, the solid shape scales in), and the finding rises 6 px into place after 300 ms. Once per load.
+- **Address read:** a soft ink band (9%) sweeps each address line once (700 ms, the second line 140 ms later); the differing characters are marked after it (from 700 ms). On home it runs when the example scrolls into view.
+- **Home demo:** the "Check any token" card cycles No red flags found → Caution → Warning every 4.2 s, replaying the verdict moment; it holds on hover or focus, stops when the tab is hidden, and does not cycle with reduced motion. The three small tags below it pick an example. The home search placeholder rotates through accepted inputs every 2.6 s while the field is empty and unfocused.
+- **Feedback:** buttons press to 0.97 scale; copy icons pop (320 ms); a helpful vote stamps in with a solid check; hovering a chip, token pill, list row or arrow link moves only its icon or logo, never the control itself.
+- **Lists:** token lists rise in once, 30 ms apart, capped at the tenth row.
+- **Empty and error states:** a blueprint drawing (coin, lens, dashed construction lines) draws its strokes once over 900 ms; the coin's mark is "?" for nothing found and "!" for an error.
+- Page-to-page View Transitions were tried and dropped: on this Next.js 16.5 route structure they never started.
+
 ## Do's and Don'ts
 
 ### Do:
