@@ -10,10 +10,10 @@ Built for the Long Tail: CoinGecko API Hackathon on Solana, Consumer Apps track.
 
 | Paste this | What you should see |
 |---|---|
-| `$TRUMP` | Listed and unlisted tokens sharing the ticker. Pick an unlisted one: its address sits under the listed token's, with the differing characters underlined. |
+| `$TRUMP` | Listed and unlisted tokens sharing the name. Open an unlisted one: "Looking for Official Trump?" lays its address under the listed token's, with the differing characters underlined. |
 | `https://pump.fun/coin/31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump` | The token behind the link (the `ref` and wallet parts of a link are ignored), with its verdict, reasons and sources. |
-| `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) | A listed stablecoin: the issuer's freeze power is a note, not an alarm. |
-| Any Solana wallet address | Holdings with value and spam folded below. Not indexed, no share image. |
+| `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) | A listed stablecoin: the issuer can still print and freeze it, explained as usual for stablecoins rather than raised as an alarm. |
+| Any Solana wallet address | Tokens that need a look (copies of top coins, unsolicited spam) first, then holdings. Not indexed, no share image. |
 | An Ethereum, Bitcoin or Tron address, or a transaction signature | A short explanation of what it is and what to paste instead. |
 
 Every token result has a shareable `/t/<mint>` URL with a preview image for X, Telegram and Discord.

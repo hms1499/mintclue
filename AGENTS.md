@@ -46,7 +46,7 @@ MintClue is a plain-language second opinion on any Solana token (Next.js App Rou
 ## Product rules (from `PRODUCT.md`; they apply to code and to UI copy)
 
 - Never label a token "scam" or "fake". State verifiable facts only.
-- Verdicts (OK / Caution / Warning) come from deterministic rules in `src/lib/rules.ts`, never from an LLM.
+- Verdicts (No red flags found / Caution / Warning) come from deterministic rules in `src/lib/rules.ts`, never from an LLM.
 - Every number shows its source. Attribute CoinGecko wherever its data appears.
 - No buy/sell call to action and no trade, swap or referral links. No wallet connection.
 - "Listed on CoinGecko" must never read as "safe".

@@ -12,7 +12,7 @@ Global crypto newcomers who were sent a Solana token (on X, Telegram, Discord, o
 
 ## Product Purpose
 
-MintClue is a plain-language second opinion on any Solana token. Paste what you received and get a verdict (OK, Caution or Warning) with the reasons and the numbers behind them. It also scans a wallet read-only and flags airdropped spam and lookalikes.
+MintClue is a plain-language second opinion on any Solana token. Paste what you received and get a verdict (No red flags found, Caution or Warning) with the reasons and the numbers behind them. It also scans a wallet read-only and flags airdropped spam and lookalikes.
 
 Success: real people use it during the test week (page views, "Was this helpful?" answers, logged unmatched queries); a judge can run it end to end from the README; someone new to crypto can use it without help. Built for the Long Tail: CoinGecko API Hackathon on Solana, Consumer Apps track (deadline 2026-12-15).
 
