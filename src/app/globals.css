@@ -285,8 +285,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
 
 /* Home */
 .sl-hero { position: relative; display: grid; justify-items: center; padding-block: clamp(64px, 8.5vw, 120px) clamp(64px, 8vw, 112px); }
-/* A ruled sheet behind the search, like the ruled address lines, fading out from the centre */
-.sl-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(transparent 31px, var(--line) 31px); background-size: 100% 32px; mask-image: radial-gradient(ellipse 60% 75% at 50% 40%, black, transparent); }
+.sl-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: url('/home-paper.webp') center top / cover no-repeat; mask-image: linear-gradient(black 80%, transparent); }
 .sl-hero-text { position: relative; width: min(100%, var(--search-content-max)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; text-align: center; }
 .sl-hero h1 { margin: 0; font-size: clamp(40px, 5.3vw, 76px); line-height: 1.03; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
 .sl-hero h1 span { display: block; }
@@ -305,10 +304,12 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-home-comparison .sl-serial[data-pasted] .sl-address-diff { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .sl-hero::before { animation: sl-paper-appear 500ms var(--ease-out) both; }
   .sl-home-comparison[data-in-view] .sl-address-diff { animation: sl-address-reveal 360ms var(--ease-out) both; }
   .sl-home-comparison[data-in-view] .sl-serial[data-pasted] .sl-address-diff { animation: sl-mark 420ms var(--ease-out) 170ms both; }
 }
 
+@keyframes sl-paper-appear { from { opacity: 0.7; } to { opacity: 1; } }
 @keyframes sl-address-reveal { from { text-decoration-color: transparent; } to { text-decoration-color: var(--ink-muted); } }
 
 .sl-home-section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
@@ -370,6 +371,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
   .sl-stat dd { font-size: 20px; }
   .sl-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .sl-hero { padding-block: 64px; }
+  .sl-hero::before { background-size: 175% 100%; }
   .sl-hero-text { gap: 16px; }
   .sl-hero .sl-lede { font-size: 17px; line-height: 26px; }
   .sl-home .sl-home-proof, .sl-how { grid-template-columns: minmax(0, 1fr); }
