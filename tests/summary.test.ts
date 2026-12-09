@@ -10,18 +10,20 @@ const base: TokenFacts = {
 };
 
 describe('summarize', () => {
-  test('a recent reference pool does not date the token', () => {
-    expect(summarize(base)).toBe('CoinGecko lists this mint.');
+  test('says what was checked, never that it is listed', () => {
+    expect(summarize(base)).toBe("The creator can't print more or freeze your tokens.");
+    expect(summarize({ ...base, top10Pct: 88.2 })).toBe("The creator can't print more or freeze your tokens. The top 10 wallets hold 88%, which is usual for a listed token.");
   });
 
-  test('known issuer controls lead the finding', () => {
+  test('known issuer controls lead the finding, with context for listed issuers', () => {
     expect(summarize({ ...base, mintAuthority: 'yes', freezeAuthority: 'yes' })).toBe(
-      'The issuer can still print more and freeze tokens. CoinGecko lists this mint.',
+      'The issuer can still print more and freeze tokens. Issuers of listed stablecoins usually keep these powers.',
     );
+    expect(summarize({ ...base, coinId: null, freezeAuthority: 'yes' })).toBe('The issuer can still freeze tokens.');
   });
 
   test('incomplete checks still offer address verification', () => {
-    expect(summarize({ ...base, coinId: null, listingKnown: false, market: 'unavailable' })).toBe(
+    expect(summarize({ ...base, coinId: null, listingKnown: false, market: 'unavailable', mintAuthority: 'unknown', freezeAuthority: 'unknown' })).toBe(
       'Use the full Solana address to verify this token.',
     );
   });

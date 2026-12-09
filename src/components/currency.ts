@@ -41,6 +41,7 @@ export function formatMoney(usd: number, cur: string, fx: Record<string, number>
     style: 'currency',
     currency: code.toUpperCase(),
     notation: Math.abs(amount) >= 100_000 ? 'compact' : 'standard',
-    maximumFractionDigits: Math.abs(amount) >= 100 ? 0 : Math.abs(amount) >= 1 ? 2 : 6,
+    // Below 1: four significant digits ("$0.7297"), two for dust ("$0.0000065") so the figure fits its cell.
+    ...(Math.abs(amount) >= 1 ? { maximumFractionDigits: Math.abs(amount) >= 100 ? 0 : 2 } : { maximumSignificantDigits: Math.abs(amount) >= 0.001 ? 4 : 2 }),
   }).format(amount);
 }

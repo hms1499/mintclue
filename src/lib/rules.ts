@@ -7,7 +7,7 @@ export const HARD_TO_SELL_USD = 10_000;
 
 type Severity = Reason['severity'];
 const RANK: Record<Severity, number> = { warning: 0, caution: 1, info: 2 };
-const LAUNCH_PHASE = 'Still in its launch phase, so it trades differently until it graduates';
+const LAUNCH_PHASE = 'Still on its launch site, such as pump.fun, where it trades differently until it moves to a regular pool';
 
 /** Deterministic verdict from spec section 7. `now` and `poolCreatedAt` are epoch ms. */
 export function evaluate(f: TokenFacts, now: number): Verdict {
@@ -38,26 +38,28 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   if (t?.transferHook) row('transfer_hook', 'rpc', ['caution', 'Custom code runs on every transfer'], ['info', 'Custom code runs on every transfer']);
   if (f.sameNameAs) {
     const n = `${f.sameNameAs.name} (rank ${f.sameNameAs.rank})`;
-    row('same_name', 'search', ['warning', `Shares the ticker of ${n} on CoinGecko`], ['info', `Shares the ticker of ${n} on CoinGecko`]);
+    row('same_name', 'search', ['warning', `This is not the ${f.sameNameAs.name} listed on CoinGecko (rank ${f.sameNameAs.rank}). It only shares the ticker`], ['info', `Shares the ticker of ${n} on CoinGecko`]);
   }
   if (f.market === 'missing') row('no_market', 'data', ['warning', 'No pool found on CoinGecko'], null);
   if (afterLaunch && f.top10Pct !== null && f.top10Pct > CONCENTRATED_TOP10_PCT) {
     const share = `${Math.round(f.top10Pct)}%`;
     const young = poolAgeDays !== null && poolAgeDays >= 0 && poolAgeDays < YOUNG_POOL_DAYS;
-    if (young) row('young_concentrated', 'info', ['warning', `The reference pool is recent. The top 10 holders have ${share} of the token`], null);
+    if (young) row('young_concentrated', 'info', ['warning', `The main trading pool is new. The top 10 holders have ${share} of the token`], null);
     else row('concentrated', 'info', ['caution', `10 wallets hold ${share} of the token, so a few sellers can move the price`], null);
     row('listed_concentrated', 'info', null, ['info', `10 wallets hold ${share}. For listed tokens these are usually team, treasury or exchange wallets`]);
   }
   if (f.liquidityUsd !== null) {
     const pool = formatUsd(f.liquidityUsd);
-    const hard = `The reference pool holds ${pool}, so it may be hard to sell`;
+    const hard = `The main trading pool holds ${pool}, so it may be hard to sell`;
     if (f.liquidityUsd < HARD_TO_SELL_USD) row('hard_to_sell', 'data', ['warning', hard], ['caution', hard]);
     else row('unverified_pool_size', 'data', ['caution', `Pool size (${pool}) is self-reported for unlisted tokens`], null);
   }
   if (!listed && f.listingKnown) add('not_listed', 'caution', 'Not listed on CoinGecko', 'listing');
   if (f.launchComplete === false) add('launch_phase', 'caution', LAUNCH_PHASE, 'info');
 
-  const ranked = out.filter((r) => r.severity !== 'info').sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+  // A lookalike is the headline whenever it is a warning: it answers "is this the real one?".
+  const lookalikeFirst = (r: Reason) => (r.code === 'same_name' ? 0 : 1);
+  const ranked = out.filter((r) => r.severity !== 'info').sort((a, b) => RANK[a.severity] - RANK[b.severity] || lookalikeFirst(a) - lookalikeFirst(b));
   return {
     level: ranked[0]?.severity === 'warning' ? 'warning' : ranked.length ? 'caution' : 'ok',
     reasons: ranked.slice(0, 3),

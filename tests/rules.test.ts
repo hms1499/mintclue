@@ -60,17 +60,24 @@ describe('evaluate: required cases', () => {
 describe('evaluate: reasons carry numbers', () => {
   test('hard_to_sell_has_amount', () => {
     const v = evaluate(facts({ liquidityUsd: 4422 }), NOW);
-    expect(v.reasons.find((r) => r.code === 'hard_to_sell')?.text).toBe('The reference pool holds $4,422, so it may be hard to sell');
+    expect(v.reasons.find((r) => r.code === 'hard_to_sell')?.text).toBe('The main trading pool holds $4,422, so it may be hard to sell');
   });
   test('concentration_has_percent', () => {
     const v = evaluate(facts({ launchComplete: true, top10Pct: 95.2, poolCreatedAt: NOW - DAY }), NOW);
-    expect(v.reasons.find((r) => r.code === 'young_concentrated')?.text).toBe('The reference pool is recent. The top 10 holders have 95% of the token');
+    expect(v.reasons.find((r) => r.code === 'young_concentrated')?.text).toBe('The main trading pool is new. The top 10 holders have 95% of the token');
     const listed = evaluate(facts({ coinId: 'c', top10Pct: 88.07 }), NOW);
     expect(listed.notes.find((r) => r.code === 'listed_concentrated')?.text).toBe('10 wallets hold 88%. For listed tokens these are usually team, treasury or exchange wallets');
   });
   test('same_name_has_rank', () => {
     const v = evaluate(facts({ sameNameAs: { coinId: 'official-trump', name: 'Official Trump', rank: 133, mint: 'm' } }), NOW);
-    expect(v.reasons.find((r) => r.code === 'same_name')?.text).toBe('Shares the ticker of Official Trump (rank 133) on CoinGecko');
+    expect(v.reasons.find((r) => r.code === 'same_name')?.text).toBe('This is not the Official Trump listed on CoinGecko (rank 133). It only shares the ticker');
+    const listed = evaluate(facts({ coinId: 'c', sameNameAs: { coinId: 'official-trump', name: 'Official Trump', rank: 133, mint: 'm' } }), NOW);
+    expect(listed.notes.find((r) => r.code === 'same_name')?.text).toBe('Shares the ticker of Official Trump (rank 133) on CoinGecko');
+  });
+
+  test('lookalike_leads_other_warnings', () => {
+    const v = evaluate(facts({ freezeAuthority: 'yes', sameNameAs: { coinId: 'bonk', name: 'Bonk', rank: 161, mint: 'm' } }), NOW);
+    expect(codes(v.reasons).slice(0, 2)).toEqual(['same_name', 'freeze_authority']);
   });
 });
 

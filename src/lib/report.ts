@@ -37,7 +37,7 @@ export async function buildTokenReport(mint: string, account = readAccount(mint)
   const rpcMint = accC?.value.kind === 'mint' ? accC.value : null;
   const infoSource = infoC ? src('CoinGecko token info', `${NET}/tokens/${mint}/info`, infoC) : undefined;
   const dataSource = dataC ? src('CoinGecko token data', `${NET}/tokens/${mint}`, dataC) : undefined;
-  const rpcSource = rpcMint && accC ? src('Solana RPC', 'getAccountInfo', accC) : undefined;
+  const rpcSource = rpcMint && accC ? src('Solana network', 'getAccountInfo', accC) : undefined;
   const coinId = info?.coinId ?? data?.coinId ?? null;
   let listingSource = infoSource;
   if (data?.coinId && !info?.coinId) listingSource = dataSource;
@@ -91,7 +91,7 @@ export async function buildTokenReport(mint: string, account = readAccount(mint)
     market === 'unavailable' && 'Market data unavailable',
     market === 'missing' && first?.code !== 'no_market' && 'No pool found on CoinGecko',
     market === 'checked' && facts.liquidityUsd === null && 'Pool size unavailable',
-    !controlsChecked && 'Solana controls unavailable',
+    !controlsChecked && 'Creator controls unavailable',
     facts.launchComplete !== false && holders !== 'checked' && (holders === 'missing' ? 'No holder data found on CoinGecko' : 'Holder data unavailable'),
     usesStaleData && 'Some data is from an earlier check',
   ].filter(Boolean).join('. ');

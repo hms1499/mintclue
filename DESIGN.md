@@ -355,10 +355,10 @@ A warm off-white paper with a cool near-black ink, one violet pointer, and three
 
 ### Hierarchy
 - **Display** (500, 40–76 px, 1.03 line height, -0.035em): The centered home headline breaks to a graphite second line.
-- **Title** (500, 44/48 px, -0.035em; 34/38 px under 860 px): The token name in the result frame, with its ticker beside it in 16 px muted mono. Long labels use a compact 24/30 px title, with the full labels in a disclosure near the verification actions.
+- **Finding** (500, 32/38 px, -0.025em, max 30ch, balanced; 23/29 px under 860 px): The verdict moment. The one-sentence finding is the result page's `h1` and its loudest text, directly under the large verdict tag.
+- **Token label** (500, 20/26 px, -0.01em; 18/24 px for long labels): The token name above the verdict, with its ticker in 14 px muted mono and a 40 px logo. It identifies the token; it never outranks the finding. A lookalike shows the initial, not the borrowed logo.
 - **Headline** (500, 36/42 px, -0.03em): Page headings (wallet, not-found). A muted subline drops under it as its own block at 0.6em, line-height 1.4, -0.015em, 6 px above. Section headings 34/40 px (28/34 px mobile).
 - **Figure** (500, 22/28 px, tabular): Stat cell values; 24 px for inline live counts.
-- **Summary** (400, 21/31 px; 19/28 px mobile, max 46ch): The one-sentence finding.
 - **Section and panel titles** (500, 22/28, 20/26 and 18/24 px, -0.01 to -0.015em): Frame title, address comparison title, card heads.
 - **Lede** (400, 19/29 px, muted, max 52ch).
 - **Body** (400, 16/24 px): Default. 15/22 px inside cards and rows; 17 px medium for FAQ questions and the vote prompt.
@@ -379,7 +379,7 @@ The Open Graph card (1200 x 630) uses self-hosted Geist 400/500 and Geist Mono 5
 
 The top bar, main sections and footer share a centered 1232 px content width, with minimum gutters of 24 px and 16 px at 860 px and below. The token result uses a flexible left frame and a 380 px right column, 28 px apart, and stacks at 980 px and below. Wallet holdings and search choice panels span the content width. Large search fields and standalone introductory copy are capped at 720 px. FAQ answers use a reading width of `66ch`.
 
-In the result frame, the verdict and primary finding form an 8 px group. Full addresses and links for verification and issuer controls come before the supporting figures and price history. Check incomplete uses the information icon and the neutral paper and graphite palette.
+In the result frame the reading order is: token label, the large verdict tag with its "Checked" time, the finding as the headline, then caveats and one source line. A Warning adds an "If someone sent you this" card (white on hairline, 18 px title, three short steps) before the address. On Caution and Warning pages, passed issuer checks render neutral, without the green mark, and the Bitcoin chart on a Warning sits in a disclosure after a one-line market caveat. Source lines name the source only; the time lives once beside the verdict and in each line's hover title. Full addresses and links for verification and issuer controls come before the supporting figures and price history. Check incomplete uses the information icon and the neutral paper and graphite palette.
 
 On home, a 720 px centered column holds the headline, search, and example links. An archival paper image behind this area reaches the page edges and fades into the page paper. The BONK comparison precedes pool discovery. Both sit in the shared content frame and stack on phones. Home example links have 44 px touch targets.
 
@@ -419,6 +419,8 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on
 
 ### Verdict tag
 - Square tag, 34 px tall (28 px in lists), icon (19 px) plus word, 16 px medium, verdict colour on its tint.
+- **Large** (the result frame only): 40 px tall, 22 px icon, 18 px medium, padded 0 16px 0 12px, followed by a 12 px mono "Checked" time.
+- Words: **No red flags found**, **Caution**, **Warning**, **Check incomplete**.
 
 ### Cards / Containers
 - **Panel:** White, 1 px hairline, square. Head 16px 20px 10px with an 18 px title and an optional caveat; body 4px 20px 18px; foot above a hairline.

@@ -34,7 +34,7 @@ export function PriceChart({ series, symbol, fx }: { series: Series; symbol: str
       </svg>
       <div className="sl-chart-legend"><span>{symbol} {pct(tokenPct)}</span><span className="sl-muted">Bitcoin {pct(btcPct)} (dashed)</span></div>
       <p>{money(startUsd)} put in {days} ago would now be {money(startUsd * (1 + tokenPct / 100))}. In Bitcoin: {money(startUsd * (1 + btcPct / 100))}.</p>
-      <p className="sl-source">Past moves don&apos;t predict future ones.</p>
+      <p className="sl-caveat">Past moves don&apos;t predict future ones.</p>
     </div>
   );
 }

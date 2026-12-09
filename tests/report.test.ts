@@ -112,7 +112,7 @@ describe('buildTokenReport', () => {
     const { buildTokenReport } = await load();
     const r = await buildTokenReport(MINTS.usdc, Promise.reject(new Error('RPC unavailable')));
     expect(r.verdict).toBeNull();
-    expect(r.coverageNote).toContain('Solana controls unavailable');
+    expect(r.coverageNote).toContain('Creator controls unavailable');
     expect(r.facts.freezeAuthority).toBe('yes');
   });
 
