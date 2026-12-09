@@ -360,7 +360,7 @@ A warm off-white paper with a cool near-black ink, one violet pointer, and three
 ### Hierarchy
 - **Display** (500, 40–76 px, 1.03 line height, -0.035em): The centered home headline breaks to a graphite second line.
 - **Finding** (500, 32/38 px, -0.025em, max 30ch, balanced; 23/29 px under 860 px): The verdict moment. The one-sentence finding is the result page's `h1` and its loudest text, directly under the large verdict tag.
-- **Token label** (500, 20/26 px, -0.01em; 18/24 px for long labels): The token name above the verdict, with its ticker in 14 px muted mono and a 40 px logo. It identifies the token; it never outranks the finding. A lookalike shows the initial, not the borrowed logo.
+- **Token label** (500, 20/26 px, -0.01em; 18/24 px for long labels): The token name above the verdict, with its ticker in 14 px muted mono and a 40 px logo. It identifies the token; it never outranks the finding. Unlisted tokens show the initial, never their own logo: a copy's borrowed logo would make it look legitimate.
 - **Headline** (500, 36/42 px, -0.03em): Page headings (wallet, not-found). A muted subline drops under it as its own block at 0.6em, line-height 1.4, -0.015em, 6 px above. Section headings 34/40 px (28/34 px mobile). The home proof heading ("Same ticker. Different token.") is fluid, 34–54 px at 1.08, the one section heading allowed to grow toward display size.
 - **Figure** (500, 22/28 px, tabular): Stat cell values; 24 px for inline live counts.
 - **Section and panel titles** (500, 22/28, 20/26 and 18/24 px, -0.01 to -0.015em): Frame title, address comparison title, card heads.

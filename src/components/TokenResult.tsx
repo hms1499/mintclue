@@ -98,7 +98,6 @@ export function TokenResult({ report }: { report: TokenReport }) {
   const distribution = profile?.distribution ?? (f.top10Pct !== null ? { top10: f.top10Pct, next10: null, next20: null, rest: null } : null);
   const showHolders = !launchPhase && !!distribution;
   // The holder panel already explains concentration for listed tokens; don't repeat it below.
-  const lookalike = first?.code === 'same_name' && first.severity === 'warning';
   const level = verdict?.level ?? 'incomplete';
   // The holder panel explains concentration, and a fallback finding already states issuer powers; don't repeat either.
   const summarized: readonly string[] = first ? [] : SUMMARIZED_NOTES;
@@ -118,7 +117,8 @@ export function TokenResult({ report }: { report: TokenReport }) {
       <div className="sl-result">
         <section className="sl-note" data-level={verdict?.level} aria-labelledby="finding">
           <div className="sl-note-id">
-            {profile?.imageUrl && !lookalike ? (
+            {/* Unlisted tokens show their initial: a borrowed logo would make a copy look legitimate */}
+            {profile?.imageUrl && listed ? (
               // eslint-disable-next-line @next/next/no-img-element -- token images come from CoinGecko's CDN as-is
               <img className="sl-logo" src={profile.imageUrl} alt="" width={40} height={40} />
             ) : (
