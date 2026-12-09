@@ -10,7 +10,7 @@ export function Examples({ label = 'Try', children }: { label?: string; children
       <span className="sl-muted" style={{ fontSize: 13 }}>{label}</span>
       <Link className="sl-chip" href={q('$TRUMP')}>$TRUMP</Link>
       <Link className="sl-chip" href={q(PUMP_LINK)}>pump.fun link</Link>
-      <Link className="sl-chip sl-chip-address" href={q(USDC)} aria-label={`USDC address ${USDC}`}>EPjF…Dt1v</Link>
+      <Link className="sl-chip" href={q(USDC)} aria-label={`USDC address ${USDC}`}>USDC address</Link>
       {children}
     </div>
   );

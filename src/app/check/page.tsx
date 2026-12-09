@@ -63,7 +63,7 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
         {r.type === 'choices' && (
           <>
             <h1 className="sl-h1">Which one did you mean?</h1>
-            <p className="sl-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”. Pick the one you were sent and check that the address matches.</p>
+            <p className="sl-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”. Paste the address you were sent to find the right one.</p>
             <ChoiceList query={r.query} listed={r.listed} unlisted={r.unlisted} />
           </>
         )}

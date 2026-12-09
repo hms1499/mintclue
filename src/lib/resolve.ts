@@ -1,12 +1,12 @@
 import 'server-only';
 import { BusyError } from '@/lib/cache';
-import { coinsList, searchCoins, searchPools } from '@/lib/coingecko';
+import { coinsList, safeImage, searchCoins, searchPools } from '@/lib/coingecko';
 import { classifyInput } from '@/lib/input/classify';
 import { classifyAccount } from '@/lib/solana';
 import { logUnmatched } from '@/lib/store';
 import type { Choice, CoinListEntry, ExplainCode, Resolution } from '@/lib/types';
 
-type CoinLike = { id: string; name?: string; symbol?: string; market_cap_rank?: number | null };
+type CoinLike = { id: string; name?: string; symbol?: string; market_cap_rank?: number | null; thumb?: string };
 
 const MAX_LISTED = 5;
 const MAX_UNLISTED = 10;
@@ -75,6 +75,7 @@ function listedChoices(coins: CoinLike[], list: CoinListEntry[]): Choice[] {
       listed: true,
       coinId: coin.id,
       rank: coin.market_cap_rank ?? null,
+      imageUrl: safeImage(coin.thumb),
     }));
 }
 

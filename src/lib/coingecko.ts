@@ -52,7 +52,7 @@ export function tokenInfo(mint: string): Promise<Cached<TokenInfo | null>> {
       isHoneypot: tri(a.is_honeypot),
       top10Pct: num(a.holders?.distribution_percentage?.top_10),
       launchComplete: typeof a.launchpad_details?.completed === 'boolean' ? a.launchpad_details.completed : null,
-      imageUrl: typeof a.image_url === 'string' && a.image_url.startsWith('https://') && !a.image_url.includes('missing') ? a.image_url : null,
+      imageUrl: safeImage(a.image_url),
       description: firstSentence(a.description),
       website: Array.isArray(a.websites) ? website(a.websites[0]) : null,
       twitter: typeof a.twitter_handle === 'string' && a.twitter_handle ? a.twitter_handle.replace(/^@/, '') : null,
@@ -60,6 +60,11 @@ export function tokenInfo(mint: string): Promise<Cached<TokenInfo | null>> {
       distribution: distribution(a.holders?.distribution_percentage),
     })),
   );
+}
+
+/** An https image URL from CoinGecko, or null for missing placeholders and anything else. */
+export function safeImage(v: unknown): string | null {
+  return typeof v === 'string' && v.startsWith('https://') && !v.includes('missing') ? v : null;
 }
 
 function website(value: unknown): string | null {
@@ -183,7 +188,7 @@ export function searchPools(q: string): Promise<Cached<PoolSearchHit[] | null>> 
         const t = included.find((i) => i.id === p.relationships?.base_token?.data?.id);
         return {
           pool: p.attributes.address,
-          base: t ? { address: t.attributes.address, name: t.attributes.name, symbol: t.attributes.symbol, coinId: t.attributes.coingecko_coin_id ?? null } : null,
+          base: t ? { address: t.attributes.address, name: t.attributes.name, symbol: t.attributes.symbol, coinId: t.attributes.coingecko_coin_id ?? null, imageUrl: safeImage(t.attributes.image_url) } : null,
         };
       }),
     ),

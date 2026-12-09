@@ -17,10 +17,6 @@ export function isDisplaySafe(text: string): boolean {
 
 const safe = (r: PoolRow) => isDisplaySafe(r.name) && isDisplaySafe(r.symbol);
 
-export function trendingRows(rows: PoolRow[], n = 5): PoolRow[] {
-  return rows.filter(safe).slice(0, n);
-}
-
 /** The most-repeated safe name among new pools with at least two different tokens, oldest pool first. */
 export function repeatedName(rows: PoolRow[]): { name: string; tokens: PoolRow[] } | null {
   const groups = new Map<string, Map<string, PoolRow>>();
@@ -38,12 +34,21 @@ export function repeatedName(rows: PoolRow[]): { name: string; tokens: PoolRow[]
   return { name: tokens[0].name.trim(), tokens };
 }
 
+/** "4 seconds", "12 minutes", "3 hours": how close together a set of pools opened. */
+export function spanText(ms: number): string {
+  const s = Math.max(1, Math.round(ms / 1000));
+  if (s < 60) return `${s} ${s === 1 ? 'second' : 'seconds'}`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} ${m === 1 ? 'minute' : 'minutes'}`;
+  const h = Math.round(m / 60);
+  return `${h} ${h === 1 ? 'hour' : 'hours'}`;
+}
+
 export function distinctTokens(rows: PoolRow[]): number {
   return new Set(rows.map((r) => r.address)).size;
 }
 
 export type HomeFeed = {
-  trending: PoolRow[];
   unlistedTrending: number;
   trendingTotal: number;
   newPoolTokens: number;
@@ -58,7 +63,6 @@ export async function getHomeFeed(): Promise<HomeFeed | null> {
     const [t, n] = await Promise.all([trendingPools(), newPools()]);
     if (!t.value || !n.value) return null;
     return {
-      trending: trendingRows(t.value),
       unlistedTrending: t.value.filter((r) => !r.listed).length,
       trendingTotal: t.value.length,
       newPoolTokens: distinctTokens(n.value),

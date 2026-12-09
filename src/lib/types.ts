@@ -108,9 +108,9 @@ export type TokenData = {
   market: CheckStatus;
 };
 
-export type SearchCoin = { id: string; name: string; symbol: string; market_cap_rank: number | null };
+export type SearchCoin = { id: string; name: string; symbol: string; market_cap_rank: number | null; thumb?: string };
 export type CoinListEntry = { id: string; symbol: string; name: string; platforms: Record<string, string | null> };
-export type PoolSearchHit = { pool: string; base: { address: string; name: string; symbol: string; coinId: string | null } | null };
+export type PoolSearchHit = { pool: string; base: { address: string; name: string; symbol: string; coinId: string | null; imageUrl: string | null } | null };
 
 export type AccountKind =
   | { kind: 'mint'; decimals: number; supply: string; mintAuthority: string | null; freezeAuthority: string | null; isNft: boolean; token2022: Token2022 | null }
@@ -118,7 +118,8 @@ export type AccountKind =
   | { kind: 'wallet' }
   | { kind: 'other'; owner: string };
 
-export type Choice = { mint: string; name: string; symbol: string; listed: boolean; coinId: string | null; rank: number | null };
+/** `imageUrl` is set for listed choices only: an unlisted copy's borrowed logo would make it look legitimate. */
+export type Choice = { mint: string; name: string; symbol: string; listed: boolean; coinId: string | null; rank: number | null; imageUrl?: string | null };
 
 export type ExplainCode =
   | 'empty' | 'too_long' | 'invalid_chars' | 'tx_signature' | 'evm_address' | 'btc_address' | 'tron_address'

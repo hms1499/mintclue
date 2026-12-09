@@ -11,16 +11,6 @@ afterEach(() => {
 });
 
 describe('home feed', () => {
-  test('trending_rows_from_fixture', async () => {
-    serveFixtures();
-    const { home, cg } = await load();
-    const rows = home.trendingRows((await cg.trendingPools()).value!);
-    expect(rows).toHaveLength(5);
-    expect(rows[0]).toMatchObject({ name: 'Blip', symbol: 'Blip', listed: false });
-    expect(rows[0].change24h).toBeCloseTo(678.357, 3);
-    expect(rows.find((r) => r.symbol === 'QI')?.listed).toBe(true);
-  });
-
   test('counts_distinct_mints_in_the_new_pool_sample', async () => {
     serveFixtures();
     const { home, cg } = await load();
@@ -59,9 +49,18 @@ describe('home feed', () => {
     serveFixtures();
     const { home } = await load();
     const f = await home.getHomeFeed();
-    expect(f?.trending).toHaveLength(5);
     expect(f?.trendingTotal).toBe(20);
     expect(f?.unlistedTrending).toBeGreaterThan(0);
     expect(f?.repeated?.name).toBe('Unplug');
+  });
+});
+
+describe('spanText', () => {
+  test('reads in the largest natural unit', async () => {
+    const { spanText } = await import('@/lib/home');
+    expect(spanText(0)).toBe('1 second');
+    expect(spanText(4_000)).toBe('4 seconds');
+    expect(spanText(12 * 60_000)).toBe('12 minutes');
+    expect(spanText(3 * 3_600_000)).toBe('3 hours');
   });
 });
