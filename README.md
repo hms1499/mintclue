@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MintClue
 
-## Getting Started
+A plain-language second opinion on any Solana token. Paste what someone sent you (an address, a ticker, a pump.fun, Jupiter or DexScreener link) and get a verdict with the reasons and the numbers behind them. It also scans a wallet read-only and folds away airdropped spam.
 
-First, run the development server:
+**Live:** https://solana-second-look.vercel.app
+
+Built for the Long Tail: CoinGecko API Hackathon on Solana, Consumer Apps track.
+
+## Try it in one minute
+
+| Paste this | What you should see |
+|---|---|
+| `$TRUMP` | Listed and unlisted tokens sharing the ticker. Pick an unlisted one: its address sits under the listed token's, with the differing characters underlined. |
+| `https://pump.fun/coin/31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump` | The token behind the link (the `ref` and wallet parts of a link are ignored), with its verdict, reasons and sources. |
+| `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) | A listed stablecoin: the issuer's freeze power is a note, not an alarm. |
+| Any Solana wallet address | Holdings with value and spam folded below. Not indexed, no share image. |
+| An Ethereum, Bitcoin or Tron address, or a transaction signature | A short explanation of what it is and what to paste instead. |
+
+Every token result has a shareable `/t/<mint>` URL with a preview image for X, Telegram and Discord.
+
+## What makes it different
+
+- **No stake in the trade.** No swap button, referral link or wallet connection anywhere. MintClue gains nothing if you buy.
+- **Context over alarm.** Rules differ for tokens listed on CoinGecko and unlisted ones: concentrated holders on a listed token are explained (usually team, treasury or exchange wallets), not flagged.
+- **Lookalikes shown, not told.** Same ticker, different address: the two addresses one above the other, differences underlined.
+- **No dead ends.** Every input ends in an answer and a next step.
+
+## How the verdict is made
+
+Verdicts come from deterministic rules in [`src/lib/rules.ts`](src/lib/rules.ts), never from an LLM. Each reason shows its number and its source. The page never says "scam" or "fake", and "listed" never means "safe".
+
+| Fact | Unlisted token | Listed token |
+|---|---|---|
+| Flagged as possibly unsellable, non-transferable | Warning | Warning |
+| Creator can still mint | Warning | not shown |
+| Tokens can be frozen, default frozen, permanent delegate (Token-2022) | Warning | Note |
+| Transfer fee | Caution | Caution |
+| Transfer hook | Caution | Note |
+| Shares a ticker with a better-ranked listed coin | Warning | Note |
+| No pool found | Warning | not shown |
+| Top 10 holders > 50%, pool under 7 days old | Warning | Note |
+| Top 10 holders > 50%, older or unknown pool | Caution | Note |
+| Reference pool under $10,000 | Warning | Caution |
+| Reference pool $10,000 or more (size is self-reported) | Caution | not shown |
+| Not listed on CoinGecko | Caution | — |
+| Still in its launch phase (e.g. pump.fun bonding curve) | Caution | Caution |
+
+Level: any warning → **Warning**; else any caution → **Caution**; else **No red flags found**. If a data source is missing or stale, a clean result is shown as "Check incomplete" instead.
+
+Not checked yet: whether pool liquidity is locked or burned, and whether token metadata can still be changed.
+
+## Data
+
+- **CoinGecko API** (including GeckoTerminal `/onchain` endpoints): listing, pools, holders, prices, OHLCV, wallet balances. Attributed wherever shown.
+- **Solana RPC** via `@solana/kit`: mint and freeze authority, Token-2022 extensions.
+- In-memory cache with stale fallback, merged in-flight requests, and a 30-second circuit breaker after a 429. Load test: [`docs/load-test.md`](docs/load-test.md).
+
+## Run it locally
+
+Requires Node 24+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values below
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Required | Notes |
+|---|---|---|
+| `COINGECKO_API_KEY` | yes | Demo or Analyst key |
+| `COINGECKO_PLAN` | no | `analyst` for the pro API; anything else uses demo. The wallet scan needs Analyst. |
+| `SOLANA_RPC_URL` | yes | Any mainnet RPC, e.g. Helius free tier |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Rate limit, unmatched-query log, helpful votes. The app works without them. |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Checks: `npm run lint && npm test && npm run build`. Tests replay recorded fixtures and never call live APIs.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Docs
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`PRODUCT.md`](PRODUCT.md): users, positioning, constraints
+- [`DESIGN.md`](DESIGN.md): design system
+- [`docs/superpowers/specs/`](docs/superpowers/specs/): specs
