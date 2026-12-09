@@ -52,3 +52,11 @@ function classifyPlain(s: string): InputClass {
   if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(s)) return { kind: 'tron_address', address: s };
   return { kind: 'text', query: s.replace(/^\$/, '') };
 }
+
+/** What the result may echo: a search as typed, a link as its site only (its query can hold a referrer's wallet). */
+export function carry(q: string, mint: string): string {
+  const s = q.trim();
+  if (!s || s === mint) return '';
+  const link = /^(https?:\/\/)?[^/\s]+\.[a-z]{2,}([/?#]|$)/i.test(s) && !s.includes(' ') ? URL.parse(/^https?:/i.test(s) ? s : `https://${s}`) : null;
+  return link ? `${link.hostname.replace(/^www\./, '')}/` : s;
+}

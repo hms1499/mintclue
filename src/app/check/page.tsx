@@ -8,6 +8,7 @@ import { Notice } from '@/components/Notice';
 import { SearchField } from '@/components/SearchField';
 import { Shell } from '@/components/Shell';
 import { checkRate } from '@/lib/ratelimit';
+import { carry } from '@/lib/input/classify';
 import { resolveQuery } from '@/lib/resolve';
 import type { Resolution } from '@/lib/types';
 
@@ -52,7 +53,10 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
   const rate = await checkRate(await headers());
   const r: Resolution = rate.ok ? await resolveQuery(q) : { type: 'explain', code: 'busy', retryAfterSec: rate.retryAfterSec };
   // Carry the input along so the result can say what was searched or pasted.
-  if (r.type === 'token') redirect(q.trim() === r.mint ? `/t/${r.mint}` : `/t/${r.mint}?q=${encodeURIComponent(q.trim())}`);
+  if (r.type === 'token') {
+    const carried = carry(q, r.mint);
+    redirect(carried ? `/t/${r.mint}?q=${encodeURIComponent(carried)}` : `/t/${r.mint}`);
+  }
   if (r.type === 'wallet') redirect(`/w/${r.address}`);
 
   const e = r.type === 'explain' ? explain(r, q.trim()) : null;
@@ -63,13 +67,13 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
         {r.type === 'choices' && (
           <>
             <h1 className="sl-h1">Which one did you mean?</h1>
-            <p className="sl-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”. Paste the address you were sent to find the right one.</p>
+            <p className="sl-muted" style={{ margin: 0 }}>Several tokens use the name “{r.query}”.</p>
             <ChoiceList query={r.query} listed={r.listed} unlisted={r.unlisted} />
           </>
         )}
         {e && !e.inputError && (
           <>
-            <Notice tone={e.tone ?? 'info'} title={e.title}>{e.body}</Notice>
+            <Notice tone={e.tone ?? 'info'} title={e.title} heading="h1">{e.body}</Notice>
             {r.type === 'explain' && r.code === 'tx_signature' && r.detail && (
               <p style={{ margin: 0 }}><ExternalLink href={`https://solscan.io/tx/${r.detail}`}>See this transaction on Solscan</ExternalLink></p>
             )}

@@ -7,7 +7,7 @@ export function Examples({ label = 'Try', children }: { label?: string; children
   const q = (v: string) => `/check?q=${encodeURIComponent(v)}`;
   return (
     <div className="sl-chips">
-      <span className="sl-muted" style={{ fontSize: 13 }}>{label}</span>
+      <span style={{ fontSize: 14 }}>{label}</span>
       <Link className="sl-chip" href={q('$TRUMP')}>$TRUMP</Link>
       <Link className="sl-chip" href={q(PUMP_LINK)}>pump.fun link</Link>
       <Link className="sl-chip" href={q(USDC)} aria-label={`USDC address ${USDC}`}>USDC address</Link>

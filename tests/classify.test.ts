@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { classifyInput } from '@/lib/input/classify';
+import { carry, classifyInput } from '@/lib/input/classify';
 
 const TRUMP = '6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN';
 const WBTC = '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh';
@@ -99,4 +99,12 @@ describe('classifyInput', () => {
   test('question_is_text', () => {
     expect(classifyInput('is this token safe?')).toEqual({ kind: 'text', query: 'is this token safe?' });
   });
+});
+
+test('carry_keeps_searches_and_drops_link_queries', () => {
+  const mint = '31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump';
+  expect(carry(' trump ', mint)).toBe('trump');
+  expect(carry(mint, mint)).toBe('');
+  expect(carry(`https://pump.fun/coin/${mint}?ref=9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM`, mint)).toBe('pump.fun/');
+  expect(carry(`www.dexscreener.com/solana/${mint}`, mint)).toBe('dexscreener.com/');
 });

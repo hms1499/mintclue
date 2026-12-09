@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { CheckIcon, CopyIcon, LinkIcon } from './icons';
 
-/** Copies `text`, or the current page URL when `text` is omitted. */
+/** Copies `text`, or the page's own URL (no query: it can carry what was pasted) when `text` is omitted. */
 export function CopyButton({ text, label, className, ariaLabel }: { text?: string; label: string; className: string; ariaLabel?: string }) {
   const [done, setDone] = useState(false);
   const Icon = done ? CheckIcon : text === undefined ? LinkIcon : CopyIcon;
@@ -13,7 +13,7 @@ export function CopyButton({ text, label, className, ariaLabel }: { text?: strin
       aria-label={ariaLabel}
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(text ?? window.location.href);
+          await navigator.clipboard.writeText(text ?? `${window.location.origin}${window.location.pathname}`);
           setDone(true);
           setTimeout(() => setDone(false), 2000);
         } catch {}

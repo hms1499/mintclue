@@ -22,8 +22,9 @@ function Row({ c, query }: { c: Choice; query: string }) {
         <span>
           <strong>{c.name}</strong>
           <small>{c.symbol}{c.rank ? `, rank ${c.rank} on CoinGecko` : ''}</small>
+          <span className="sl-choice-address sl-choice-address-under" aria-hidden>{ends(c.mint)}</span>
         </span>
-        <span className="sl-item-end sl-choice-end"><span className="sl-choice-address">{ends(c.mint)}</span><ChevronRightIcon /></span>
+        <span className="sl-item-end sl-choice-end"><span className="sl-choice-address sl-choice-address-end" aria-hidden>{ends(c.mint)}</span><ChevronRightIcon /></span>
       </Link>
     </li>
   );

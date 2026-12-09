@@ -27,6 +27,9 @@ html, body { margin: 0; background: var(--paper); }
 .sl-root { font-family: var(--font-sans); font-size: 16px; line-height: 24px; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; caret-color: var(--violet); scrollbar-color: var(--line-strong) var(--paper); }
 .sl-root *, .sl-root *::before, .sl-root *::after { box-sizing: border-box; }
 .sl-root :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+/* No one-word last lines in prose; headings break evenly */
+.sl-root p, .sl-root dd, .sl-root li { text-wrap: pretty; }
+.sl-root :is(h1, h2, h3) { text-wrap: balance; }
 .sl-root :where(a) { color: var(--violet); text-underline-offset: 4px; }
 .sl-root :where(a):hover { color: var(--violet-deep); }
 .sl-num { font-variant-numeric: tabular-nums; }
@@ -236,6 +239,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-choice-end { display: flex; align-items: center; }
 .sl-choice-end .sl-icon { color: var(--ink-muted); }
 .sl-choice-address { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); white-space: nowrap; margin-inline-end: 8px; }
+.sl-choice-address-under { display: none; margin-top: 2px; }
 .sl-match { display: grid; gap: 8px; max-width: var(--search-content-max); }
 .sl-match label { font-size: 15px; line-height: 22px; }
 .sl-match-input { min-height: 44px; padding: 0 14px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 3px; font: inherit; font-family: var(--font-mono); font-size: 15px; color: var(--ink); }
@@ -257,8 +261,8 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-notice[data-tone="warning"] svg { color: var(--warning); }
 .sl-notice[data-tone="caution"] { background: var(--caution-tint); border-color: transparent; }
 .sl-notice[data-tone="caution"] svg { color: var(--caution); }
-.sl-notice h4 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
-.sl-notice p { margin: 2px 0 0; font-size: 15px; line-height: 22px; }
+.sl-notice-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
+.sl-notice p:not(.sl-notice-title) { margin: 2px 0 0; font-size: 15px; line-height: 22px; }
 
 /* Vote and attribution */
 .sl-vote { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -281,8 +285,8 @@ img.sl-logo { object-fit: cover; padding: 0; }
 
 /* Home */
 .sl-hero { position: relative; display: grid; justify-items: center; padding-block: clamp(64px, 8.5vw, 120px) clamp(64px, 8vw, 112px); }
-/* Drafting grid: the blueprint sheet behind the search, fading out from the centre */
-.sl-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 32px 32px; background-position: center top; mask-image: radial-gradient(ellipse 60% 75% at 50% 40%, black, transparent); }
+/* A ruled sheet behind the search, like the ruled address lines, fading out from the centre */
+.sl-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(transparent 31px, var(--line) 31px); background-size: 100% 32px; mask-image: radial-gradient(ellipse 60% 75% at 50% 40%, black, transparent); }
 .sl-hero-text { position: relative; width: min(100%, var(--search-content-max)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; text-align: center; }
 .sl-hero h1 { margin: 0; font-size: clamp(40px, 5.3vw, 76px); line-height: 1.03; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
 .sl-hero h1 span { display: block; }
@@ -363,6 +367,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
   .sl-address-check { padding: 16px; }
   .sl-address-full { font-size: 15px; }
   .sl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sl-stat dd { font-size: 20px; }
   .sl-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .sl-hero { padding-block: 64px; }
   .sl-hero-text { gap: 16px; }
@@ -376,5 +381,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
   .sl-section { padding-block: 48px; }
   .sl-h2 { font-size: 28px; line-height: 34px; }
   .sl-root .sl-item { padding: 12px 16px; }
+  .sl-choice-address-end { display: none; }
+  .sl-choice-address-under { display: block; }
   .sl-sitefooter { padding-block: 20px; }
 }
