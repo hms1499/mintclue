@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { OkSolid } from './icons';
 
 const REASONS = [
   ['confusing', 'Hard to understand'],
@@ -24,7 +25,7 @@ export function HelpfulVote({ mint }: { mint: string }) {
     }
   };
 
-  if (state === 'done') return <p className="sl-vote-status" role="status">Thanks, noted.</p>;
+  if (state === 'done') return <p className="sl-vote-status sl-vote-done" role="status"><OkSolid />Thanks, noted.</p>;
   if (state === 'failed') {
     return (
       <div className="sl-vote" role="status">

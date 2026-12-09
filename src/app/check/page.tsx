@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { BlueprintArt } from '@/components/BlueprintArt';
 import { ChoiceList } from '@/components/ChoiceList';
 import { Examples } from '@/components/Examples';
 import { ExternalLink } from '@/components/ExternalLink';
@@ -73,6 +74,7 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
         )}
         {e && !e.inputError && (
           <>
+            {r.type === 'explain' && r.code === 'no_match' && <BlueprintArt />}
             <Notice tone={e.tone ?? 'info'} title={e.title} heading="h1">{e.body}</Notice>
             {r.type === 'explain' && r.code === 'tx_signature' && r.detail && (
               <p style={{ margin: 0 }}><ExternalLink href={`https://solscan.io/tx/${r.detail}`}>See this transaction on Solscan</ExternalLink></p>

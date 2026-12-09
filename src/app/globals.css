@@ -189,7 +189,7 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-address-full { font-family: var(--font-mono); font-size: 16px; line-height: 24px; word-break: break-all; padding: 10px 12px 8px; border-bottom: 1px solid var(--line-strong); }
 .sl-serial[data-pasted] .sl-address-full { background: var(--warning-tint); border-bottom-color: var(--warning); }
 .sl-address-diff { font-weight: 500; text-decoration: underline 2px; text-underline-offset: 4px; text-decoration-color: var(--ink-muted); }
-.sl-serial[data-pasted] .sl-address-diff { color: var(--warning); text-decoration-color: var(--warning); animation: sl-mark 700ms var(--ease-out) 200ms both; }
+.sl-serial[data-pasted] .sl-address-diff { color: var(--warning); text-decoration-color: var(--warning); animation: sl-mark 500ms var(--ease-out) 700ms both; }
 @keyframes sl-mark { from { text-decoration-color: transparent; } to { text-decoration-color: var(--warning); } }
 @media (prefers-reduced-motion: reduce) { .sl-serial[data-pasted] .sl-address-diff { animation: none; } }
 
@@ -385,8 +385,8 @@ img.sl-logo { object-fit: cover; padding: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .sl-hero::before { animation: sl-paper-appear 500ms var(--ease-out) both; }
-  .sl-home-comparison[data-in-view] .sl-address-diff { animation: sl-address-reveal 360ms var(--ease-out) both; }
-  .sl-home-comparison[data-in-view] .sl-serial[data-pasted] .sl-address-diff { animation: sl-mark 420ms var(--ease-out) 170ms both; }
+  .sl-home-comparison[data-in-view] .sl-address-diff { animation: sl-address-reveal 360ms var(--ease-out) 600ms both; }
+  .sl-home-comparison[data-in-view] .sl-serial[data-pasted] .sl-address-diff { animation: sl-mark 420ms var(--ease-out) 770ms both; }
 }
 
 @keyframes sl-paper-appear { from { opacity: 0.7; } to { opacity: 1; } }
@@ -412,6 +412,58 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-faq summary { cursor: pointer; font-weight: 500; font-size: 17px; }
 .sl-faq p { margin: 8px 0 0; max-width: 66ch; }
 
+
+/* Feedback: presses, copies, votes, hovers. Hovered elements stay put; a child carries the motion. */
+.sl-btn { transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out); }
+.sl-root .sl-btn:active:not(:disabled) { transform: scale(0.97); }
+.sl-chip svg, .sl-chip-logo, .sl-pill .sl-logo, .sl-choice-end .sl-icon, .sl-linkbtn svg, .sl-btn svg { transition: transform 200ms var(--ease-out); }
+.sl-root .sl-chip:hover :is(svg, .sl-chip-logo) { transform: rotate(-8deg) scale(1.1); }
+.sl-root .sl-pill:hover .sl-logo { transform: scale(1.08); }
+.sl-root .sl-item:hover .sl-choice-end .sl-icon, .sl-root .sl-linkbtn:hover svg { transform: translateX(3px); }
+.sl-vote-done { display: inline-flex; align-items: center; gap: 8px; color: var(--ok); }
+.sl-vote-done svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-done] svg { animation: sl-pop 320ms var(--ease-out); }
+  .sl-vote-done { animation: sl-stamp 360ms var(--ease-out); }
+  .sl-list > li { animation: sl-rise 360ms var(--ease-out) both; }
+  .sl-list > li:nth-child(2) { animation-delay: 30ms; }
+  .sl-list > li:nth-child(3) { animation-delay: 60ms; }
+  .sl-list > li:nth-child(4) { animation-delay: 90ms; }
+  .sl-list > li:nth-child(5) { animation-delay: 120ms; }
+  .sl-list > li:nth-child(6) { animation-delay: 150ms; }
+  .sl-list > li:nth-child(7) { animation-delay: 180ms; }
+  .sl-list > li:nth-child(8) { animation-delay: 210ms; }
+  .sl-list > li:nth-child(9) { animation-delay: 240ms; }
+  .sl-list > li:nth-child(10) { animation-delay: 270ms; }
+}
+@media (prefers-reduced-motion: reduce) { .sl-root .sl-btn:active:not(:disabled) { transform: none; } }
+@keyframes sl-pop { 0% { transform: scale(0.5); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes sl-stamp { from { opacity: 0; transform: scale(1.25) rotate(-5deg); } }
+
+/* The address read: a band passes over both lines, then the differing characters are marked */
+.sl-address-full { position: relative; overflow: hidden; }
+.sl-address-full::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 9%, transparent), transparent); transform: translateX(-100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .sl-address-check:not([aria-labelledby="address-example"]) .sl-address-full::after { animation: sl-scan 700ms var(--ease-out) both; }
+  .sl-address-check:not([aria-labelledby="address-example"]) .sl-serial + .sl-serial .sl-address-full::after { animation-delay: 140ms; }
+  .sl-home-comparison[data-in-view] .sl-address-full::after { animation: sl-scan 700ms var(--ease-out) both; }
+  .sl-home-comparison[data-in-view] .sl-serial + .sl-serial .sl-address-full::after { animation-delay: 140ms; }
+}
+@keyframes sl-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* Blueprint drawings for empty and error states: drawn once, in hairline and graphite */
+.sl-art { width: 200px; height: auto; overflow: visible; }
+.sl-art g { fill: none; stroke-linecap: round; }
+.sl-art-guide { stroke: var(--tick); stroke-width: 1; stroke-dasharray: 3 4; }
+.sl-art-coin { stroke: var(--ink-muted); stroke-width: 1.5; }
+.sl-art-lens { stroke: var(--ink); stroke-width: 2; }
+.sl-art-mark { font-family: var(--font-mono); font-size: 40px; font-weight: 500; fill: var(--ink-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .sl-art :is(.sl-art-coin, .sl-art-lens) > * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sl-draw 900ms var(--ease-out) forwards; }
+  .sl-art .sl-art-lens > * { animation-delay: 350ms; }
+  .sl-art-mark { animation: sl-rise 400ms var(--ease-out) 700ms both; }
+}
+@keyframes sl-draw { to { stroke-dashoffset: 0; } }
 
 /* Radius: rounded surfaces, rounded controls, pills for tags and chips */
 .sl-note, .sl-samename-map, .sl-panel, .sl-root .sl-bento-card { border-radius: var(--r-surface); }

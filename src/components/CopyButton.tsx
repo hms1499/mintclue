@@ -10,6 +10,7 @@ export function CopyButton({ text, label, className, ariaLabel }: { text?: strin
     <button
       type="button"
       className={className}
+      data-done={done || undefined}
       aria-label={ariaLabel}
       onClick={async () => {
         try {
