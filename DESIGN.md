@@ -184,7 +184,11 @@ typography:
     fontWeight: 500
 rounded:
   none: "0px"
-  control: "3px"
+  small: "6px"
+  inner: "12px"
+  control: "12px"
+  surface: "18px"
+  pill: "999px"
   logo: "50%"
 spacing:
   hairline: "1px"
@@ -247,30 +251,30 @@ components:
   verdict-ok:
     backgroundColor: "{colors.ok-tint}"
     textColor: "{colors.ok}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
     padding: "0 14px 0 10px"
     height: "34px"
   verdict-caution:
     backgroundColor: "{colors.caution-tint}"
     textColor: "{colors.caution}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
     padding: "0 14px 0 10px"
     height: "34px"
   verdict-warning:
     backgroundColor: "{colors.warning-tint}"
     textColor: "{colors.warning}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
     padding: "0 14px 0 10px"
     height: "34px"
   note-frame:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.surface}"
     padding: "36px 40px"
   panel:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.surface}"
     padding: "16px 20px"
   stat-cell:
     backgroundColor: "{colors.card}"
@@ -288,7 +292,7 @@ components:
     backgroundColor: "{colors.warning-tint}"
     textColor: "{colors.ink}"
     typography: "{typography.mono-address}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.inner}"
     padding: "10px 12px 8px"
   token-logo:
     backgroundColor: "{colors.card}"
@@ -396,11 +400,16 @@ Flat. There are no shadows. Depth is tonal: paper ground, white cards on a 1 px 
 
 ## Shapes
 
-Surfaces are square (0 px): the frame, cards, stat cells, verdict tags, address lines, notices. Controls (buttons, search field, chips) take a 3 px radius. Token logos are circles (50%). The brand mark uses two overlapping rings in ink and violet.
+One radius scale, used everywhere (`--r-*` in `globals.css`):
+- **Surface 18 px:** the dashed frame, panels, bento cards, the same-name frame.
+- **Inner 12 px:** anything nested in a surface (stat grid, address comparison card, next steps, sample frames, holder note, hairline lists) and notices, so curves stay concentric. Controls (search field, buttons, the paste field) also take 12 px; a button inside the search field takes the field's radius minus its inset (9 px, 6 px on the large field).
+- **Pill:** chips, verdict tags, the verdict scale, token pills in the home strip, the holder bar.
+- **Small 6 px:** the keyboard hint, skeleton bars. **Circle:** token logos and logo clusters.
+- Rounded containers that hold hairline grids clip their children; focus rings inside them draw inward (-2 px) so they are not cut off.
 
-Addresses are ruled, not boxed: a 1 px baseline under the line (strong hairline when listed, warning red when pasted).
+Addresses are ruled, not boxed: a 1 px baseline under the line (strong hairline when listed, warning red when pasted). The pasted line's tint rounds its top corners (8 px) and keeps a square baseline.
 
-The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on its top corners, filled with paper and outlined in tick grey, sitting 4 px outside the border.
+The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks filled with paper and outlined in tick grey, centred on the 45-degree point of its two top corners. The share card uses a 28 px frame radius and pill verdict tag.
 
 ### Named Rules
 **The Hairline Grid Rule.** Groups of cells (stats, same-name list, steps) are drawn as a grid with a 1 px gap over the hairline colour, so the dividers are the ground showing through.
@@ -419,7 +428,7 @@ The dashed frame (`1px dashed` strong hairline) carries two 7 px square ticks on
 
 ### Verdict tag
 - **Shapes:** solid versions of the three verdict shapes (circle, diamond, triangle; an information circle for Check incomplete), filled in the verdict colour with the mark knocked out in white. Reason lists keep the outline shapes.
-- **Tag** (lists, cards, the share image): square, 34 px tall, 18 px solid shape plus a 15 px medium word, the verdict colour on its tint, with a 1 px hairline of the verdict colour at 28% over the tint. A `lg` tag (40 px, 20 px shape, 16 px) is used only for Check incomplete and the Checking screen.
+- **Tag** (lists, cards, the share image): pill, 34 px tall, 18 px solid shape plus a 15 px medium word, the verdict colour on its tint, with a 1 px hairline of the verdict colour at 28% over the tint. A `lg` tag (40 px, 20 px shape, 16 px) is used only for Check incomplete and the Checking screen.
 - **Scale** (the result's verdict moment): all three steps, No red flags found, Caution and Warning, in one hairline grid, 40 px tall. The token's step is filled: tint, solid shape, verdict colour, 16 px medium. The other steps are white with 14 px muted words and no shape. Screen readers hear only "Verdict: <word>". Under 860 px the steps tighten to 13 px (15 px for the filled one).
 - Words: **No red flags found**, **Caution**, **Warning**, **Check incomplete**.
 

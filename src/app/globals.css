@@ -1,4 +1,4 @@
-/* MintClue: Blueprint. Paper ground, hairline cells, dashed frames with corner ticks, two-tone headings. */
+/* MintClue: Blueprint. Paper ground, hairline cells, dashed frames with corner ticks, two-tone headings, rounded corners. */
 :root {
   --paper: #F7F6F2;
   --card: #FFFFFF;
@@ -18,6 +18,12 @@
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Radius scale: one set for the whole site */
+  --r-surface: 18px; /* frames, cards, panels, notices */
+  --r-inner: 12px; /* blocks nested in a surface; controls */
+  --r-control: 12px;
+  --r-small: 6px; /* keyboard hint, skeleton bars */
+  --r-pill: 999px; /* chips, verdict tags, token pills, the scale */
   color-scheme: light;
 }
 
@@ -39,11 +45,12 @@ html, body { margin: 0; background: var(--paper); }
 .sl-external > .sl-icon { width: 0.85em; height: 0.85em; margin-inline-start: 4px; vertical-align: -0.1em; }
 .sl-external.sl-linkbtn > .sl-icon { margin-inline-start: 0; }
 
-/* Frame: a dashed blueprint border with square ticks on the top corners */
+/* Frame: a dashed blueprint border with square ticks sitting on its two top corners */
 .sl-note, .sl-samename-map { position: relative; }
 .sl-note::before, .sl-note::after, .sl-samename-map::before, .sl-samename-map::after { content: ""; position: absolute; top: -4px; width: 7px; height: 7px; background: var(--paper); border: 1px solid var(--tick); }
-.sl-note::before, .sl-samename-map::before { left: -4px; }
-.sl-note::after, .sl-samename-map::after { right: -4px; }
+.sl-note::before, .sl-note::after, .sl-samename-map::before, .sl-samename-map::after { top: calc(var(--r-surface) * 0.293 - 4px); }
+.sl-note::before, .sl-samename-map::before { left: calc(var(--r-surface) * 0.293 - 4px); }
+.sl-note::after, .sl-samename-map::after { right: calc(var(--r-surface) * 0.293 - 4px); }
 
 .sl-page {
   --page-content-max: 1232px;
@@ -384,6 +391,22 @@ img.sl-logo { object-fit: cover; padding: 0; }
 .sl-faq details:last-of-type { border-bottom: 1px solid var(--line); }
 .sl-faq summary { cursor: pointer; font-weight: 500; font-size: 17px; }
 .sl-faq p { margin: 8px 0 0; max-width: 66ch; }
+
+
+/* Radius: rounded surfaces, rounded controls, pills for tags and chips */
+.sl-note, .sl-samename-map, .sl-panel, .sl-root .sl-bento-card { border-radius: var(--r-surface); }
+/* Nested in a surface (or a notice, which often is): a smaller radius so the curves stay concentric */
+.sl-notice, .sl-address-check, .sl-stats, .sl-nextsteps, .sl-bento-sample, .sl-bento-rows, .sl-samename-list, .sl-holders-why { border-radius: var(--r-inner); }
+.sl-panel, .sl-stats, .sl-bento-rows, .sl-samename-list, .sl-scale, .sl-holders-bar { overflow: hidden; }
+.sl-search, .sl-match-input, .sl-btn { border-radius: var(--r-control); }
+.sl-search .sl-btn { border-radius: calc(var(--r-control) - 3px); }
+.sl-search[data-size="lg"] .sl-btn { border-radius: calc(var(--r-control) - 6px); }
+.sl-root .sl-chip, select.sl-chip, .sl-verdict, .sl-scale, .sl-root .sl-pill, .sl-holders-bar { border-radius: var(--r-pill); }
+.sl-search kbd, .sl-checking-rows i { border-radius: var(--r-small); }
+.sl-serial[data-pasted] .sl-address-full { border-radius: 8px 8px 0 0; }
+.sl-cluster-verdicts i { border-radius: 50%; }
+/* Inside clipped (rounded) containers, focus rings draw inward so they are not cut off */
+.sl-root :is(.sl-panel, .sl-samename-list) :is(a, summary):focus-visible { outline-offset: -2px; }
 
 @media (max-width: 980px) {
   .sl-result { grid-template-columns: minmax(0, 1fr); }
