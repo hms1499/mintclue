@@ -1,5 +1,11 @@
 import type { TokenFacts, Verdict } from '@/lib/types';
 
+export const OK_LIMIT = "These checks don't see who can pull the pool, who bought in the first moments, or custom program code.";
+
+export function okLimit(level: Verdict['level'] | 'incomplete'): string | null {
+  return level === 'ok' ? OK_LIMIT : null;
+}
+
 export const VERDICT_LABEL: Record<Verdict['level'] | 'incomplete', string> = {
   ok: 'No red flags found',
   caution: 'Caution',

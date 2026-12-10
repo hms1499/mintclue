@@ -10,6 +10,7 @@ import { PlaceholderCycle } from '@/components/PlaceholderCycle';
 import { TokenStrip } from '@/components/TokenStrip';
 import { VerdictDemo } from '@/components/VerdictDemo';
 import { formatUsd } from '@/lib/format';
+import { OK_LIMIT } from '@/lib/summary';
 import { getHomeFeed, getHomeLogos, LOGO_IDS, spanText } from '@/lib/home';
 import type { PoolRow } from '@/lib/types';
 
@@ -27,7 +28,7 @@ const BONK_LISTED = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 
 const FAQ: [string, string][] = [
   ['Is this financial advice?', 'No. It shows what a token is and what its creator can still do. It never tells you to buy or sell.'],
-  ['What does “No red flags found” cover?', 'The completed checks found no warning. It is not a promise that a token is safe. “Check incomplete” means some data needed for a verdict is missing.'],
+  ['What does “No red flags found” cover?', `${OK_LIMIT} “Check incomplete” means some data needed for a verdict is missing.`],
   ['Why does a token I know get Caution?', 'Caution means something is worth knowing, like a token still on its launch site. Open the result to see the exact reasons.'],
   ['When do you compare two addresses?', 'When another token uses the same ticker as one listed on CoinGecko, or when you searched a name and opened a token that is not the listed one.'],
   ['Which chains does it check?', 'Solana only. Paste an Ethereum or Bitcoin address and it tells you so. Search a coin by name to find a Solana version listed on CoinGecko.'],

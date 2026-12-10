@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { summarize } from '@/lib/summary';
+import { OK_LIMIT, okLimit, summarize } from '@/lib/summary';
 import type { TokenFacts } from '@/lib/types';
 
 const base: TokenFacts = {
@@ -9,6 +9,14 @@ const base: TokenFacts = {
   launchComplete: null, sameNameAs: null, market: 'checked', sources: {},
   lockedLiquidityPct: null, metadataMutable: 'unknown',
 };
+
+test('ok_limit_only_on_ok', () => {
+  expect(OK_LIMIT).toBe("These checks don't see who can pull the pool, who bought in the first moments, or custom program code.");
+  expect(okLimit('ok')).toBe(OK_LIMIT);
+  expect(okLimit('caution')).toBeNull();
+  expect(okLimit('warning')).toBeNull();
+  expect(okLimit('incomplete')).toBeNull();
+});
 
 describe('summarize', () => {
   test('says what was checked, never that it is listed', () => {

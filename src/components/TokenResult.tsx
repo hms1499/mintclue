@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { ageText, formatUsd, shortText, tokenInitial } from '@/lib/format';
 import type { TokenReport } from '@/lib/report';
 import { UNLOCKED_LIQUIDITY_PCT } from '@/lib/rules';
-import { SUMMARIZED_NOTES } from '@/lib/summary';
+import { okLimit, SUMMARIZED_NOTES } from '@/lib/summary';
 import type { Reason, SourceRef, Tri } from '@/lib/types';
 import { pct } from '@/lib/whatif';
 import { AddressCheck } from './AddressCheck';
@@ -100,6 +100,7 @@ export function TokenResult({ report }: { report: TokenReport }) {
   const showHolders = !launchPhase && !!distribution;
   // The holder panel already explains concentration for listed tokens; don't repeat it below.
   const level = verdict?.level ?? 'incomplete';
+  const limit = okLimit(level);
   // The holder panel explains concentration, and a fallback finding already states issuer powers; don't repeat either.
   const summarized: readonly string[] = first ? [] : SUMMARIZED_NOTES;
   const notes = (verdict?.notes ?? []).filter((n) => !(showHolders && n.code === 'listed_concentrated') && !summarized.includes(n.code));
@@ -141,6 +142,7 @@ export function TokenResult({ report }: { report: TokenReport }) {
               {checkedAt !== null && <span className="sl-checked">Checked <time dateTime={new Date(checkedAt).toISOString()}>{checkedTime(checkedAt)}</time></span>}
             </div>
             <h1 id="finding" className="sl-finding">{finding}</h1>
+            {limit && <p className="sl-caveat">{limit}</p>}
             {listed && <p className="sl-caveat">{LISTED_CAVEAT}</p>}
             {coverageNote && <p className="sl-caveat">{coverageNote}</p>}
             <SourceNote sources={first ? [first.source, first.code === 'young_concentrated' ? f.sources.data : undefined] : [f.sources.listing, controlSource]} />
