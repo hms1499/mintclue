@@ -17,6 +17,8 @@ export type Token2022 = {
   transferHook: boolean;
   defaultFrozen: boolean;
   nonTransferable: boolean;
+  /** From the tokenMetadata extension: null when the mint has none. */
+  metadataUpdatable: boolean | null;
 };
 
 export type SourceRef = { label: string; path: string; fetchedAt: number; stale: boolean };

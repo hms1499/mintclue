@@ -14,7 +14,7 @@ const base: TokenFacts = {
 };
 const facts = (o: Partial<TokenFacts>): TokenFacts => ({ ...base, ...o });
 const codes = (rs: { code: string }[]) => rs.map((r) => r.code);
-const t22 = { permanentDelegate: false, transferFeeBps: null, transferHook: false, defaultFrozen: false, nonTransferable: false };
+const t22 = { permanentDelegate: false, transferFeeBps: null, transferHook: false, defaultFrozen: false, nonTransferable: false, metadataUpdatable: null };
 
 // Literal facts from the spec's required cases (section 7).
 const OFFICIAL_TRUMP = facts({ name: 'OFFICIAL TRUMP', symbol: 'TRUMP', coinId: 'official-trump', gtVerified: true, top10Pct: 92, liquidityUsd: 300_000_000, launchComplete: null });
