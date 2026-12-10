@@ -66,6 +66,8 @@ export async function buildTokenReport(mint: string, account = readAccount(mint)
     launchComplete: info?.launchComplete ?? data?.launchComplete ?? null,
     sameNameAs: null,
     market,
+    lockedLiquidityPct: null,
+    metadataMutable: 'unknown',
     sources: { info: infoSource, data: dataSource, listing: listingSource, rpc: rpcSource },
   };
 

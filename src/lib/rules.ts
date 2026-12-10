@@ -4,6 +4,9 @@ import type { Reason, ReasonCode, TokenFacts, Verdict } from '@/lib/types';
 export const YOUNG_POOL_DAYS = 7;
 export const CONCENTRATED_TOP10_PCT = 50;
 export const HARD_TO_SELL_USD = 10_000;
+export const UNLOCKED_LIQUIDITY_PCT = 50;
+// locked_liquidity_percentage updates daily, so a younger pool may still show its pre-lock value.
+export const LOCK_CHECK_MIN_POOL_DAYS = 1;
 
 type Severity = Reason['severity'];
 const RANK: Record<Severity, number> = { warning: 0, caution: 1, info: 2 };
@@ -40,6 +43,7 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
     const n = `${f.sameNameAs.name} (rank ${f.sameNameAs.rank})`;
     row('same_name', 'search', ['warning', `This is not the ${f.sameNameAs.name} listed on CoinGecko (rank ${f.sameNameAs.rank}). It only shares the ticker`], ['info', `Shares the ticker of ${n} on CoinGecko`]);
   }
+  if (f.metadataMutable === 'yes') row('mutable_metadata', 'metadata', ['caution', "The creator can still change this token's name and logo"], null);
   if (f.market === 'missing') row('no_market', 'data', ['warning', 'No pool found on CoinGecko'], null);
   if (afterLaunch && f.top10Pct !== null && f.top10Pct > CONCENTRATED_TOP10_PCT) {
     const share = `${Math.round(f.top10Pct)}%`;
@@ -53,6 +57,14 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
     const hard = `The main trading pool holds ${pool}, so it may be hard to sell`;
     if (f.liquidityUsd < HARD_TO_SELL_USD) row('hard_to_sell', 'data', ['warning', hard], ['caution', hard]);
     else row('unverified_pool_size', 'data', ['caution', `Pool size (${pool}) is self-reported for unlisted tokens`], null);
+  }
+  const locked = f.lockedLiquidityPct;
+  if (afterLaunch && locked !== null && poolAgeDays !== null && poolAgeDays >= LOCK_CHECK_MIN_POOL_DAYS && locked < UNLOCKED_LIQUIDITY_PCT) {
+    const shown = Math.floor(locked); // never overstate the lock
+    const text = shown === 0
+      ? 'None of the money in the main pool is locked, so it can be pulled out at any time'
+      : `Only ${shown}% of the money in the main pool is locked. The rest can be pulled out at any time`;
+    row('unlocked_liquidity', 'pool', ['caution', text], null);
   }
   if (!listed && f.listingKnown) add('not_listed', 'caution', 'Not listed on CoinGecko', 'listing');
   if (f.launchComplete === false) add('launch_phase', 'caution', LAUNCH_PHASE, 'info');

@@ -7,6 +7,7 @@ const base: TokenFacts = {
   mintAuthority: 'no', freezeAuthority: 'no', isHoneypot: 'unknown', token2022: null,
   top10Pct: null, liquidityUsd: null, priceUsd: null, poolCreatedAt: Date.now(),
   launchComplete: null, sameNameAs: null, market: 'checked', sources: {},
+  lockedLiquidityPct: null, metadataMutable: 'unknown',
 };
 
 describe('summarize', () => {

@@ -42,14 +42,18 @@ export type TokenFacts = {
   launchComplete: boolean | null;
   sameNameAs: { coinId: string; name: string; rank: number; mint: string | null } | null;
   market: CheckStatus;
-  sources: { info?: SourceRef; data?: SourceRef; listing?: SourceRef; search?: SourceRef; rpc?: SourceRef };
+  /** Share of the reference pool's liquidity that is locked or burned, 0–100; null when not reported. */
+  lockedLiquidityPct: number | null;
+  /** Whether the token's name and logo can still be changed. */
+  metadataMutable: Tri;
+  sources: { info?: SourceRef; data?: SourceRef; listing?: SourceRef; search?: SourceRef; rpc?: SourceRef; pool?: SourceRef; metadata?: SourceRef };
 };
 
 export type ReasonCode =
   | 'honeypot' | 'non_transferable' | 'default_frozen' | 'permanent_delegate' | 'mint_authority'
   | 'freeze_authority' | 'transfer_fee' | 'transfer_hook' | 'same_name' | 'no_market'
   | 'young_concentrated' | 'concentrated' | 'listed_concentrated' | 'hard_to_sell' | 'unverified_pool_size'
-  | 'not_listed' | 'launch_phase';
+  | 'not_listed' | 'launch_phase' | 'unlocked_liquidity' | 'mutable_metadata';
 
 export type Reason = { code: ReasonCode; severity: 'warning' | 'caution' | 'info'; text: string; source?: SourceRef };
 export type Verdict = { level: 'ok' | 'caution' | 'warning'; reasons: Reason[]; notes: Reason[] };

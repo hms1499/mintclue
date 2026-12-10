@@ -10,6 +10,7 @@ const base: TokenFacts = {
   mintAuthority: 'no', freezeAuthority: 'no', isHoneypot: 'no', token2022: null,
   top10Pct: 20, liquidityUsd: 50_000, priceUsd: 1, poolCreatedAt: NOW - 100 * DAY,
   launchComplete: null, sameNameAs: null, market: 'checked', sources: {},
+  lockedLiquidityPct: null, metadataMutable: 'unknown',
 };
 const facts = (o: Partial<TokenFacts>): TokenFacts => ({ ...base, ...o });
 const codes = (rs: { code: string }[]) => rs.map((r) => r.code);
@@ -154,5 +155,32 @@ describe('evaluate: review focus', () => {
   test('caution_level_when_no_warnings', () => {
     const v = evaluate(facts({ coinId: 'c', launchComplete: false }), NOW);
     expect(v.level).toBe('caution');
+  });
+});
+
+describe('evaluate: pool lock and name-change control', () => {
+  const reasonOf = (f: TokenFacts, code: string) => evaluate(f, NOW).reasons.find((r) => r.code === code);
+  const anywhere = (f: TokenFacts, code: string) => { const v = evaluate(f, NOW); return codes([...v.reasons, ...v.notes]).includes(code); };
+
+  test('unlocked_none', () => expect(reasonOf(facts({ lockedLiquidityPct: 0.0009 }), 'unlocked_liquidity')).toMatchObject({ severity: 'caution', text: 'None of the money in the main pool is locked, so it can be pulled out at any time' }));
+  test('unlocked_partial_floors', () => expect(reasonOf(facts({ lockedLiquidityPct: 49.9 }), 'unlocked_liquidity')?.text).toBe('Only 49% of the money in the main pool is locked. The rest can be pulled out at any time'));
+  test('locked_at_threshold_or_above_is_silent', () => { for (const p of [50, 99.997, 100]) expect(anywhere(facts({ lockedLiquidityPct: p }), 'unlocked_liquidity')).toBe(false); });
+  test('not_reported_is_silent', () => expect(anywhere(facts({ lockedLiquidityPct: null }), 'unlocked_liquidity')).toBe(false));
+  test('pool_under_a_day_is_silent', () => expect(anywhere(facts({ lockedLiquidityPct: 0, poolCreatedAt: NOW - 12 * 3_600_000 }), 'unlocked_liquidity')).toBe(false));
+  test('pool_age_unknown_is_silent', () => expect(anywhere(facts({ lockedLiquidityPct: 0, poolCreatedAt: null }), 'unlocked_liquidity')).toBe(false));
+  test('listed_unlocked_is_silent', () => expect(anywhere(facts({ coinId: 'x', lockedLiquidityPct: 0 }), 'unlocked_liquidity')).toBe(false));
+  test('listing_unknown_unlocked_is_silent', () => expect(anywhere(facts({ listingKnown: false, lockedLiquidityPct: 0 }), 'unlocked_liquidity')).toBe(false));
+  test('launch_phase_unlocked_is_silent', () => expect(anywhere(facts({ launchComplete: false, lockedLiquidityPct: 0 }), 'unlocked_liquidity')).toBe(false));
+
+  test('mutable_unlisted_is_caution', () => expect(reasonOf(facts({ metadataMutable: 'yes' }), 'mutable_metadata')).toMatchObject({ severity: 'caution', text: "The creator can still change this token's name and logo" }));
+  test('mutable_no_or_unknown_is_silent', () => { for (const m of ['no', 'unknown'] as const) expect(anywhere(facts({ metadataMutable: m }), 'mutable_metadata')).toBe(false); });
+  test('mutable_listed_is_silent', () => expect(anywhere(facts({ coinId: 'x', metadataMutable: 'yes' }), 'mutable_metadata')).toBe(false));
+  test('lookalike_stays_headline', () => {
+    const v = evaluate(facts({ metadataMutable: 'yes', sameNameAs: { coinId: 'bitcoin', name: 'Bitcoin', rank: 1, mint: null } }), NOW);
+    expect(v.reasons[0].code).toBe('same_name');
+  });
+  test('four_cautions_keep_top_three_in_rule_order', () => {
+    const v = evaluate(facts({ metadataMutable: 'yes', lockedLiquidityPct: 0 }), NOW);
+    expect(codes(v.reasons)).toEqual(['mutable_metadata', 'unverified_pool_size', 'unlocked_liquidity']);
   });
 });
