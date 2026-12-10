@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { WALLET_PLAN_NOTICE } from '@/lib/wallet';
 import { body, serveFixtures, WALLET } from './helpers/fixtures';
 
 async function load() {
@@ -26,6 +27,10 @@ describe('buildWalletReport', () => {
     vi.stubEnv('COINGECKO_PLAN', 'demo');
     expect(await (await load()).buildWalletReport(WALLET)).toEqual({ unavailable: true });
     expect(f).not.toHaveBeenCalled();
+    expect(WALLET_PLAN_NOTICE).toEqual({
+      title: 'Wallet scan is not available on this data plan.',
+      body: 'Paste a token address to check one token.',
+    });
   });
 
   test('recorded_wallet', async () => {

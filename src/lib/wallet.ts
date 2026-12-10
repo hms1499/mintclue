@@ -34,6 +34,11 @@ export function isSpam(listed: boolean, valueUsd: number | null, name: string, s
   return !listed && (valueUsd === null || valueUsd === 0 || LINK_OR_LURE.test(text) || LOOKALIKE(text));
 }
 
+export const WALLET_PLAN_NOTICE = {
+  title: 'Wallet scan is not available on this data plan.',
+  body: 'Paste a token address to check one token.',
+};
+
 export async function buildWalletReport(address: string): Promise<WalletReport | { unavailable: true }> {
   if (getConfig().cgPlan !== 'analyst') return { unavailable: true };
 

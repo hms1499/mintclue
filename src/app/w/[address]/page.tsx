@@ -13,7 +13,7 @@ import { Shell } from '@/components/Shell';
 import { BusyError } from '@/lib/cache';
 import { tokenInitial } from '@/lib/format';
 import { classifyAccount } from '@/lib/solana';
-import { buildWalletReport, type Holding } from '@/lib/wallet';
+import { buildWalletReport, WALLET_PLAN_NOTICE, type Holding } from '@/lib/wallet';
 
 // A wallet address is sensitive: never indexed, no share image.
 export const metadata: Metadata = { title: 'Wallet — MintClue', robots: { index: false, follow: false } };
@@ -74,7 +74,7 @@ export default async function WalletPage({ params }: PageProps<'/w/[address]'>) 
           <CopyButton className="sl-chip" label="Copy link" />
         </div>
         {busy > 0 && <Notice tone="busy" title={`Busy. Try again in ${busy} seconds`}>Many people are checking right now.</Notice>}
-        {report && 'unavailable' in report && <Notice title="Wallet scan is temporarily unavailable.">You can still check any token by pasting its address above.</Notice>}
+        {report && 'unavailable' in report && <Notice title={WALLET_PLAN_NOTICE.title}>{WALLET_PLAN_NOTICE.body}</Notice>}
         {report && !('unavailable' in report) && (
           holdings.length === 0 ? (
             <Notice title="No tokens found in this wallet." />
