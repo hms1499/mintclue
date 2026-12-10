@@ -37,6 +37,17 @@ describe('resolveQuery', () => {
     expect(r.solanaVersions?.map((c) => c.coinId)).toContain('wrapped-bitcoin');
   });
 
+  test('major_coin_keeps_unlisted_solana_tokens', async () => {
+    // A newcomer sent "Bitcoin" on Solana must see the unlisted tokens using the name, not a dead end.
+    serveFixtures();
+    const r = await (await load()).resolveQuery('bitcoin');
+    expect(r).toMatchObject({ type: 'explain', code: 'non_solana_coin' });
+    if (r.type !== 'explain') return;
+    expect(r.unlisted?.map((c) => c.mint)).toContain('4ighq4oUKZyfWwrdhW5MSWB35JPZTnwqwDGYexsTq688');
+    expect(r.unlisted?.every((c) => !c.listed && c.coinId === null)).toBe(true);
+    expect(r.unlisted?.length).toBeLessThanOrEqual(10);
+  });
+
   test('mint_to_token', async () => {
     serveFixtures();
     expect(await (await load()).resolveQuery(`https://pump.fun/coin/${MINTS.pump}?ref=${WALLET}`)).toEqual({ type: 'token', mint: MINTS.pump });

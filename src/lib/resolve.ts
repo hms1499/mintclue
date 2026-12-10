@@ -118,7 +118,8 @@ async function fromCoins(query: string, only: { id: string }[] | null, withUnlis
   const bestOnSolana = best && !!list.find((e) => e.id === best.id)?.platforms.solana;
   if ((best && best.market_cap_rank! <= MAJOR_COIN_RANK && !bestOnSolana) || (only && listed.length === 0 && coins[0]?.name)) {
     const coin = best && !bestOnSolana ? best : coins[0];
-    return { type: 'explain', code: 'non_solana_coin', detail: coin.name, solanaVersions: await solanaVersionsOf(coin.name!, list) };
+    // Keep the unlisted Solana tokens using the name: they are what a newcomer was most likely sent.
+    return { type: 'explain', code: 'non_solana_coin', detail: coin.name, solanaVersions: await solanaVersionsOf(coin.name!, list), unlisted };
   }
   if (listed.length === 1 && unlisted.length === 0) return { type: 'token', mint: listed[0].mint };
   if (listed.length === 0 && unlisted.length === 0) return { type: 'explain', code: 'no_match' };

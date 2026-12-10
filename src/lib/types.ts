@@ -135,7 +135,7 @@ export type Resolution =
   | { type: 'token'; mint: string }
   | { type: 'wallet'; address: string }
   | { type: 'choices'; query: string; listed: Choice[]; unlisted: Choice[] }
-  | { type: 'explain'; code: ExplainCode; detail?: string; solanaVersions?: Choice[]; retryAfterSec?: number };
+  | { type: 'explain'; code: ExplainCode; detail?: string; solanaVersions?: Choice[]; unlisted?: Choice[]; retryAfterSec?: number };
 
 /** One pool from a CoinGecko pool list, keyed by its base token. */
 export type PoolRow = {

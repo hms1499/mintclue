@@ -79,7 +79,7 @@ export default async function CheckPage({ searchParams }: PageProps<'/check'>) {
             {r.type === 'explain' && r.code === 'tx_signature' && r.detail && (
               <p style={{ margin: 0 }}><ExternalLink href={`https://solscan.io/tx/${r.detail}`}>See this transaction on Solscan</ExternalLink></p>
             )}
-            {r.type === 'explain' && r.solanaVersions && r.solanaVersions.length > 0 && <ChoiceList query={r.detail ?? q} listed={r.solanaVersions} unlisted={[]} />}
+            {r.type === 'explain' && (r.solanaVersions?.length || r.unlisted?.length) ? <ChoiceList query={r.detail ?? q} listed={r.solanaVersions ?? []} unlisted={r.unlisted ?? []} /> : null}
           </>
         )}
         {(e || r.type === 'choices') && <Examples label="Or try" />}
