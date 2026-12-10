@@ -110,3 +110,34 @@ describe('coingecko client', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('poolLock', () => {
+  const pool = (v: unknown) => json({ data: { attributes: { locked_liquidity_percentage: v } } });
+
+  test('pool_lock_reads_percentage', async () => {
+    fetchMock.mockResolvedValue(pool('99.997'));
+    const { cg } = await load();
+    expect((await cg.poolLock('P1')).value).toBe(99.997);
+    expect(new URL(String(fetchMock.mock.calls[0][0])).pathname).toMatch(/\/onchain\/networks\/solana\/pools\/P1$/);
+  });
+
+  test('pool_lock_null_when_not_reported', async () => {
+    fetchMock.mockResolvedValue(pool(null));
+    const { cg } = await load();
+    expect((await cg.poolLock('P1')).value).toBeNull();
+  });
+
+  test('pool_lock_null_on_404', async () => {
+    fetchMock.mockResolvedValue(json({}, 404));
+    const { cg } = await load();
+    expect((await cg.poolLock('P1')).value).toBeNull();
+  });
+
+  test('pool_lock_clamps_and_rejects_junk', async () => {
+    const { cg } = await load();
+    fetchMock.mockResolvedValueOnce(pool('150')).mockResolvedValueOnce(pool('-3')).mockResolvedValueOnce(pool('abc'));
+    expect((await cg.poolLock('P1')).value).toBe(100);
+    expect((await cg.poolLock('P2')).value).toBe(0);
+    expect((await cg.poolLock('P3')).value).toBeNull();
+  });
+});

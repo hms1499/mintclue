@@ -25,6 +25,7 @@ function coingecko(url: URL): Response {
   if ((m = p.match(/^\/onchain\/networks\/solana\/tokens\/([^/]+)\/info$/))) return nameOf(m[1]) ? json(fixture(`cg-info-${nameOf(m[1])}`)) : json({}, 404);
   if ((m = p.match(/^\/onchain\/networks\/solana\/tokens\/([^/]+)$/))) return nameOf(m[1]) ? json(fixture(`cg-data-${nameOf(m[1])}`)) : json({}, 404);
   if (/\/pools\/[^/]+\/ohlcv\/day$/.test(p)) return json(fixture('cg-ohlcv-trump'));
+  if (/^\/onchain\/networks\/solana\/pools\/[^/]+$/.test(p)) return json(fixture('cg-pool-trump'));
   if (p === '/coins/bitcoin/market_chart') return json(fixture('cg-btc-daily'));
   if (p === '/simple/price') return json(fixture('cg-fx'));
   if (p === '/coins/list') return json(fixture('cg-coins-list'));

@@ -120,6 +120,14 @@ function referencePool(mint: string, refs: { id: string }[], included: IncludedP
   return null;
 }
 
+/** Share of a pool's liquidity that is locked or burned, 0–100. CoinGecko updates it daily; null when not reported. */
+export function poolLock(address: string): Promise<Cached<number | null>> {
+  return cgGet<{ data: { attributes: Attrs } }>(`${NET}/pools/${address}`, {}, 21_600).then((c) => {
+    const pct = c.value === null ? null : num(c.value.data?.attributes?.locked_liquidity_percentage);
+    return { ...c, value: pct === null ? null : Math.min(100, Math.max(0, pct)) };
+  });
+}
+
 export function tokenData(mint: string): Promise<Cached<TokenData | null>> {
   return cgGet<{ data: { attributes: Attrs; relationships?: Attrs }; included?: IncludedPool[] }>(
     `${NET}/tokens/${mint}`,
