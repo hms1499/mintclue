@@ -232,6 +232,7 @@ describe('reference pool trading activity', () => {
       '/',
       '/api/v3/coins/bitcoin/market_chart',
       `/api/v3/onchain/networks/solana/pools/${pool.attributes.address}/ohlcv/day`,
+      `/api/v3/onchain/networks/solana/pools/${pool.attributes.address}`,
       `/api/v3/onchain/networks/solana/tokens/${MINTS.trump}`,
       `/api/v3/onchain/networks/solana/tokens/${MINTS.trump}/info`,
       '/api/v3/search',
@@ -259,5 +260,87 @@ describe('reference pool trading activity', () => {
     serveFixtures();
     const r = await (await load()).buildTokenReport(MINTS.usdc);
     expect(r.pool).toMatchObject({ name: 'ACR / USDC', volumeUsd24h: 3141496.40189502, sells24h: null });
+  });
+});
+
+describe('pool lock and name-change control', () => {
+  const TRUMP_POOL = '3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9';
+  const unlisted = (name: string) => {
+    const f = fixture(name);
+    f.data.attributes.coingecko_coin_id = null;
+    return f;
+  };
+  // TRUMP as an unlisted token; `pool` answers the reference-pool lookup.
+  const unlistedTrump = (pool?: Response) => (p: string) => {
+    if (p.endsWith(`${MINTS.trump}/info`)) return body(unlisted('cg-info-trump'));
+    if (p.endsWith(MINTS.trump)) return body(unlisted('cg-data-trump'));
+    if (pool && p.endsWith(`/pools/${TRUMP_POOL}`)) return pool;
+  };
+  const lockedBody = (v: unknown) => body({ data: { attributes: { locked_liquidity_percentage: v } } });
+  const base64Calls = (m: ReturnType<typeof serveFixtures>) =>
+    m.mock.calls.filter(([url, init]) => String(url).startsWith('http://rpc.test') && JSON.parse(String(init?.body)).params?.[1]?.encoding === 'base64').length;
+  const poolPaths = (m: ReturnType<typeof serveFixtures>) => m.mock.calls.map(([url]) => new URL(String(url)).pathname).filter((p) => /\/pools\/[^/]+$/.test(p));
+
+  test('unlisted_unlocked_pool_is_caution', async () => {
+    // Spread holders so `concentrated` doesn't push the new reason out of the top three.
+    const info = unlisted('cg-info-trump');
+    info.data.attributes.holders.distribution_percentage.top_10 = '20';
+    serveFixtures((p) => (p.endsWith(`${MINTS.trump}/info`) ? body(info) : unlistedTrump(lockedBody('0'))(p)));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.poolLock).toBe('checked');
+    expect(codes(r.verdict?.reasons)).toContain('unlocked_liquidity');
+    expect(r.facts.sources.pool?.path).toMatch(new RegExp(`/pools/${TRUMP_POOL}$`));
+  });
+
+  test('not_reported_lock_reads_missing', async () => {
+    serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.poolLock).toBe('missing');
+    expect(r.facts.lockedLiquidityPct).toBeNull();
+  });
+
+  test('lock_failure_unlisted_adds_note', async () => {
+    serveFixtures(unlistedTrump(status(500)));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.poolLock).toBe('unavailable');
+    expect(r.coverageNote).toContain('Pool lock status unavailable');
+    expect(r.verdict).not.toBeNull();
+  });
+
+  test('lock_failure_listed_has_no_note', async () => {
+    serveFixtures((p) => (p.endsWith(`/pools/${TRUMP_POOL}`) ? status(500) : undefined));
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(r.poolLock).toBe('unavailable');
+    expect(r.coverageNote).not.toContain('Pool lock');
+  });
+
+  test('launch_phase_skips_pool_lock', async () => {
+    const fetchMock = serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.pump);
+    expect(r.facts.launchComplete).toBe(false);
+    expect(r.poolLock).toBeNull();
+    expect(poolPaths(fetchMock)).toEqual([]);
+  });
+
+  test('pump_token2022_metadata_from_extension', async () => {
+    const fetchMock = serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.pump);
+    expect(r.facts.metadataMutable).toBe('no');
+    expect(base64Calls(fetchMock)).toBe(0);
+  });
+
+  test('listed_token_skips_metaplex', async () => {
+    const fetchMock = serveFixtures();
+    const r = await (await load()).buildTokenReport(MINTS.usdc);
+    expect(base64Calls(fetchMock)).toBe(0);
+    expect(r.facts.metadataMutable).toBe('unknown');
+  });
+
+  test('unlisted_classic_token_reads_metaplex', async () => {
+    const fetchMock = serveFixtures(unlistedTrump());
+    const r = await (await load()).buildTokenReport(MINTS.trump);
+    expect(base64Calls(fetchMock)).toBe(1);
+    expect(r.facts.metadataMutable).toBe('unknown');
+    expect(r.coverageNote).not.toContain('Name-change');
   });
 });

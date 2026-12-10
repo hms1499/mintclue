@@ -1,8 +1,8 @@
 import 'server-only';
 import type { Cached } from '@/lib/cache';
-import { btcDailyUsd, coinsList, fxRates, poolOhlcvDay, searchCoins, tokenData, tokenInfo } from '@/lib/coingecko';
+import { btcDailyUsd, coinsList, fxRates, poolLock, poolOhlcvDay, searchCoins, tokenData, tokenInfo } from '@/lib/coingecko';
 import { evaluate } from '@/lib/rules';
-import { readAccount } from '@/lib/solana';
+import { readAccount, readMetadataMutable } from '@/lib/solana';
 import { summarize } from '@/lib/summary';
 import type { CheckStatus, PoolSummary, SourceRef, TokenFacts, TokenProfile, Verdict } from '@/lib/types';
 import { fxFromBtc, rebasedSeries, vsBtc as compare, type VsBtc } from '@/lib/whatif';
@@ -16,6 +16,8 @@ export type TokenReport = {
   finding: string;
   coverageNote: string;
   holders: CheckStatus;
+  /** Locked share of the reference pool; null when not checked (no pool, or still on its launchpad). */
+  poolLock: CheckStatus | null;
   profile: TokenProfile | null;
   series: ReturnType<typeof rebasedSeries>;
   seriesSources: SourceRef[];
@@ -67,15 +69,31 @@ export async function buildTokenReport(mint: string, account = readAccount(mint)
     sameNameAs: null,
     market,
     lockedLiquidityPct: null,
-    metadataMutable: 'unknown',
+    metadataMutable: rpcMint?.token2022?.metadataUpdatable == null ? 'unknown' : rpcMint.token2022.metadataUpdatable ? 'yes' : 'no',
     sources: { info: infoSource, data: dataSource, listing: listingSource, rpc: rpcSource },
   };
+  if (facts.metadataMutable !== 'unknown') facts.sources.metadata = rpcSource;
+  const unlisted = facts.listingKnown && !facts.coinId;
+  const lockCall = pool && facts.launchComplete !== false ? maybe(poolLock(pool.address)) : null;
+  // Only unlisted tokens get the name-change rule; Token-2022 mints already answered from their extension.
+  const metaCall = unlisted && facts.metadataMutable === 'unknown' && rpcMint?.token2022?.metadataUpdatable == null ? maybe(readMetadataMutable(mint)) : null;
 
-  const [same, btcCmp, fxC] = await Promise.all([
+  const [same, btcCmp, fxC, lockC, metaC] = await Promise.all([
     facts.symbol ? maybe(sameNameAs(mint, facts.symbol, facts.coinId)) : null,
     pool ? maybe(btcComparison(pool.address, mint)) : null,
     maybe(fxRates()),
+    lockCall,
+    metaCall,
   ]);
+  const poolLockStatus: CheckStatus | null = !lockCall ? null : !lockC ? 'unavailable' : lockC.value === null ? 'missing' : 'checked';
+  if (lockC && pool) {
+    facts.lockedLiquidityPct = lockC.value;
+    facts.sources.pool = src('CoinGecko pool data', `${NET}/pools/${pool.address}`, lockC);
+  }
+  if (metaC) {
+    facts.metadataMutable = metaC.value;
+    facts.sources.metadata = src('Solana network', 'getAccountInfo (token metadata)', metaC);
+  }
   if (same) {
     facts.sameNameAs = same.match;
     facts.sources.search = same.source;
@@ -94,6 +112,8 @@ export async function buildTokenReport(mint: string, account = readAccount(mint)
     market === 'missing' && first?.code !== 'no_market' && 'No pool found on CoinGecko',
     market === 'checked' && facts.liquidityUsd === null && 'Pool size unavailable',
     !controlsChecked && 'Creator controls unavailable',
+    unlisted && poolLockStatus === 'unavailable' && 'Pool lock status unavailable',
+    metaCall && !metaC && 'Name-change check unavailable',
     facts.launchComplete !== false && holders !== 'checked' && (holders === 'missing' ? 'No holder data found on CoinGecko' : 'Holder data unavailable'),
     usesStaleData && 'Some data is from an earlier check',
   ].filter(Boolean).join('. ');
@@ -111,6 +131,7 @@ export async function buildTokenReport(mint: string, account = readAccount(mint)
     finding: reason ? `${reason}.` : summarize(facts),
     coverageNote: coverageNote ? `${coverageNote}.` : '',
     holders,
+    poolLock: poolLockStatus,
     vsBtc: btcCmp?.value ?? null,
     fx: fxC?.value ? fxFromBtc(fxC.value) : null,
     profile:
