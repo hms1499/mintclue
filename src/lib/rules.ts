@@ -61,9 +61,9 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   const locked = f.lockedLiquidityPct;
   if (afterLaunch && locked !== null && poolAgeDays !== null && poolAgeDays >= LOCK_CHECK_MIN_POOL_DAYS && locked < UNLOCKED_LIQUIDITY_PCT) {
     const shown = Math.floor(locked); // never overstate the lock
-    const text = shown === 0
+    const text = locked === 0
       ? 'None of the money in the main pool is locked, so it can be pulled out at any time'
-      : `Only ${shown}% of the money in the main pool is locked. The rest can be pulled out at any time`;
+      : `${shown === 0 ? 'Less than 1%' : `Only ${shown}%`} of the money in the main pool is locked. The rest can be pulled out at any time`;
     row('unlocked_liquidity', 'pool', ['caution', text], null);
   }
   if (!listed && f.listingKnown) add('not_listed', 'caution', 'Not listed on CoinGecko', 'listing');

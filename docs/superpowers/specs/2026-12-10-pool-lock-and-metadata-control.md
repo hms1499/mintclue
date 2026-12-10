@@ -36,8 +36,9 @@ Listed tokens are often mutable (USDC, WBTC), so this rule would be pure noise f
 - **Facts.** Add `lockedLiquidityPct: number | null` to `TokenFacts` and `sources.pool` (label `CoinGecko pool data`, path `${NET}/pools/{address}`).
 - **Rule.** Add `unlocked_liquidity` in `evaluate()`. It runs only when all of the following hold: the token is unlisted, `launchComplete !== false`, `lockedLiquidityPct !== null`, the pool is at least 1 day old (`now - poolCreatedAt ≥ 86 400 000`), and `lockedLiquidityPct < UNLOCKED_LIQUIDITY_PCT` (= 50, exported next to `CONCENTRATED_TOP10_PCT`).
   - Severity is `caution`, never `warning`. We can't see who owns the unlocked LP, and the claim has to stay verifiable.
-  - Text when the rounded value is 0: `None of the money in the main pool is locked, so it can be pulled out at any time`.
-  - Otherwise: `Only ${pct}% of the money in the main pool is locked. The rest can be pulled out at any time`.
+  - Text when the value is exactly 0: `None of the money in the main pool is locked, so it can be pulled out at any time`.
+  - When it is above 0 but under 1: `Less than 1% of the money in the main pool is locked. The rest can be pulled out at any time`.
+  - Otherwise, with the value floored so the lock is never overstated: `Only ${pct}% of the money in the main pool is locked. The rest can be pulled out at any time`.
   - Listed tokens: there is no row and no note.
 - **UI.** Add a `Locked in pool` stat after `Pool size` in `TokenResult.tsx`, using the existing `Stat` and `sl-stat`. It shows the percentage with the source, or `Not reported for this pool type` when `null`. When the pool is under 1 day old, show `Checked daily, not yet for this pool`. Hide the stat during the launch phase. Add one caveat line: `Locked money can't be pulled from the pool. It doesn't stop holders from selling.` Without it, 100% would read as "safe".
 - **Coverage.** When `poolLock` fails for an unlisted token, add `Pool lock status unavailable` to `coverageNote`. It doesn't gate `OK`, because unlisted tokens never reach `OK` (`not_listed` is always a caution).

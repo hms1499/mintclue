@@ -292,6 +292,20 @@ describe('pool lock and name-change control', () => {
     expect(r.facts.sources.pool?.path).toMatch(new RegExp(`/pools/${TRUMP_POOL}$`));
   });
 
+  test('lock_age_judged_at_report_time', async () => {
+    // The stat must agree with the rule: both judge pool age at report time, not at the oldest cached fetch.
+    const data = unlisted('cg-data-trump');
+    const id = data.data.relationships.top_pools.data[0].id;
+    const ref = data.included.find((p: { id: string }) => p.id === id);
+    ref.attributes.pool_created_at = new Date(Date.now() - 12 * 3_600_000).toISOString();
+    serveFixtures((p) => (p.endsWith(MINTS.trump) ? body(data) : unlistedTrump(lockedBody('0'))(p)));
+    const young = await (await load()).buildTokenReport(MINTS.trump);
+    expect(young.lockTooNew).toBe(true);
+    ref.attributes.pool_created_at = new Date(Date.now() - 30 * 3_600_000).toISOString();
+    const old = await (await load()).buildTokenReport(MINTS.trump);
+    expect(old.lockTooNew).toBe(false);
+  });
+
   test('not_reported_lock_reads_missing', async () => {
     serveFixtures();
     const r = await (await load()).buildTokenReport(MINTS.trump);

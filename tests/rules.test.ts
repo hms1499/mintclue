@@ -164,7 +164,9 @@ describe('evaluate: pool lock and name-change control', () => {
   const reasonOf = (f: TokenFacts, code: string) => evaluate(f, NOW).reasons.find((r) => r.code === code);
   const anywhere = (f: TokenFacts, code: string) => { const v = evaluate(f, NOW); return codes([...v.reasons, ...v.notes]).includes(code); };
 
-  test('unlocked_none', () => expect(reasonOf(facts({ lockedLiquidityPct: 0.0009 }), 'unlocked_liquidity')).toMatchObject({ severity: 'caution', text: 'None of the money in the main pool is locked, so it can be pulled out at any time' }));
+  test('unlocked_is_caution', () => expect(reasonOf(facts({ lockedLiquidityPct: 0.0009 }), 'unlocked_liquidity')?.severity).toBe('caution'));
+  test('unlocked_below_one_percent_is_not_none', () => expect(reasonOf(facts({ lockedLiquidityPct: 0.9 }), 'unlocked_liquidity')?.text).toBe('Less than 1% of the money in the main pool is locked. The rest can be pulled out at any time'));
+  test('unlocked_exactly_zero_is_none', () => expect(reasonOf(facts({ lockedLiquidityPct: 0 }), 'unlocked_liquidity')?.text).toBe('None of the money in the main pool is locked, so it can be pulled out at any time'));
   test('unlocked_partial_floors', () => expect(reasonOf(facts({ lockedLiquidityPct: 49.9 }), 'unlocked_liquidity')?.text).toBe('Only 49% of the money in the main pool is locked. The rest can be pulled out at any time'));
   test('locked_at_threshold_or_above_is_silent', () => { for (const p of [50, 99.997, 100]) expect(anywhere(facts({ lockedLiquidityPct: p }), 'unlocked_liquidity')).toBe(false); });
   test('not_reported_is_silent', () => expect(anywhere(facts({ lockedLiquidityPct: null }), 'unlocked_liquidity')).toBe(false));

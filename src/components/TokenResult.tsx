@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ageText, formatUsd, shortText, tokenInitial } from '@/lib/format';
 import type { TokenReport } from '@/lib/report';
-import { LOCK_CHECK_MIN_POOL_DAYS, UNLOCKED_LIQUIDITY_PCT } from '@/lib/rules';
+import { UNLOCKED_LIQUIDITY_PCT } from '@/lib/rules';
 import { SUMMARIZED_NOTES } from '@/lib/summary';
 import type { Reason, SourceRef, Tri } from '@/lib/types';
 import { pct } from '@/lib/whatif';
@@ -105,8 +105,7 @@ export function TokenResult({ report }: { report: TokenReport }) {
   const notes = (verdict?.notes ?? []).filter((n) => !(showHolders && n.code === 'listed_concentrated') && !summarized.includes(n.code));
   const fetched = Object.values(f.sources).filter((x): x is SourceRef => !!x).map((x) => x.fetchedAt);
   const checkedAt = fetched.length ? Math.min(...fetched) : null;
-  // The lock share updates daily, so a younger pool may still show its value from before a lock.
-  const lockTooNew = f.poolCreatedAt !== null && (checkedAt ?? f.poolCreatedAt) - f.poolCreatedAt < LOCK_CHECK_MIN_POOL_DAYS * 86_400_000;
+  const { lockTooNew } = report;
   const lockShown = report.poolLock === 'checked' && !lockTooNew && f.lockedLiquidityPct !== null;
   const lockNote = report.poolLock === 'unavailable' ? 'Lock status unavailable' : lockTooNew ? 'Checked daily, not yet for this pool' : report.poolLock === 'missing' ? 'Not reported for this pool type'
     : listed && lockShown && f.lockedLiquidityPct! < UNLOCKED_LIQUIDITY_PCT ? 'Usual for a listed token' : undefined;

@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Cached } from '@/lib/cache';
 import { btcDailyUsd, coinsList, fxRates, poolLock, poolOhlcvDay, searchCoins, tokenData, tokenInfo } from '@/lib/coingecko';
-import { evaluate } from '@/lib/rules';
+import { evaluate, LOCK_CHECK_MIN_POOL_DAYS } from '@/lib/rules';
 import { readAccount, readMetadataMutable } from '@/lib/solana';
 import { summarize } from '@/lib/summary';
 import type { CheckStatus, PoolSummary, SourceRef, TokenFacts, TokenProfile, Verdict } from '@/lib/types';
@@ -18,6 +18,8 @@ export type TokenReport = {
   holders: CheckStatus;
   /** Locked share of the reference pool; null when not checked (no pool, or still on its launchpad). */
   poolLock: CheckStatus | null;
+  /** The pool is younger than the daily lock update, judged at the same moment as the rules. */
+  lockTooNew: boolean;
   profile: TokenProfile | null;
   series: ReturnType<typeof rebasedSeries>;
   seriesSources: SourceRef[];
@@ -132,6 +134,7 @@ export async function buildTokenReport(mint: string, account = readAccount(mint)
     coverageNote: coverageNote ? `${coverageNote}.` : '',
     holders,
     poolLock: poolLockStatus,
+    lockTooNew: facts.poolCreatedAt !== null && now - facts.poolCreatedAt < LOCK_CHECK_MIN_POOL_DAYS * 86_400_000,
     vsBtc: btcCmp?.value ?? null,
     fx: fxC?.value ? fxFromBtc(fxC.value) : null,
     profile:
