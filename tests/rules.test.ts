@@ -147,8 +147,10 @@ describe('evaluate: review focus', () => {
       facts({ mintAuthority: 'yes', freezeAuthority: 'yes', isHoneypot: 'yes', launchComplete: false, liquidityUsd: 100, token2022: { ...t22, transferHook: true } }),
       NOW,
     );
-    expect(v.reasons).toHaveLength(3);
-    expect(v.reasons.every((r) => r.severity === 'warning')).toBe(true);
+    // Three ranked reasons, then the listing status, which is never cut.
+    expect(v.reasons).toHaveLength(4);
+    expect(v.reasons.slice(0, 3).every((r) => r.severity === 'warning')).toBe(true);
+    expect(v.reasons[3].code).toBe('not_listed');
     expect(v.level).toBe('warning');
   });
 
@@ -181,6 +183,14 @@ describe('evaluate: pool lock and name-change control', () => {
   });
   test('four_cautions_keep_top_three_in_rule_order', () => {
     const v = evaluate(facts({ metadataMutable: 'yes', lockedLiquidityPct: 0 }), NOW);
-    expect(codes(v.reasons)).toEqual(['mutable_metadata', 'unverified_pool_size', 'unlocked_liquidity']);
+    expect(codes(v.reasons)).toEqual(['mutable_metadata', 'unverified_pool_size', 'unlocked_liquidity', 'not_listed']);
+  });
+  test('not_listed_survives_the_cut', () => {
+    // An impersonator like MONERO on 2026-12-10: new pool, 100% top 10, $5.9B self-reported, 0% locked.
+    const v = evaluate(facts({ top10Pct: 100, poolCreatedAt: NOW - 4 * DAY, liquidityUsd: 5.9e9, lockedLiquidityPct: 0 }), NOW);
+    expect(codes(v.reasons)).toEqual(['young_concentrated', 'unverified_pool_size', 'unlocked_liquidity', 'not_listed']);
+  });
+  test('listed_status_not_duplicated_when_in_top_three', () => {
+    expect(codes(evaluate(facts({}), NOW).reasons)).toEqual(['unverified_pool_size', 'not_listed']);
   });
 });

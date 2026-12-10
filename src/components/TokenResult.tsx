@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ageText, formatUsd, shortText, tokenInitial } from '@/lib/format';
 import type { TokenReport } from '@/lib/report';
+import { LOCK_CHECK_MIN_POOL_DAYS, UNLOCKED_LIQUIDITY_PCT } from '@/lib/rules';
 import { SUMMARIZED_NOTES } from '@/lib/summary';
 import type { Reason, SourceRef, Tri } from '@/lib/types';
 import { pct } from '@/lib/whatif';
@@ -104,6 +105,11 @@ export function TokenResult({ report }: { report: TokenReport }) {
   const notes = (verdict?.notes ?? []).filter((n) => !(showHolders && n.code === 'listed_concentrated') && !summarized.includes(n.code));
   const fetched = Object.values(f.sources).filter((x): x is SourceRef => !!x).map((x) => x.fetchedAt);
   const checkedAt = fetched.length ? Math.min(...fetched) : null;
+  // The lock share updates daily, so a younger pool may still show its value from before a lock.
+  const lockTooNew = f.poolCreatedAt !== null && (checkedAt ?? f.poolCreatedAt) - f.poolCreatedAt < LOCK_CHECK_MIN_POOL_DAYS * 86_400_000;
+  const lockShown = report.poolLock === 'checked' && !lockTooNew && f.lockedLiquidityPct !== null;
+  const lockNote = report.poolLock === 'unavailable' ? 'Lock status unavailable' : lockTooNew ? 'Checked daily, not yet for this pool' : report.poolLock === 'missing' ? 'Not reported for this pool type'
+    : listed && lockShown && f.lockedLiquidityPct! < UNLOCKED_LIQUIDITY_PCT ? 'Usual for a listed token' : undefined;
   const quiet = pool?.volumeUsd24h != null && f.liquidityUsd !== null && pool.volumeUsd24h < QUIET_VOLUME_USD;
   const top10Note = launchPhase ? 'Hidden during launch' : f.top10Pct === null || f.top10Pct <= 50 ? undefined : listed ? 'Usual for a listed token' : 'A few wallets can move the price';
   const verifyHref = listed ? `https://www.coingecko.com/en/coins/${f.coinId}` : `https://www.geckoterminal.com/solana/tokens/${f.address}`;
@@ -174,11 +180,13 @@ export function TokenResult({ report }: { report: TokenReport }) {
                 {f.priceUsd !== null ? <Money usd={f.priceUsd} fx={fx} /> : '—'}
               </Stat>
               <Stat label="Pool size" note={quiet ? 'Almost no trading in 24h' : undefined}>{f.liquidityUsd !== null ? formatUsd(f.liquidityUsd) : '—'}</Stat>
+              {report.poolLock !== null && <Stat label="Locked in pool" note={lockNote}>{lockShown ? `${Math.floor(f.lockedLiquidityPct!)}%` : '—'}</Stat>}
               <Stat label="Top 10 hold" note={top10Note}>{!launchPhase && f.top10Pct !== null ? `${Math.round(f.top10Pct)}%` : '—'}</Stat>
               <Stat label="Pool age" note={f.poolCreatedAt !== null ? `Opened ${poolDate.format(f.poolCreatedAt)}` : undefined}>{f.poolCreatedAt !== null ? ageText((checkedAt ?? f.poolCreatedAt) - f.poolCreatedAt) : '—'}</Stat>
             </dl>
+            {lockShown && <p className="sl-caveat">Locked money can&apos;t be pulled from the pool. It doesn&apos;t stop holders from selling.</p>}
             {pool && poolHref && <p className="sl-source">Main trading pool · <ExternalLink href={poolHref}>{pool.name || 'View pool on GeckoTerminal'}</ExternalLink></p>}
-            <SourceNote sources={[f.sources.data, f.sources.info]} />
+            <SourceNote sources={[f.sources.data, f.sources.info, f.sources.pool]} />
           </div>
 
           {(profile?.website || profile?.twitter) && <nav className="sl-links" aria-label="Token profile links">

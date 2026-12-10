@@ -72,9 +72,13 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   // A lookalike is the headline whenever it is a warning: it answers "is this the real one?".
   const lookalikeFirst = (r: Reason) => (r.code === 'same_name' ? 0 : 1);
   const ranked = out.filter((r) => r.severity !== 'info').sort((a, b) => RANK[a.severity] - RANK[b.severity] || lookalikeFirst(a) - lookalikeFirst(b));
+  const top = ranked.slice(0, 3);
+  // Whether CoinGecko lists it answers "is this the real one?", so it is never cut.
+  const unlisted = ranked.find((r) => r.code === 'not_listed');
+  if (unlisted && !top.includes(unlisted)) top.push(unlisted);
   return {
     level: ranked[0]?.severity === 'warning' ? 'warning' : ranked.length ? 'caution' : 'ok',
-    reasons: ranked.slice(0, 3),
+    reasons: top,
     notes: out.filter((r) => r.severity === 'info'),
   };
 }
