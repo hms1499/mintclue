@@ -1,6 +1,6 @@
 # Load check (2026-12-07)
 
-Production: https://solana-second-look.vercel.app (Vercel Hobby, CoinGecko Analyst key).
+Production: https://mintclue.vercel.app (Vercel Hobby, CoinGecko Analyst key).
 Tool: `npx autocannon -c 50 -d 30 <url>` from one machine (one IP).
 
 | Path | Requests | Avg req/s | p50 | p99 | 2xx | 3xx | 5xx | Errors |

@@ -21,7 +21,7 @@ export function Shell({ children, query = '', search = true }: { children: React
       <footer className="sl-sitefooter">
         <Attribution />
         <span>No wallet connection. No trading. No sign-up.</span>
-        <ExternalLink href="https://github.com/hms1499/solana-second-look">Source on GitHub</ExternalLink>
+        <ExternalLink href="https://github.com/hms1499/mintclue">Source on GitHub</ExternalLink>
       </footer>
     </div>
   );

@@ -2,7 +2,7 @@
 
 A plain-language second opinion on any Solana token. Paste what someone sent you (an address, a ticker, a pump.fun, Jupiter or DexScreener link) and get a verdict with the reasons and the numbers behind them. It also scans a wallet read-only and folds away airdropped spam.
 
-**Live:** https://solana-second-look.vercel.app
+**Live:** https://mintclue.vercel.app
 
 Built for the Long Tail: CoinGecko API Hackathon on Solana, Consumer Apps track.
 
