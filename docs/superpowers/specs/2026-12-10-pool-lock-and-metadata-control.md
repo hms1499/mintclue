@@ -74,7 +74,7 @@ The page and the share image agree on the verdict.
 - **Which path.** Call `readMetadataMutable` only when `token2022?.metadataUpdatable` is `undefined` or `null`, and only for unlisted tokens. Listed tokens get no rule, so they don't need the request. The call runs in the second `Promise.all`, wrapped in `maybe()`.
 - **Facts.** Add `metadataMutable: Tri` and `sources.metadata` (label `Solana network`, path `getAccountInfo (token metadata)`).
 - **Rule.** Add `mutable_metadata` for unlisted tokens with `metadataMutable === 'yes'`. Severity is `caution`. Text: `The creator can still change this token's name and logo`. Listed tokens get no row. The reason sorts after `same_name`, so the lookalike stays the headline.
-- **Coverage.** When the check is `unknown` for an unlisted token, add `Name-change check unavailable`.
+- **Coverage.** When the Metaplex request fails for an unlisted token, add `Name-change check unavailable`. If the request succeeds and the account simply doesn't exist, the result stays `unknown` and no note is added: the check ran.
 
 **Acceptance.** The following cases are covered:
 
