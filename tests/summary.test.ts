@@ -11,7 +11,7 @@ const base: TokenFacts = {
 };
 
 test('ok_limit_only_on_ok', () => {
-  expect(OK_LIMIT).toBe("These checks don't see who can pull the pool, who bought in the first moments, or custom program code.");
+  expect(OK_LIMIT).toBe("These checks don't see who controls pool money that isn't locked, who bought in the first moments, or custom program code.");
   expect(okLimit('ok')).toBe(OK_LIMIT);
   expect(okLimit('caution')).toBeNull();
   expect(okLimit('warning')).toBeNull();

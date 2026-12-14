@@ -130,7 +130,8 @@ Principle: **put numbers in context; don't raise blind alarms.** "Listed" means 
 | Pool < 7 days and top-10 > 50%, **launch phase complete** | Warning "New and a few wallets hold most of it" | — |
 | Top-10 > 50%, launch phase complete | — | Info "Large holders may be team or treasury wallets" |
 | Liquidity < 10,000 USD | Warning "It may be hard to sell" | Caution |
-| Liquidity ≥ 10,000 USD | Caution "Pool size is self-reported for unlisted tokens" | — |
+| Liquidity 10,000 to 50,000 USD | Caution "Pool size is self-reported for unlisted tokens" | Caution "It may be hard to sell" (added 2026-12-14) |
+| Liquidity ≥ 50,000 USD | Caution "Pool size is self-reported for unlisted tokens" | — |
 | Not listed | Caution "Not listed on CoinGecko" | — |
 | Still in launch phase | Caution | Caution |
 
@@ -220,7 +221,7 @@ Redis (Upstash): rate limit, unmatched-query log, helpful-votes only
 - Three levels OK / Caution / Warning; no overall score.
 - Wallet pages not indexed, no OG image; queries logged without IP.
 - What-if shows percent change plus a round amount ≈ 100 USD in the user's currency, always next to BTC, below the risk section, neutral colors, "Past moves don't predict future ones."
-- Rule thresholds: young pool < 7 days, concentration top-10 > 50%, hard to sell < 10,000 USD.
+- Rule thresholds: young pool < 7 days, concentration top-10 > 50%, hard to sell < 10,000 USD (listed tokens: < 50,000 USD since 2026-12-14).
 - Simplified architecture (section 9) per the review, keeping concurrency protection via CDN + in-flight dedupe + circuit breaker.
 
 ## 12. Left to the builder

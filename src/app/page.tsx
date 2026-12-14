@@ -81,7 +81,7 @@ export default async function Home() {
               <p>See the tokens you never bought and the ones named like a top coin. Read-only: nothing to connect.</p>
               <ul className="sl-bento-rows" aria-label="Example wallet flags">
                 <li><span className="sl-logo" aria-hidden>D</span><span><strong>Dogecoin</strong><small>Named like a top coin, but a different token</small></span></li>
-                <li><span className="sl-logo" aria-hidden>U</span><span><strong>Tether USD</strong><small>Unsolicited: a link or no value in its name</small></span></li>
+                <li><span className="sl-logo" aria-hidden>U</span><span><strong>Tether USD</strong><small>Unsolicited: no value, or a link, lure or odd letters in its name</small></span></li>
               </ul>
             </div>
             <div className="sl-bento-card sl-bento-wide">

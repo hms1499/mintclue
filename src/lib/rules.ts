@@ -4,6 +4,8 @@ import type { Reason, ReasonCode, TokenFacts, Verdict } from '@/lib/types';
 export const YOUNG_POOL_DAYS = 7;
 export const CONCENTRATED_TOP10_PCT = 50;
 export const HARD_TO_SELL_USD = 10_000;
+// Listing excuses concentration and locks, so a thin pool is the one market risk left to flag.
+export const LISTED_HARD_TO_SELL_USD = 50_000;
 export const UNLOCKED_LIQUIDITY_PCT = 50;
 // locked_liquidity_percentage updates daily, so a younger pool may still show its pre-lock value.
 export const LOCK_CHECK_MIN_POOL_DAYS = 1;
@@ -15,12 +17,13 @@ const LAUNCH_PHASE = 'Still on its launch site, such as pump.fun, where it trade
 /** Deterministic verdict from spec section 7. `now` and `poolCreatedAt` are epoch ms. */
 export function evaluate(f: TokenFacts, now: number): Verdict {
   const listed = f.coinId !== null;
+  const asListed = listed || !f.listingKnown;
   const out: Reason[] = [];
   const add = (code: ReasonCode, severity: Severity, text: string, src: keyof TokenFacts['sources']) =>
     out.push({ code, severity, text, ...(f.sources[src] ? { source: f.sources[src] } : {}) });
   // One row of the table: unlisted / listed outcome; null means the row does not apply.
   const row = (code: ReasonCode, src: keyof TokenFacts['sources'], unlisted: [Severity, string] | null, whenListed: [Severity, string] | null) => {
-    const hit = listed || !f.listingKnown ? whenListed : unlisted;
+    const hit = asListed ? whenListed : unlisted;
     if (hit) add(code, hit[0], hit[1], src);
   };
   const t = f.token2022;
@@ -55,7 +58,7 @@ export function evaluate(f: TokenFacts, now: number): Verdict {
   if (f.liquidityUsd !== null) {
     const pool = formatUsd(f.liquidityUsd);
     const hard = `The main trading pool holds ${pool}, so it may be hard to sell`;
-    if (f.liquidityUsd < HARD_TO_SELL_USD) row('hard_to_sell', 'data', ['warning', hard], ['caution', hard]);
+    if (f.liquidityUsd < (asListed ? LISTED_HARD_TO_SELL_USD : HARD_TO_SELL_USD)) row('hard_to_sell', 'data', ['warning', hard], ['caution', hard]);
     else row('unverified_pool_size', 'data', ['caution', `Pool size (${pool}) is self-reported for unlisted tokens`], null);
   }
   const locked = f.lockedLiquidityPct;

@@ -1,6 +1,6 @@
 import type { TokenFacts, Verdict } from '@/lib/types';
 
-export const OK_LIMIT = "These checks don't see who can pull the pool, who bought in the first moments, or custom program code.";
+export const OK_LIMIT = "These checks don't see who controls pool money that isn't locked, who bought in the first moments, or custom program code.";
 
 export function okLimit(level: Verdict['level'] | 'incomplete'): string | null {
   return level === 'ok' ? OK_LIMIT : null;

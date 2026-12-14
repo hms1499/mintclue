@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: 'Wallet — MintClue', robots: { inde
 // Enough to see what matters on a phone; the rest is one tap away.
 const SHOWN = 20;
 
-const flagText = (h: Holding) => (h.lookalike ? 'Named like a top coin, but a different token' : 'Unsolicited: a link or no value in its name');
+const flagText = (h: Holding) => (h.lookalike ? 'Named like a top coin, but a different token' : 'Unsolicited: no value, or a link, lure or odd letters in its name');
 
 function Row({ h, pnl }: { h: Holding; pnl: boolean }) {
   return (

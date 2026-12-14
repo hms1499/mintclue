@@ -27,7 +27,7 @@ Show one caveat on the token report only when the verdict level is `ok`. Caution
 
 Exact sentence:
 
-`These checks don't see who can pull the pool, who bought in the first moments, or custom program code.`
+`These checks don't see who controls pool money that isn't locked, who bought in the first moments, or custom program code.`
 
 Place it under the finding, in the existing caveat style. It is not a reason, it does not change the verdict, and it does not go on the share image (the card already says `Not financial advice`, and the sentence does not fit the card).
 

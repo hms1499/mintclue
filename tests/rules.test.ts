@@ -83,6 +83,18 @@ describe('evaluate: reasons carry numbers', () => {
 });
 
 describe('evaluate: review focus', () => {
+  test('listed_small_pool_cautions', () => {
+    // TrumpWars on 2026-12-14: listed, a $15,940 main pool, down 70% in 30 days, read "No red flags found".
+    for (const liquidityUsd of [9_999, 15_940, 49_999]) {
+      const v = evaluate(facts({ coinId: 'c', liquidityUsd }), NOW);
+      expect(v.level).toBe('caution');
+      expect(codes(v.reasons)).toEqual(['hard_to_sell']);
+    }
+    expect(evaluate(facts({ coinId: 'c', liquidityUsd: 50_000 }), NOW).level).toBe('ok');
+    // The higher bar is for listed tokens only: an unlisted pool this size already cautions as self-reported.
+    expect(codes(evaluate(facts({ liquidityUsd: 15_940 }), NOW).reasons)).toEqual(['unverified_pool_size', 'not_listed']);
+  });
+
   test('unlisted_huge_reserve_is_not_ok', () => {
     const v = evaluate(facts({ name: 'Bitcoin', symbol: 'BTC', liquidityUsd: 1.6e9 }), NOW);
     expect(v.level).not.toBe('ok');
