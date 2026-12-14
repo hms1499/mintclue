@@ -61,7 +61,7 @@ MintClue never calls a token a "scam" or "fake": it states facts you can check. 
 | Paste this | What you should see |
 |---|---|
 | `$TRUMP` | Listed and unlisted tokens sharing the name. Open an unlisted one: its address sits under the listed token's, with the differing characters underlined. |
-| `https://pump.fun/coin/31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump` | The token behind the link (the `ref` and wallet parts of a link are ignored), with its verdict, reasons and sources. |
+| `https://pump.fun/coin/31HzUsjzTt7FBCGnDy68cBnELayVsnd3zYEBtsXXpump` | The token behind the link (the `ref` and wallet parts of a link are ignored), with its verdict, reasons and sources. On 14 Dec 2026: **Caution**, because its main trading pool is small, even though CoinGecko lists it. |
 | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (USDC) | A listed stablecoin: the issuer can still print and freeze it, explained as usual for stablecoins rather than raised as an alarm. |
 | `BonkUg9t46HnxF4erZzmnB4Ae6oEcDS4V66zqUoUhwWY` | **Warning**: not the Bonk listed on CoinGecko, only the same ticker, with both addresses compared. |
 | Any Solana wallet address | Tokens that need a look first, then holdings. Not indexed, no share image. |
@@ -105,8 +105,11 @@ Verdicts come from deterministic rules in [`src/lib/rules.ts`](src/lib/rules.ts)
 | No pool found | Warning | not shown |
 | Top 10 holders > 50%, pool under 7 days old | Warning | Note |
 | Top 10 holders > 50%, older or unknown pool | Caution | Note |
-| Reference pool under $10,000 | Warning | Caution |
-| Reference pool $10,000 or more (size is self-reported) | Caution | not shown |
+| Main pool under $10,000 | Warning | Caution |
+| Main pool $10,000 to $50,000 | Caution (size is self-reported) | Caution |
+| Main pool $50,000 or more | Caution (size is self-reported) | not shown |
+| Less than half of the main pool is locked (pool at least a day old) | Caution | shown as a number, not a reason |
+| Creator can still change the name and logo | Caution | not shown |
 | Not listed on CoinGecko | Caution | — |
 | Still in its launch phase (e.g. pump.fun bonding curve) | Caution | Caution |
 
@@ -114,7 +117,38 @@ Level: any warning → **Warning**; else any caution → **Caution**; else **No 
 
 A verdict always shows a word and a shape (✓ circle, ◆ diamond, ▲ triangle), never colour alone.
 
-Not checked yet: whether pool liquidity is locked or burned, and whether token metadata can still be changed.
+Not checked: who controls pool money that isn't locked, who bought in the first moments, and custom program code. A "No red flags found" result says so on the page.
+
+## How Coingecko API is used
+
+CoinGecko is the source of every market number on the site. All calls run on the server in [`src/lib/coingecko.ts`](src/lib/coingecko.ts), so the key never reaches the browser. On-chain paths below start with `/onchain/networks/solana` unless shown in full.
+
+| Endpoint | What MintClue takes from it |
+|---|---|
+| `/tokens/{mint}/info` | Whether CoinGecko lists the token, its name, logo and links, the holder split and count, the honeypot flag, launchpad status |
+| `/tokens/{mint}?include=top_pools` | Price, and the main pool: size, age, 24h volume, sells and last trade |
+| `/pools/{pool}` | Share of the pool that is locked |
+| `/pools/{pool}/ohlcv/day` and `/coins/bitcoin/market_chart` | The comparison with Bitcoin |
+| `/search` and `/coins/list?include_platform=true` | The listed token behind a ticker and its Solana address, for the lookalike check |
+| `/onchain/search/pools` | Unlisted tokens that share a name |
+| `/trending_pools` and `/new_pools` | The live section on the home page |
+| `/onchain/wallets/{address}/balances` (Analyst plan) | The wallet scan |
+| `/onchain/wallets/{address}/pnl` (Analyst plan) | Profit and loss, shown only when CoinGecko reports it for Solana |
+| `/coins/markets` | The 250 largest coins: names to spot copies in a wallet, and home page logos |
+| `/simple/price` | Amounts in the visitor's currency |
+
+"Data provided by CoinGecko" is on every page, and each figure names the CoinGecko data it came from.
+
+## How Solana is used
+
+MintClue reads Solana mainnet directly through `@solana/kit`, in [`src/lib/solana.ts`](src/lib/solana.ts). It is read-only: nothing to sign and no wallet to connect.
+
+- **What was pasted:** `getAccountInfo` tells a token mint from a token account (resolved to its mint) and a wallet (sent to the wallet scan).
+- **What the creator can still do:** mint and freeze authority come from the mint account itself. When Solana answers, its value wins over CoinGecko's.
+- **Token-2022 extensions:** permanent delegate, transfer fee, transfer hook, default frozen state and non-transferable.
+- **Whether the name and logo can change:** the Metaplex metadata account's `is_mutable` flag, or the Token-2022 metadata update authority.
+
+A token whose mint account could not be read never gets "No red flags found"; it reads "Check incomplete".
 
 ## How it works
 
